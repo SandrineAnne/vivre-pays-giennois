@@ -134,10 +134,14 @@ def main():
                     ("ev", lambda: evenements(cid, sec)), ("off", lambda: chiffres(cid, sec))):
         try:
             res = fn()
-            if res:
-                ft[cle] = res
-            else:
+            ancien = len(ft.get(cle) or []) if isinstance(ft.get(cle), list) else 0
+            if not res:
                 erreurs.append(f"{cle} : réponse vide, version de la veille gardée")
+            elif isinstance(res, list) and cle != "ev" and ancien >= 10 and len(res) < 0.5 * ancien:
+                erreurs.append(f"{cle} : baisse anormale ({ancien} → {len(res)}), version de la veille gardée")
+            else:
+                ft[cle] = res
+                ft.setdefault("majp", {})[cle] = time.strftime("%Y-%m-%d")
         except (urllib.error.URLError, ValueError, KeyError, StopIteration, TimeoutError) as err:
             erreurs.append(f"{cle} : {err} ; version de la veille gardée")
     ft["maj"] = time.strftime("%Y-%m-%d")

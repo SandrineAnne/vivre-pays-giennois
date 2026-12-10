@@ -55,10 +55,21 @@ jobs:
           FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
         run: python3 robot/maj_emploi.py site/data.json site/emploi.json robot/adherents.txt
 
+      - name: Contrôle avant publication
+        id: controle
+        continue-on-error: true
+        run: python3 robot/verifier.py site
+
+      - name: Remettre la dernière version publiée si le contrôle échoue
+        if: ${{ steps.controle.outcome == 'failure' }}
+        run: |
+          git checkout -- site/
+          echo "Données du jour rejetées : la version précédente est conservée."
+
       - name: Bilan
         id: bilan
         run: |
-          if [ "${{ steps.tourisme.outcome }}" = "failure" ] || [ "${{ steps.francetravail.outcome }}" = "failure" ] || [ "${{ steps.offres.outcome }}" = "failure" ]; then
+          if [ "${{ steps.controle.outcome }}" = "failure" ] || [ "${{ steps.tourisme.outcome }}" = "failure" ] || [ "${{ steps.francetravail.outcome }}" = "failure" ] || [ "${{ steps.offres.outcome }}" = "failure" ]; then
             echo "alerte=oui" >> "$GITHUB_OUTPUT"
           else
             echo "alerte=non" >> "$GITHUB_OUTPUT"

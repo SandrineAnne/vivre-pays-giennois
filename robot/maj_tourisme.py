@@ -140,6 +140,15 @@ def main():
 
     if not (ev or bal or poi):
         sys.exit("Aucune donnée reçue : les données de la veille sont conservées (à vérifier).")
+    # Garde-fou : une baisse brutale signale une source en panne partielle, pas une vraie disparition.
+    try:
+        avant = json.load(open(sys.argv[2], encoding="utf-8"))
+    except (OSError, ValueError):
+        avant = {}
+    for cle, nouveau, seuil in (("bal", bal, 0.6), ("poi", poi, 0.6), ("ev", ev, 0.3)):
+        ancien = len(avant.get(cle) or [])
+        if ancien >= 10 and len(nouveau) < seuil * ancien:
+            sys.exit(f"Baisse anormale pour « {cle} » ({ancien} → {len(nouveau)}) : les données de la veille sont conservées.")
     out = {"maj": debut, "src": "DATAtourisme (offices de tourisme et partenaires)",
            "ev": sorted(ev.values(), key=lambda x: (x[2], x[1])),
            "bal": sorted(bal.values(), key=lambda x: x[1]),

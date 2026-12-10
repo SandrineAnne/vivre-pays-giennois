@@ -105,6 +105,12 @@ def main():
 
     if not offres:
         sys.exit("Aucune offre reçue : les offres de la veille sont conservées (à vérifier).")
+    try:
+        ancien = len(json.load(open(out_path, encoding="utf-8")).get("of") or [])
+    except (OSError, ValueError):
+        ancien = 0
+    if ancien >= 20 and len(offres) < 0.4 * ancien:
+        sys.exit(f"Baisse anormale du nombre d'offres ({ancien} → {len(offres)}) : les offres de la veille sont conservées.")
     out = {"maj": time.strftime("%Y-%m-%d"), "src": "France Travail, API Offres d'emploi",
            "url": DETAIL, "of": sorted(offres.values(), key=lambda x: x[4], reverse=True)}
     tmp = out_path + ".tmp"
