@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Vivre dans le Pays Giennois — prototype</title>
+<meta name="claude:search" content="Prototype de portail d'accueil des nouveaux salariés et de leur famille dans un bassin d'emploi au bord de la Loire. On tape une future adresse et une carte interactive affiche les écoles, arrêts de car, gares, hôpitaux et temps de trajet autour ; un guide d'arrivée, un onglet de curiosités insolites sous forme de cartes à retourner et des coulisses sur l'origine des données. Portail d'attractivité territoriale, welcome pack, guide du nouvel arrivant.">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+/* Charte inspirée du MEPAG : bleu marine, bleu, rouge, blanc. Titres Montserrat, texte Open Sans (polices hébergées avec le site). */
+@font-face{font-family:'Montserrat';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/montserrat-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Montserrat';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/montserrat-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Open Sans';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/open-sans-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Open Sans';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/open-sans-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{--faience:#16395e;--faience2:#006799;--azur:#e6eff7;--email:#f6f8fb;--brique:#e21d23;--brique2:#002c5e;--sable:#eaf0f6;--loire:#8fc3e6;--vert:#4f7a45;--encre:#16233a;--gris:#56637a;--ligne:#d7dee8;--carte:#fff;--auto:#2e7d4f;--mepag:#c86a14;--rose:#d9476f}
+@media (prefers-color-scheme:dark){:root{--faience:#9cc1ef;--faience2:#7cc3ea;--azur:#18253a;--email:#0f1622;--brique:#ff6b6f;--brique2:#0b2342;--sable:#1d2838;--loire:#4b77a3;--vert:#9cc98f;--encre:#e8ecf1;--gris:#a6afbb;--ligne:#323a46;--carte:#1a212b;--auto:#7fd29f;--mepag:#f2a85a;--rose:#f08aa6}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:'Open Sans',system-ui,sans-serif;color:var(--encre);background:var(--email);line-height:1.55;font-size:16px}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;line-height:1.15;margin:0 0 .5em;font-weight:700}h2{font-size:clamp(1.7rem,3.2vw,2.4rem);color:var(--faience)}h3{font-size:1.22rem}
+a{color:var(--faience2)}.wrap{max-width:1180px;margin:0 auto;padding:0 22px}section.pad{padding:58px 0}.lead{color:var(--gris);max-width:760px;font-size:1.06rem}
+button{font:inherit;cursor:pointer;color:inherit}.btn{display:inline-block;background:var(--faience);color:#fff;border:0;border-radius:999px;padding:.72em 1.4em;font-weight:600;text-decoration:none}.btn:hover{filter:brightness(1.12)}.btn.ghost{background:transparent;color:var(--faience);box-shadow:inset 0 0 0 2px var(--faience)}.btn.small{padding:.45em 1em;font-size:.86rem}
+.losanges{height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Crect width='28' height='14' fill='%23e21d23'/%3E%3Cpath d='M14 1 L26 7 L14 13 L2 7Z' fill='%2316395e'/%3E%3Cpath d='M14 4 L20 7 L14 10 L8 7Z' fill='%23e21d23'/%3E%3C/svg%3E") repeat-x}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}.b-auto{background:color-mix(in srgb,var(--auto) 15%,transparent);color:var(--auto)}.b-mepag{background:color-mix(in srgb,var(--mepag) 16%,transparent);color:var(--mepag)}.b-demo{background:var(--sable);color:var(--gris)}
+.view[hidden],[hidden]{display:none!important}
+dialog#mentions{max-width:720px;width:92vw;border:0;border-radius:18px;padding:26px 28px;background:var(--carte);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.35)}dialog#mentions::backdrop{background:rgba(10,20,40,.55)}dialog#mentions h2{font-size:1.5rem}dialog#mentions h3{font-size:1rem;margin:16px 0 4px;color:var(--faience)}dialog#mentions p,dialog#mentions li{font-size:.9rem}dialog#mentions .fermer{position:absolute;top:10px;right:14px;background:none;border:0;font-size:1.8rem;line-height:1;color:var(--gris)}.lienml{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font-size:inherit;cursor:pointer}.acompleter{background:#fff3b0;color:#5a4a00;padding:0 4px;border-radius:4px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.proto{background:var(--brique2);color:#fff;font-size:.82rem;padding:6px 0}.proto .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.switch{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:999px;padding:4px 12px 4px 5px;font-weight:600;font-size:.8rem}
+.switch i{width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.35);position:relative;transition:background .2s}.switch i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s}
+.switch[aria-pressed="true"] i{background:#5fc58a}.switch[aria-pressed="true"] i::after{left:17px}
+header.top{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--email) 95%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ligne)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;height:64px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--faience)}.logo b{font-family:Montserrat,sans-serif;font-size:1.15rem;display:block;line-height:1.1}.logo small{font-size:.68rem;color:var(--gris);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+nav.onglets{display:flex;gap:2px;overflow-x:auto}nav.onglets a{color:var(--encre);text-decoration:none;font-size:.9rem;font-weight:600;padding:8px 12px;border-radius:10px;white-space:nowrap}nav.onglets a:hover{background:var(--azur)}
+nav.onglets a[aria-current="page"]{background:var(--faience);color:#fff}@media (prefers-color-scheme:dark){nav.onglets a[aria-current="page"]{color:#0d1726}}
+nav.onglets a.ins{color:var(--rose)}nav.onglets a.ins[aria-current="page"]{background:var(--rose);color:#fff}nav.onglets a.cou{color:var(--brique)}nav.onglets a.cou[aria-current="page"]{background:var(--brique);color:#fff}
+@media (max-width:1080px){header.top .wrap{height:auto;flex-direction:column;align-items:flex-start;padding-top:8px;padding-bottom:6px;gap:4px}nav.onglets{max-width:100%}}
+body.origine [data-src]{outline:2.5px dashed var(--auto);outline-offset:4px;position:relative}
+body.origine [data-src="mepag"]{outline-color:var(--mepag)}body.origine [data-src="mixte"]{outline-color:var(--faience2)}
+body.origine [data-src]::before{content:attr(data-lbl);position:absolute;top:-13px;right:8px;z-index:900;font:600 .68rem 'Open Sans',sans-serif;color:#fff;background:var(--auto);padding:2px 8px;border-radius:99px;white-space:nowrap}
+body.origine [data-src="mepag"]::before{background:var(--mepag)}body.origine [data-src="mixte"]::before{background:var(--faience2)}
+.legende-origine{display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:1500;gap:14px;flex-wrap:wrap;justify-content:center;background:var(--carte);border:1px solid var(--ligne);box-shadow:0 8px 30px rgba(0,0,0,.18);border-radius:14px;padding:10px 16px;font-size:.8rem;max-width:94vw}
+body.origine .legende-origine{display:flex}.legende-origine span{display:flex;align-items:center;gap:6px}.legende-origine i{width:16px;height:0;border-top:3px dashed}
+</style>
+<div class="proto"><div class="wrap">
+  <span><b>Prototype de démonstration</b>, pas un service officiel : données publiques réelles, <span id="majProto">mises à jour chaque nuit</span> ; textes d'accueil et charte à valider par le MEPAG. <button class="lienml" data-ml>Mentions légales</button></span>
+  <button class="switch" id="switchOrigine" aria-pressed="false"><i aria-hidden="true"></i>Voir d'où viennent les données</button>
+</div></div>
+<div class="legende-origine" role="note"><span><i style="border-color:var(--auto)"></i>Automatique : donnée publique, aucune saisie</span><span><i style="border-color:var(--faience2)"></i>Mixte : texte fixe + données publiques</span><span><i style="border-color:var(--mepag)"></i>À tenir à jour par le MEPAG</span></div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#accueil" aria-label="Vivre dans le Pays Giennois, accueil">
+    <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#fbf9f4" stroke="#16395e" stroke-width="2"/><circle cx="22" cy="22" r="16.5" fill="none" stroke="#16395e" stroke-width="1" stroke-dasharray="2 2.4"/><g fill="#16395e"><path d="M22 9c3 4 3 7 0 10-3-3-3-6 0-10z"/><path d="M22 35c-3-4-3-7 0-10 3 3 3 6 0 10z"/><path d="M9 22c4-3 7-3 10 0-3 3-6 3-10 0z"/><path d="M35 22c-4 3-7 3-10 0 3-3 6-3 10 0z"/></g><circle cx="22" cy="22" r="2.6" fill="#c4161c"/></svg>
+    <span><b>Vivre dans le Pays Giennois</b><small>Accueil des nouveaux salariés · prototype</small></span>
+  </a>
+  <nav class="onglets" aria-label="Rubriques">
+    <a href="#accueil">Accueil</a><a href="#ma-carte">Ma future adresse</a><a href="#quotidien">Au quotidien</a><a href="#travailler">Travailler ici</a><a href="#insolite" class="ins">Le territoire insolite</a><a href="#coulisses" class="cou">Coulisses</a>
+  </nav>
+</div></header>
+
+<!-- ======================= ACCUEIL ======================= -->
+<main>
+<div class="view" id="v-accueil">
+<style>
+.hero{position:relative;overflow:hidden;background:#16395e;color:#fff;padding:64px 0 0}
+.hero .rosace{position:absolute;right:-90px;top:-70px;width:540px;opacity:.12;pointer-events:none;animation:tourne 120s linear infinite}@keyframes tourne{to{transform:rotate(360deg)}}
+.hero h1{font-size:clamp(2.1rem,5vw,3.6rem);max-width:820px;letter-spacing:-.01em}.hero h1 em{font-style:italic;color:#ffd9c9;font-weight:500}
+.hero p{font-size:1.14rem;max-width:660px;opacity:.94}
+.hsearch{position:relative;max-width:640px;margin:26px 0 10px}.hsearch input{width:100%;font:inherit;font-size:1.05rem;padding:16px 140px 16px 48px;border-radius:999px;border:0;color:#1a2230;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.hsearch svg{position:absolute;left:17px;top:17px}.hsearch .btn{position:absolute;right:6px;top:6px;background:var(--brique);padding:.7em 1.2em}
+.hint{font-size:.86rem;opacity:.85;margin-bottom:34px}.hint button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:999px;padding:3px 10px;margin:2px 3px;font-size:.84rem}
+.chiffres{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);background:var(--carte);color:var(--encre);border-radius:18px 18px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.12)}
+.chiffres div{padding:20px 22px;border-right:1px solid var(--ligne)}.chiffres div:last-child{border:0}.chiffres b{display:block;font-family:Montserrat,sans-serif;font-size:2rem;color:var(--faience);line-height:1.1}.chiffres span{font-size:.85rem;color:var(--gris)}
+@media (max-width:780px){.chiffres{grid-template-columns:1fr 1fr}.chiffres div{border-bottom:1px solid var(--ligne)}}
+@media (prefers-color-scheme:dark){.hero{background:#173a66}}
+.ac{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--carte);color:var(--encre);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);list-style:none;padding:6px;z-index:1200;max-height:340px;overflow:auto;text-align:left}
+.ac li{padding:9px 12px;border-radius:9px;cursor:pointer;font-size:.93rem}.ac li small{display:block;color:var(--gris);font-size:.78rem}.ac li[aria-selected="true"],.ac li:hover{background:var(--azur)}
+.ac li.vide{color:var(--gris);cursor:default;background:none}
+</style>
+<section class="hero">
+  <svg class="rosace" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.6"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="84" stroke-dasharray="3 4"/><circle cx="100" cy="100" r="30"/></g><g fill="#fff" id="pet"><path d="M100 18c12 16 12 30 0 44-12-14-12-28 0-44z"/></g><use href="#pet" transform="rotate(45 100 100)"/><use href="#pet" transform="rotate(90 100 100)"/><use href="#pet" transform="rotate(135 100 100)"/><use href="#pet" transform="rotate(180 100 100)"/><use href="#pet" transform="rotate(225 100 100)"/><use href="#pet" transform="rotate(270 100 100)"/><use href="#pet" transform="rotate(315 100 100)"/><circle cx="100" cy="100" r="9" fill="#fff"/></svg>
+  <div class="wrap" style="position:relative;z-index:2">
+    <h1>Un nouveau poste ici ? Trouvons où <em>poser vos cartons.</em></h1>
+    <p>Entre Sully-sur-Loire, Gien et Briare, la Loire sert de fil conducteur : écoles, cars Rémi, train pour Paris, châteaux pour le dimanche. Tapez une adresse : écoles, collège de secteur, santé, commerces et temps de trajet s'affichent, chacun avec sa source.</p>
+    <div class="hsearch" role="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5a6472" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <label for="qHero" class="sr" style="position:absolute;left:-9999px">Adresse ou commune</label>
+      <input id="qHero" type="search" autocomplete="off" placeholder="Ex. : 12 rue Jeanne d'Arc, Gien" role="combobox" aria-expanded="false" aria-controls="acHero" aria-autocomplete="list">
+      <button class="btn" id="goHero">Explorer</button>
+      <ul class="ac" id="acHero" role="listbox" hidden></ul>
+    </div>
+    <div class="hint">Envie d'essayer ? <button data-ex="quai Lenoir Gien">Quai Lenoir, Gien</button><button data-ex="Briare">Briare</button><button data-ex="Saint-Benoît-sur-Loire">Saint-Benoît-sur-Loire</button><button data-ex="Coullons">Coullons</button></div>
+    <div class="chiffres" data-src="auto" data-lbl="Automatique : IGN, Insee, Éducation nationale, Rémi">
+      <div><b id="kPop">65 469</b><span>habitants dans <b style="display:inline;font:inherit;color:inherit" id="kCom">50</b> communes et 3 intercommunalités</span></div>
+      <div><b id="kEco">67</b><span>écoles, collèges et lycées</span></div>
+      <div><b id="kArr">76</b><span>arrêts du réseau de cars Rémi</span></div>
+      <div><b>6 trains</b><span>directs par jour de Gien à Paris-Bercy, ≈ 1 h 30</span></div>
+    </div>
+  </div>
+</section>
+<div class="losanges" aria-hidden="true"></div>
+
+<style>
+.wizard{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:24px}@media (max-width:860px){.wizard{grid-template-columns:1fr}}
+.q{border:1px solid var(--ligne);border-radius:16px;padding:15px 18px;background:var(--carte)}.q h3{font-family:Montserrat;font-size:.97rem;font-weight:700;margin-bottom:10px}.q h3 span{color:var(--brique);margin-right:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1.5px solid var(--ligne);background:var(--carte);color:var(--encre);border-radius:999px;padding:6px 14px;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--faience);border-color:var(--faience);color:#fff}@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{color:#0d1726}}
+.go{margin-top:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#resultat{margin-top:34px}.res-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:26px}@media (max-width:860px){.res-grid{grid-template-columns:1fr}}
+.timeline{border-left:3px solid var(--loire);padding-left:24px}.etape{margin-bottom:22px;position:relative}.etape::before{content:"";position:absolute;left:-33px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--carte);border:3px solid var(--faience2)}
+.etape h4{margin:0 0 6px;color:var(--faience);font-size:1.02rem}.etape ul{margin:0;padding:0;list-style:none}.etape li{padding:5px 0;display:flex;gap:10px;align-items:flex-start}.etape li input{margin-top:5px;accent-color:var(--vert);width:17px;height:17px}.etape li a{font-size:.85rem}
+.box{background:var(--azur);border-radius:16px;padding:18px}.reco{background:var(--carte);border-radius:12px;padding:11px 13px;margin-top:10px;border:1px solid var(--ligne)}.reco b{color:var(--faience)}.reco small{color:var(--gris);display:block;font-size:.8rem}
+.progress{height:8px;background:var(--sable);border-radius:99px;overflow:hidden;margin:6px 0 4px}.progress i{display:block;height:100%;width:0;background:var(--vert);transition:width .3s}
+.bravo{color:var(--vert);font-weight:600}
+</style>
+<section class="pad"><div class="wrap">
+  <h2>Votre arrivée, en 5 questions</h2>
+  <p class="lead">Deux minutes, pas de formulaire à rallonge : on vous prépare un calendrier d'installation et trois communes à regarder de près. Rien n'est enregistré.</p>
+  <div class="wizard">
+    <div class="q"><h3><span>1</span>Qui fait ses cartons ?</h3><div class="chips" data-q="foyer" data-single>
+      <button class="chip" data-v="seul" aria-pressed="false">Moi seul(e)</button><button class="chip" data-v="couple" aria-pressed="false">En couple</button><button class="chip" data-v="famille" aria-pressed="true">Toute la tribu</button></div></div>
+    <div class="q"><h3><span>2</span>Âge des enfants</h3><div class="chips" data-q="enfants">
+      <button class="chip" data-v="0-3" aria-pressed="false">0–3 ans</button><button class="chip" data-v="3-11" aria-pressed="true">3–11 ans</button><button class="chip" data-v="11-15" aria-pressed="true">11–15 ans</button><button class="chip" data-v="15-18" aria-pressed="false">15–18 ans</button></div></div>
+    <div class="q"><h3><span>3</span>Où allez-vous travailler ?</h3><div class="chips" data-q="travail" data-single>
+      <button class="chip" data-v="gien" aria-pressed="true">Gien</button><button class="chip" data-v="briare" aria-pressed="false">Briare – Châtillon</button><button class="chip" data-v="sully" aria-pressed="false">Sully – Ouzouer</button><button class="chip" data-v="dampierre" aria-pressed="false">Centrale de Dampierre</button><button class="chip" data-v="nsp" aria-pressed="false">Pas encore sûr</button></div></div>
+    <div class="q"><h3><span>4</span>Ce qui compte pour vous</h3><div class="chips" data-q="mobilite">
+      <button class="chip" data-v="train" aria-pressed="false">Le train pour Paris</button><button class="chip" data-v="sansvoiture" aria-pressed="false">Vivre sans voiture</button><button class="chip" data-v="loire" aria-pressed="false">La Loire au bout de la rue</button><button class="chip" data-v="campagne" aria-pressed="false">Le calme d'un village</button><button class="chip" data-v="ville" aria-pressed="false">Tout à pied</button></div>
+      <div class="chips" data-q="logement" data-single style="margin-top:10px"><button class="chip" data-v="location" aria-pressed="true">Louer</button><button class="chip" data-v="achat" aria-pressed="false">Acheter</button><button class="chip" data-v="temporaire" aria-pressed="false">D'abord du temporaire</button></div></div>
+    <div class="q" style="grid-column:1/-1"><h3><span>5</span>Votre conjoint(e) cherche-t-il / elle un emploi ici ?</h3><div class="chips" data-q="conjoint" data-single>
+      <button class="chip" data-v="oui" aria-pressed="false">Oui</button><button class="chip" data-v="non" aria-pressed="true">Non / pas concerné</button></div></div>
+  </div>
+  <div class="go"><button class="btn" id="composer">Composer mon guide</button><span style="color:var(--gris);font-size:.9rem">Cochez les étapes au fil de l'eau, copiez la liste quand vous voulez.</span></div>
+  <div id="resultat" hidden></div>
+</div></section>
+</div>
+
+<!-- ======================= CARTE ======================= -->
+<div class="view" id="v-ma-carte" hidden>
+<style>
+.mapapp{display:grid;grid-template-columns:410px 1fr;height:calc(100vh - 98px);min-height:560px}
+@media (max-width:900px){.mapapp{grid-template-columns:1fr;height:auto}.mapapp #map{height:64vh}}
+.panneau{overflow-y:auto;border-right:1px solid var(--ligne);background:var(--carte);padding:18px 18px 30px}
+.panneau h2{font-size:1.5rem;margin-bottom:2px}.panneau .sous{color:var(--gris);font-size:.88rem;margin:0 0 12px}
+.ministats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}.ministats div{background:var(--email);border:1px solid var(--ligne);border-radius:10px;padding:7px 8px;text-align:center}.ministats b{display:block;font-family:Montserrat,sans-serif;color:var(--faience);font-size:1.15rem}.ministats span{font-size:.68rem;color:var(--gris)}
+.psearch{position:relative}.psearch input{width:100%;font:inherit;padding:12px 14px 12px 40px;border:1.5px solid var(--ligne);border-radius:12px;background:var(--email);color:var(--encre)}.psearch input:focus{outline:2px solid var(--faience2);border-color:transparent}
+.psearch svg{position:absolute;left:13px;top:13px}.tipline{font-size:.78rem;color:var(--gris);margin:6px 2px 12px}
+#map{height:100%;width:100%;background:#eef0ea}@media (prefers-color-scheme:dark){#map{background:#20262e}}
+.leaflet-container{font-family:'Open Sans',system-ui,sans-serif}.leaflet-tooltip{font-size:.8rem}
+.bloc{border:1px solid var(--ligne);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--carte)}
+.bloc h3{font-size:1.1rem;margin-bottom:2px;color:var(--faience)}.bloc .ou{color:var(--gris);font-size:.82rem;margin-bottom:8px}
+.punch{background:color-mix(in srgb,var(--loire) 22%,transparent);border-radius:10px;padding:9px 11px;font-size:.9rem;margin:6px 0 10px}
+.near{list-style:none;margin:0;padding:0}.near li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--ligne)}
+.near .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:.95rem;color:#fff}.near small{display:block;color:var(--gris);font-size:.76rem}.near b{font-size:.9rem;font-weight:600}
+.near .km{font-weight:700;color:var(--faience);font-size:.9rem;text-align:right;white-space:nowrap}.near .modes{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.mode{font-size:.74rem;background:var(--email);border:1px solid var(--ligne);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.near .voir{background:none;border:0;color:var(--faience2);font-size:.76rem;text-decoration:underline;padding:0}
+.trav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.trav select{font:inherit;font-size:.88rem;padding:7px 9px;border-radius:9px;border:1.5px solid var(--ligne);background:var(--email);color:var(--encre);max-width:100%}
+.travres{margin-top:8px;font-size:.88rem}
+.couches{display:grid;gap:4px}.couches label{display:flex;align-items:center;gap:9px;font-size:.88rem;padding:4px 2px;cursor:pointer}.couches input{accent-color:var(--faience);width:16px;height:16px}.couches i{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.couches small{margin-left:auto;color:var(--gris);font-size:.74rem}.cgrp{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--ligne);padding:8px 0 2px;font:inherit;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--brique);margin:8px 0 0;cursor:pointer;text-align:left}.cgrp small{text-transform:none;letter-spacing:0;font-weight:600;color:var(--faience2);font-size:.75rem}.cgrp:hover small{text-decoration:underline}
+details.meta{border-top:1px solid var(--ligne);padding:9px 0}details.meta summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--faience)}details.meta p,details.meta li{font-size:.82rem;color:var(--gris)}details.meta ul{padding-left:18px;margin:6px 0}
+.pin{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.fid{font-size:.8rem;color:var(--gris)}
+.copyok{font-size:.8rem;color:var(--vert);margin-left:6px}
+</style>
+<div class="mapapp">
+  <aside class="panneau" aria-label="Recherche et informations">
+    <h2>Ma future adresse</h2>
+    <p class="sous">Tapez une adresse ou cliquez sur la carte : écoles, cars, gare, santé, sport et temps de trajet s'affichent aussitôt.</p>
+    <div class="ministats" data-src="auto" data-lbl="Automatique"><div><b id="mAdr">38 063</b><span>adresses</span></div><div><b id="mEq">—</b><span>équipements</span></div><div><b id="mArr">76</b><span>arrêts Rémi</span></div></div>
+    <div class="psearch" role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5a6472" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <label for="qMap" style="position:absolute;left:-9999px">Adresse ou commune</label>
+      <input id="qMap" type="search" autocomplete="off" placeholder="Numéro, rue, commune…" role="combobox" aria-expanded="false" aria-controls="acMap" aria-autocomplete="list">
+      <ul class="ac" id="acMap" role="listbox" hidden></ul>
+    </div>
+    <p class="tipline">Astuce : un clic n'importe où sur la carte marche aussi.</p>
+    <div id="resultats" aria-live="polite"></div>
+    <div class="bloc" data-src="auto" data-lbl="Automatique : IGN, Éducation nationale, Rémi">
+      <h3 style="font-family:Montserrat;font-size:.95rem">Couches de la carte</h3>
+      <div class="couches" id="couches"></div>
+    </div>
+    <details class="meta"><summary>Légende</summary><p>Contours colorés : <span style="color:#16395e">■</span> CC Giennoises · <span style="color:#4f7a45">■</span> CC Berry Loire Puisaye · <span style="color:#b9772c">■</span> CC du Val de Sully. Cercles pointillés autour de l'adresse : 5 et 10 km à vol d'oiseau. Traits fins : liaison vers l'équipement le plus proche.</p></details>
+    <details class="meta"><summary>Méthode</summary><ul><li>Recherche d'adresse dans la Base adresse nationale embarquée (38 063 adresses des 50 communes).</li><li>Distances à vol d'oiseau, majorées de 30 % pour approcher la route.</li><li>Temps : à pied 4,5 km/h, à vélo 15 km/h, en voiture 28 à 62 km/h selon la distance (+ 2 min). Ce sont des ordres de grandeur, pas un calcul d'itinéraire.</li><li>Collège de secteur : carte scolaire officielle de l'Éducation nationale. À Gien, le découpage se fait rue par rue ; pour les quelques adresses absentes de la liste, le secteur est déduit de l'adresse voisine et signalé « à confirmer ».</li><li>École : la plus proche est affichée. Dans les 4 communes qui ont plusieurs écoles publiques (Gien, Briare, Sully-sur-Loire, Bray-Saint-Aignan), c'est la mairie qui fixe le secteur.</li></ul></details>
+    <details class="meta"><summary>Sources</summary><ul><li>Base adresse nationale (adresse.data.gouv.fr), Licence ouverte.</li><li>IGN : Plan IGN (fond), Admin Express (communes, population), BD TOPO (équipements, gares, zones d'activité, Loire).</li><li>Éducation nationale : annuaire de l'éducation (data.education.gouv.fr).</li><li>Région Centre-Val de Loire : réseau Rémi ; SNCF : horaires des trains (transport.data.gouv.fr).</li><li>Assurance maladie (annuaire santé) ; ministère de la Santé (FINESS, Hub'eau) ; annuaire de l'administration (service-public.fr).</li><li>DVF (finances publiques) ; carte des loyers de l'État ; Arcep ; Géorisques ; contributeurs OpenStreetMap (ODbL).</li><li>Extraction du 10/12/2026.</li></ul></details>
+    <details class="meta"><summary>Limites d'interprétation</summary><ul><li>Soignants : professionnels libéraux de l'annuaire de l'Assurance maladie ; on ne sait pas qui prend de nouveaux patients.</li><li>Commerces, restaurants, aires de jeux : OpenStreetMap, riche mais pas exhaustif.</li><li>Loyers et prix : moyennes communales ; risques : à l'échelle de la commune.</li><li>Fond de carte figé, détaillé jusqu'au zoom 13 ; la version réelle utilisera le service Plan IGN en direct.</li><li>Les données sont une photographie au 10/12/2026 ; la version réelle se met à jour chaque nuit.</li></ul></details>
+    <details class="meta"><summary>Références cartographiques</summary><p>Projection Web Mercator (EPSG:3857). Fond : Plan IGN v2. Réalisation : prototype CD45 pour le MEPAG, décembre 2026.</p></details>
+  </aside>
+  <div id="map" role="region" aria-label="Carte interactive du Pays Giennois"></div>
+</div>
+</div>
+
+<!-- ======================= QUOTIDIEN ======================= -->
+<div class="view" id="v-quotidien" hidden>
+<style>
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--ligne);margin-top:22px}.tab{background:none;border:0;padding:10px 14px;font-weight:600;color:var(--gris);border-bottom:3px solid transparent;margin-bottom:-2px}.tab[aria-selected="true"]{color:var(--faience);border-color:var(--brique)}
+.panel{padding:26px 0 0;display:grid;grid-template-columns:1.35fr 1fr;gap:30px}@media (max-width:860px){.panel{grid-template-columns:1fr}}
+.points{padding:0;list-style:none;margin:0}.points li{padding:11px 0 11px 30px;border-bottom:1px solid var(--ligne);position:relative}.points li::before{content:"";position:absolute;left:4px;top:17px;width:10px;height:10px;transform:rotate(45deg);background:var(--brique)}
+.flux{margin-top:16px;display:grid;gap:8px}.flux div{display:flex;gap:10px;align-items:flex-start;font-size:.86rem;padding:10px 12px;border-radius:10px;background:var(--carte);border:1px solid var(--ligne)}
+.liens a{display:block;padding:11px 13px;background:var(--carte);border:1px solid var(--ligne);border-radius:12px;margin-bottom:8px;text-decoration:none;font-weight:600}.liens a span{display:block;font-size:.8rem;color:var(--gris);font-weight:400}
+.contact-local{border:1.5px dashed var(--mepag);border-radius:12px;padding:12px;margin-top:12px;font-size:.88rem;color:var(--gris)}
+</style>
+<section class="pad"><div class="wrap">
+  <h2>Le quotidien, sans mauvaises surprises</h2>
+  <p class="lead">Écoles, logement, santé, trajets, emploi du conjoint, sorties : l'essentiel par thème. Sous chaque thème, on vous dit franchement ce qui vient des données publiques et ce qu'un référent local vous apporte.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panels"></div>
+</div></section>
+</div>
+
+<!-- ======================= TRAVAILLER ======================= -->
+<div class="view" id="v-travailler" hidden>
+<style>
+.travail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}@media (max-width:860px){.travail-grid{grid-template-columns:1fr}}
+.carte-t{background:var(--carte);border-radius:18px;padding:22px;border:1px solid var(--ligne);border-top:5px solid var(--faience)}.carte-t:nth-child(2){border-top-color:var(--brique)}.carte-t:nth-child(3){border-top-color:var(--vert)}
+.secteurs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.secteurs span{background:var(--carte);border:1px solid var(--ligne);border-radius:999px;padding:7px 14px;font-weight:500;font-size:.92rem}
+.temoin{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}@media (max-width:860px){.temoin{grid-template-columns:1fr}}.temoin div{border:1.5px dashed var(--ligne);border-radius:16px;padding:18px;color:var(--gris);background:var(--carte);font-size:.92rem}
+.contact{background:var(--faience);color:#fff;border-radius:22px;padding:34px;margin-top:46px}.contact h2{color:#fff}.contact .lead{color:rgba(255,255,255,.88)}@media (prefers-color-scheme:dark){.contact{background:#173a66}}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;max-width:800px}@media (max-width:700px){.form{grid-template-columns:1fr}}
+.form label{font-size:.88rem;font-weight:600}.form input,.form select,.form textarea{width:100%;margin-top:5px;padding:11px 12px;border-radius:10px;border:0;font:inherit;color:#1a2230;background:#fff}.form .full{grid-column:1/-1}.form .btn{background:#fff;color:#16395e;justify-self:start}
+.ok{background:rgba(255,255,255,.14);border-radius:12px;padding:14px 16px;margin-top:16px;max-width:800px}
+</style>
+<section class="pad"><div class="wrap">
+  <h2>Travailler ici, et y trouver sa place</h2>
+  <p class="lead">Faïence, énergie, logistique, santé, BTP… Le Pays Giennois a un vrai tissu industriel, fédéré depuis 1966 par le Mouvement des entreprises du Pays Giennois. Et un réseau qui sait accueillir.</p>
+  <div class="secteurs" data-src="mepag" data-lbl="MEPAG : liste des secteurs"><span>Industrie et production</span><span>Énergie</span><span>Arts de la table et savoir-faire</span><span>Logistique</span><span>Santé et médico-social</span><span>BTP</span><span>Services aux entreprises</span><span>Commerce et artisanat</span></div>
+  <div id="offresT" style="margin-top:22px;max-width:900px"></div>
+  <p style="margin-top:14px"><a class="btn small ghost" href="#ma-carte" id="voirZones">Voir les zones d'activité sur la carte</a></p>
+  <div class="travail-grid">
+    <div class="carte-t" data-src="mepag" data-lbl="MEPAG : réseau d'ambassadeurs"><h3>Un ambassadeur pour démarrer</h3><p>Le nouveau salarié qui le souhaite rencontre un salarié déjà installé, d'une autre entreprise du réseau : pour les bonnes adresses, le club de foot des enfants et les questions qu'on n'ose pas poser à son chef.</p></div>
+    <div class="carte-t" data-src="mixte" data-lbl="Mixte : offres France Travail + réseau MEPAG"><h3>Le conjoint aussi a un projet</h3><p>Les offres publiques du bassin remontent automatiquement. En plus, avec son accord, le MEPAG fait circuler le CV du conjoint auprès des entreprises adhérentes.</p></div>
+    <div class="carte-t" data-src="mepag" data-lbl="MEPAG : dates des rencontres"><h3>Les rencontres des nouveaux venus</h3><p>Quelques fois par an : accueil par les élus, découverte du territoire et des associations, et l'occasion de rencontrer les autres familles arrivées dans l'année.</p></div>
+  </div>
+  <h3 style="margin-top:40px;color:var(--faience)">Ils ont posé leurs cartons ici <span class="badge b-demo">Témoignages à recueillir</span></h3>
+  <div class="temoin" data-src="mepag" data-lbl="MEPAG : témoignages (accord écrit)">
+    <div><b>Témoignage n° 1</b><br>Une famille arrivée pour un poste industriel : le choix de la commune, l'école, ce qui les a surpris.</div>
+    <div><b>Témoignage n° 2</b><br>Un couple dont le conjoint a retrouvé un emploi grâce au réseau.</div>
+    <div><b>Témoignage n° 3</b><br>Un jeune diplômé venu d'Île-de-France : logement, train, vie sociale.</div>
+  </div>
+  <div class="contact" data-src="mepag" data-lbl="MEPAG : un référent qui répond">
+    <h2>Une question ? Un référent vous répond</h2>
+    <p class="lead">Logement, école, médecin, emploi du conjoint : le référent accueil vous oriente vers la bonne personne, ou vers un ambassadeur.</p>
+    <form class="form" id="form">
+      <label>Votre prénom<input name="prenom" autocomplete="given-name"></label>
+      <label>Votre futur employeur<input name="employeur" autocomplete="organization"></label>
+      <label class="full">Votre sujet<select name="sujet"><option>Trouver un logement</option><option>Inscrire mes enfants</option><option>Trouver un médecin</option><option>Emploi de mon conjoint</option><option>Autre question</option></select></label>
+      <label class="full">Votre message<textarea name="message" rows="3"></textarea></label>
+      <button class="btn" type="submit">Envoyer ma question</button>
+    </form>
+    <div id="formok" class="ok" hidden></div>
+  </div>
+</div></section>
+</div>
+
+<!-- ======================= INSOLITE ======================= -->
+<div class="view" id="v-insolite" hidden>
+<style>
+.ins-hero{background:linear-gradient(135deg,#fde7ee 0%,#e7eef8 60%,#efe5cf 100%);padding:52px 0 34px}@media (prefers-color-scheme:dark){.ins-hero{background:linear-gradient(135deg,#2c1b24,#18253a 60%,#2a2a26)}}
+.ins-hero h2{color:var(--rose);font-size:clamp(2rem,4.4vw,3.1rem)}.ins-hero h2 em{color:var(--faience);font-weight:500}
+.ins-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:8px}@media (max-width:960px){.ins-grid{grid-template-columns:repeat(2,1fr)}}@media (max-width:620px){.ins-grid{grid-template-columns:1fr}}
+.flip{perspective:1200px;height:330px;background:none;border:0;padding:0;text-align:left;width:100%}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip[aria-pressed="true"] .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:22px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--ligne)}
+.recto{background:var(--carte)}.recto .ill{height:120px;margin:-22px -22px 14px;display:grid;place-items:center}
+.recto .lieu{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--brique)}.recto h3{font-size:1.22rem;margin:4px 0 8px}.recto p{margin:0;color:var(--gris);font-size:.92rem}
+.recto .tourne{margin-top:auto;font-size:.8rem;font-weight:700;color:var(--rose)}
+.verso{transform:rotateY(180deg);background:var(--faience);color:#fff}@media (prefers-color-scheme:dark){.verso{background:#173a66}}
+.verso .rep{font-family:Montserrat,sans-serif;font-size:1.35rem;color:#ffd9c9;margin-bottom:6px}.verso p{margin:0;font-size:.92rem;line-height:1.5}
+.verso .act{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}.verso .act span{font-size:.75rem;opacity:.8}
+.verso .act a{background:#fff;color:#16395e;border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700;text-decoration:none}
+.compteur{display:flex;align-items:center;gap:12px;margin:16px 0 0;font-size:.95rem;color:var(--gris)}.compteur b{color:var(--rose);font-family:Montserrat,sans-serif;font-size:1.5rem}
+</style>
+<section class="ins-hero"><div class="wrap">
+  <span class="badge b-mepag">Contenu éditorial à valider avec les offices de tourisme</span>
+  <h2 style="margin-top:10px">Le territoire insolite : <em>ce que les cartes postales ne racontent pas</em></h2>
+  <p class="lead">Neuf petites histoires vraies, de la mosaïque carolingienne aux bateaux qui passent au-dessus de la Loire. Lisez la question, devinez, puis retournez la carte.</p>
+  <div class="compteur" aria-live="polite"><b id="nbRet">0</b><span>/ 9 cartes retournées</span><span id="bravoIns" class="bravo"></span></div>
+</div></section>
+<section class="pad" style="padding-top:30px"><div class="wrap">
+  <div class="ins-grid" id="insGrid" data-src="mepag" data-lbl="MEPAG / offices de tourisme : textes"></div>
+  <p class="fid" style="margin-top:26px">Sources : Monuments historiques et DRAC Centre-Val de Loire (pont-canal, oratoire de Germigny, reconstruction de Gien, château de Gien) ; Faïencerie de Gien ; Émaux de Briare ; Tourisme Loiret et Office de tourisme du Val de Sully ; encyclopédies en ligne. Textes reformulés, à faire relire par les offices de tourisme.</p>
+</div></section>
+</div>
+
+<!-- ======================= COULISSES ======================= -->
+<div class="view" id="v-coulisses" hidden>
+<style>
+.coulisses{background:var(--sable)}.coulisses h2{color:var(--brique)}
+.archi{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:stretch;margin:28px 0 10px}@media (max-width:900px){.archi{grid-template-columns:1fr}.archi .fl{transform:rotate(90deg);height:40px}}
+.archi .bloc2{background:var(--carte);border-radius:16px;padding:18px;border:1px solid var(--ligne)}.archi .bloc2 h4{margin:0 0 6px;font-size:1rem}.archi .bloc2 p{margin:0;font-size:.88rem;color:var(--gris)}
+.archi .fl{display:grid;place-items:center;color:var(--gris);font-size:1.6rem}.archi .b1{border-top:5px solid var(--auto)}.archi .b2{border-top:5px solid var(--faience2)}.archi .b3{border-top:5px solid var(--mepag)}
+.tbl-wrap{overflow-x:auto;background:var(--carte);border-radius:16px;border:1px solid var(--ligne);margin-top:22px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:820px}th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--ligne);vertical-align:top}th{background:var(--email);font-size:.76rem;text-transform:uppercase;letter-spacing:.04em;color:var(--gris)}td b{display:block}
+.st{font-weight:700;font-size:.8rem}.st.ok{color:var(--auto)}.st.prevu{color:var(--faience2)}.st.non{color:var(--brique)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:34px}@media (max-width:900px){.cols2{grid-template-columns:1fr}}
+.carteM{background:var(--carte);border-radius:16px;border:1px solid var(--ligne);padding:20px}
+.mepag-list{list-style:none;padding:0;margin:0}.mepag-list li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--ligne)}.mepag-list li small{grid-column:1/-1;color:var(--gris);font-size:.82rem}.mepag-list .freq{font-size:.78rem;font-weight:700;color:var(--mepag);white-space:nowrap}
+.limites li{margin-bottom:10px}.limites b{color:var(--brique)}
+.total{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--mepag) 12%,transparent);font-size:.9rem}
+</style>
+<section class="pad coulisses"><div class="wrap">
+  <span class="badge b-mepag">Pour les élus et le MEPAG</span>
+  <h2 style="margin-top:10px">Coulisses : d'où viennent les données, ce qu'il reste à tenir, les limites</h2>
+  <p class="lead">Le principe : reprendre automatiquement tout ce que l'État et ses opérateurs publient déjà, et ne garder à la main que ce qu'aucune donnée publique ne dit. Activez « Voir d'où viennent les données », tout en haut, pour le constater bloc par bloc.</p>
+  <div class="archi">
+    <div class="bloc2 b1"><h4>1. Données publiques ouvertes</h4><p><span id="nSrc">17</span> jeux de données branchés : adresses, IGN, Insee, Éducation nationale, Assurance maladie, FINESS, SNCF, Rémi, service-public.fr, DVF, loyers, Arcep, Hub'eau, Géorisques, OpenStreetMap… Gratuites et réutilisables. Plus de <span id="cEq">1 800</span> lieux sur la carte.</p></div>
+    <div class="fl" aria-hidden="true">→</div>
+    <div class="bloc2 b2"><h4>2. Mise à jour automatique, chaque nuit</h4><p>Un petit programme télécharge les sources, garde les 50 communes du bassin et régénère le site. Aucune saisie, aucune base à administrer.</p></div>
+    <div class="fl" aria-hidden="true">←</div>
+    <div class="bloc2 b3"><h4>3. Une courte liste tenue par le MEPAG</h4><p>Référents, ambassadeurs, dates des rencontres, témoignages, quelques textes. Un simple tableau partagé suffit.</p></div>
+  </div>
+  <style>.fiab{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}@media (max-width:900px){.fiab{grid-template-columns:1fr 1fr}}.fiab div{background:var(--carte);border:1px solid var(--ligne);border-left:4px solid var(--auto);border-radius:12px;padding:12px 14px;font-size:.86rem}.fiab b{display:block;margin-bottom:4px;font-size:.92rem}</style>
+  <h3 style="margin:30px 0 0">La fiabilité vient de la simplicité</h3>
+  <div class="fiab">
+    <div><b>Une seule source par information</b>Chaque donnée vient de celui qui la produit (Éducation nationale, Assurance maladie, SNCF…). Rien n'est recopié à la main.</div>
+    <div><b>Chaque bloc dit d'où il vient</b>Bouton « Voir d'où viennent les données » : vert = automatique, orange = MEPAG. Une erreur se corrige chez le producteur.</div>
+    <div><b>Si une source tombe en panne</b>Dans la version réelle : si une source ne répond pas, le site garde la version de la veille et le référent est prévenu.</div>
+    <div><b>Le MEPAG a peu à tenir</b>Une dizaine de rubriques dans un tableau partagé, chacune avec une date de relecture. Au-delà d'un an, le référent est alerté.</div>
+  </div>
+  <div class="tbl-wrap" data-src="auto" data-lbl="Le catalogue des sources">
+    <table><thead><tr><th>Rubrique</th><th>Source publique</th><th>Mise à jour par la source</th><th>Dans ce prototype</th></tr></thead><tbody id="tblSources"></tbody></table>
+  </div>
+  <div class="cols2">
+    <div class="carteM"><h3>Ce que le MEPAG devra tenir à jour</h3><ul class="mepag-list" id="listeMepag"></ul>
+      <div class="total"><b>En pratique :</b> une personne référente, quelques heures par trimestre pour les fiches. La vraie charge, c'est de répondre aux nouveaux arrivants : c'est un service, pas une base de données.</div></div>
+    <div class="carteM"><h3>Les limites à connaître</h3><ul class="limites">
+      <li><b>Une donnée publique dit ce qui existe, pas ce qui est disponible.</b> Places en crèche, médecins qui acceptent de nouveaux patients, logements à louer : aucune source ouverte. Le site oriente vers le bon interlocuteur.</li>
+      <li><b>Le collège de secteur est fiable, l'école de secteur ne l'est pas partout.</b> La carte scolaire des collèges est publiée par l'Éducation nationale et branchée. Celle des écoles relève des mairies : à Gien, Briare, Sully-sur-Loire et Bray-Saint-Aignan, le site affiche l'école la plus proche et renvoie vers la mairie.</li>
+      <li><b>Temps de trajet estimés</b> (vol d'oiseau majoré de 30 %, vitesses moyennes). Un service de calcul d'itinéraires peut être branché ensuite.</li>
+      <li><b>OpenStreetMap est collaboratif.</b> Commerces, restaurants et aires de jeux y sont nombreux mais pas exhaustifs ; un commerçant ou une mairie peut les compléter gratuitement.</li><li><b>Indicateurs, pas expertises.</b> Loyers et prix sont des moyennes communales ; les risques sont ceux de la commune, pas de la parcelle (l'état des risques reste obligatoire à la vente ou à la location).</li>
+      <li><b>Photographie au 10/12/2026.</b> Ici tout est figé, fond de carte compris (zoom limité). La version réelle se met à jour chaque nuit et affiche le Plan IGN en direct.</li>
+      <li><b>Qualité des sources.</b> Une école fermée ou un arrêt déplacé peut rester affiché le temps que le producteur corrige ; chaque information affiche sa source.</li>
+      <li><b>Ni hébergé, ni audité.</b> Accessibilité (RGAA) et RGPD à traiter avant mise en ligne ; le formulaire n'envoie rien.</li>
+      <li><b>Un site ne remplace pas l'accueil humain.</b> Sans référent qui répond et sans ambassadeurs, l'outil reste une vitrine.</li>
+    </ul></div>
+  </div>
+  <style>.hosting{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}@media (max-width:900px){.hosting{grid-template-columns:1fr}}.hosting div{background:var(--carte);border:1px solid var(--ligne);border-radius:16px;padding:18px}.hosting div.reco1{border:2px solid var(--auto)}.hosting h4{margin:0 0 6px;font-size:1rem}.hosting ul{margin:6px 0 0;padding-left:18px;font-size:.88rem}.hosting .prix{font-family:Montserrat,sans-serif;font-size:1.3rem;color:var(--faience)}</style>
+  <h3 style="margin-top:40px;color:var(--brique);font-size:1.5rem">Héberger et faire vivre l'outil, simplement</h3>
+  <p class="lead" style="margin-top:0">Le site est un ensemble de fichiers, sans base de données. Un petit robot le régénère avec les données publiques ; le MEPAG ne remplit qu'un tableau partagé.</p>
+  <div class="hosting">
+    <div class="reco1"><span class="badge b-auto">Le plus simple pour le MEPAG</span><h4 style="margin-top:8px">Le Département héberge</h4><div class="prix">0 € pour le MEPAG</div><ul><li>Site sur les serveurs du Département, mise à jour chaque nuit.</li><li>Le MEPAG remplit un tableau partagé, rien d'autre.</li><li>Réutilisable pour les autres bassins du Loiret.</li><li>Cadre : convention avec les 3 intercommunalités ; MEPAG partenaire du contenu.</li></ul></div>
+    <div><span class="badge b-mepag">Autonome</span><h4 style="margin-top:8px">Netlify, compte du MEPAG</h4><div class="prix">0 à ≈ 9 $ par mois</div><ul><li>Gratuit avec une mise à jour par semaine ; offre « Personal » pour une mise à jour chaque nuit.</li><li>+ un nom de domaine (≈ 10 à 15 € par an).</li><li>Il faut quelqu'un pour la mise en route (une journée).</li><li>Hébergeur américain : aucune donnée personnelle dans le formulaire chez lui.</li></ul></div>
+    <div><span class="badge b-demo">Mixte</span><h4 style="margin-top:8px">Le Département fournit, le MEPAG publie</h4><div class="prix">≈ 0 à 9 $ par mois</div><ul><li>Le Département fait tourner le robot et publie les données à jour.</li><li>Le site du MEPAG (Netlify ou son hébergeur actuel) les affiche.</li><li>Utile si le MEPAG veut le site sous sa propre marque.</li></ul></div>
+  </div>
+
+</div></section>
+</div>
+</main>
+
+<style>
+footer{background:#13213a;color:rgba(255,255,255,.78);font-size:.84rem;padding:30px 0}footer a{color:#cfe0f5}footer .wrap{display:grid;grid-template-columns:2fr 1fr;gap:22px}@media (max-width:760px){footer .wrap{grid-template-columns:1fr}}
+body.carte-plein footer{display:none}
+</style>
+<dialog id="mentions" aria-labelledby="mlTitre"><form method="dialog"><button class="fermer" aria-label="Fermer">×</button></form>
+<h2 id="mlTitre">Mentions légales et données</h2>
+<h3>Nature du site</h3><p>Prototype de démonstration d'un portail d'accueil des nouveaux salariés du Pays Giennois, réalisé par les services du Département du Loiret pour être présenté au MEPAG (Mouvement des entreprises du Pays Giennois) et aux collectivités du bassin. Ce n'est pas un service officiel : il peut être modifié ou retiré à tout moment. Les textes d'accueil et la charte graphique doivent encore être validés par le MEPAG.</p>
+<h3>Éditeur</h3><p>Département du Loiret, dans le cadre d'un prototype. Contact : <span class="acompleter">à compléter avant diffusion</span>.</p>
+<h3>Hébergement</h3><p>GitHub Pages, service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+<h3>Données personnelles</h3><ul><li>Aucun compte, aucun cookie, aucune mesure d'audience, aucun service tiers : polices, bibliothèque cartographique et fond de carte sont hébergés avec le site.</li><li>L'adresse tapée est cherchée dans votre navigateur, dans une copie de la Base adresse nationale : elle n'est envoyée nulle part.</li><li>Le lieu de travail choisi est gardé uniquement dans votre navigateur (stockage local), pour la visite suivante.</li><li>Le formulaire de contact est une démonstration : rien n'est envoyé ni enregistré.</li><li>Comme tout hébergeur, GitHub enregistre techniquement l'adresse IP des visiteurs, pour la sécurité de son service.</li></ul>
+<h3>Sources et licences</h3><p>Données publiques reprises telles que publiées, sous Licence Ouverte Etalab 2.0 : Base adresse nationale, IGN (Plan IGN, Admin Express, BD TOPO), Éducation nationale, Assurance maladie, ministère de la Santé (FINESS, Hub'eau), Région Centre-Val de Loire (Rémi), SNCF, service-public.fr, Arcep, Géorisques, DGFiP (DVF), carte des loyers, ADEME, France Travail, DATAtourisme, transport.data.gouv.fr, Géo'DAE. Données OpenStreetMap © contributeurs OpenStreetMap, sous licence ODbL. Le détail est dans l'onglet « Coulisses ».</p>
+<h3>Fiabilité</h3><p>Distances et temps de trajet sont estimés. Les informations viennent de leurs producteurs : en cas d'erreur, la correction se fait à la source. Vérifiez toujours auprès de l'organisme concerné avant une démarche.</p>
+<p class="fid" id="mlMaj"></p></dialog>
+<footer><div class="wrap">
+  <div><b style="color:#fff;font-family:Montserrat,sans-serif;font-size:1.05rem">Vivre dans le Pays Giennois</b> — prototype d'un portail d'accueil des nouveaux arrivants, proposé au MEPAG et aux collectivités du bassin. <button class="lienml" data-ml style="color:#fff">Mentions légales et données personnelles</button><br>Données : Base adresse nationale ; IGN (Plan IGN, Admin Express, BD TOPO) ; Insee ; Éducation nationale ; Assurance maladie ; ministère de la Santé (FINESS, Hub'eau) ; SNCF ; Région Centre-Val de Loire (Rémi) ; service-public.fr ; DGFiP (DVF) ; carte des loyers ; Arcep ; Géorisques ; © contributeurs OpenStreetMap (ODbL) ; MEPAG. Extraction du 10/12/2026.</div>
+  <div>Liens : <a href="https://mepag.fr/">mepag.fr</a> · <a href="https://adresse.data.gouv.fr/">adresse.data.gouv.fr</a> · <a href="https://www.geoportail.gouv.fr/">geoportail.gouv.fr</a></div>
+</div></footer>
+
+<script src="lib/leaflet.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmtN=n=>n.toLocaleString('fr-FR');
+let D=null,ADR=null,adrPromise=null,map=null,LAY={},resLayer=null,pinMarker=null,pending=null,COM={};
+
+// ---------- utilitaires géo ----------
+const R=6371;function km(a,b){const t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+const fmtD=d=>d<1?Math.round(d*1000/10)*10+" m":(d<10?d.toFixed(1).replace('.',','):Math.round(d))+" km";
+const fmtM=m=>m<60?Math.max(1,Math.round(m))+" min":Math.floor(m/60)+" h "+String(Math.round(m%60)).padStart(2,"0");
+function modes(d){const r=d*1.3,o=[];if(r<=2.5)o.push("🚶 "+fmtM(r/4.5*60));if(r<=15)o.push("🚲 "+fmtM(r/15*60));if(r>0.6)o.push("🚗 "+fmtM(r/(r<5?28:r<20?48:62)*60+2));return o}
+function inRing(pt,ring){let ins=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))ins=!ins}return ins}
+function inGeom(lon,lat,g){const P=g.type==="Polygon"?[g.coordinates]:g.coordinates;return P.some(p=>inRing([lon,lat],p[0])&&!p.slice(1).some(h=>inRing([lon,lat],h)))}
+function communeAt(lat,lon){return D.communes.find(c=>inGeom(lon,lat,c.g))}
+function distLoire(lat,lon){let best=1e9;const k=Math.cos(lat*Math.PI/180);for(const l of D.loire)for(let i=1;i<l.length;i++){const ax=(l[i-1][1]-lon)*k,ay=l[i-1][0]-lat,bx=(l[i][1]-lon)*k,by=l[i][0]-lat,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;let t=L2?-(ax*dx+ay*dy)/L2:0;t=Math.max(0,Math.min(1,t));const x=ax+t*dx,y=ay+t*dy;best=Math.min(best,Math.sqrt(x*x+y*y)*111.2)}return best}
+const EPCI={G:{nom:"CC Giennoises",c:"#16395e"},B:{nom:"CC Berry Loire Puisaye",c:"#4f7a45"},S:{nom:"CC du Val de Sully",c:"#b9772c"}};
+
+// ---------- textes courts par commune (MEPAG, à valider) ----------
+const TXT={"Gien":"Ville-centre : commerces, hôpital, lycées, château-musée et faïencerie. On y vit très bien sans voiture.","Briare":"La ville du pont-canal et du port de plaisance : gare, collège, hôpital et ambiance bord de l'eau.","Sully-sur-Loire":"Le château aux douves, un collège, un hôpital et la route d'Orléans à portée de main.","Poilly-lez-Gien":"Juste en face de Gien, de l'autre côté du pont : résidentiel, avec son collège.","Châtillon-sur-Loire":"Petite ville de caractère entre Loire et canal, avec collège.","Saint-Benoît-sur-Loire":"Le village de l'abbaye, au bord de la Loire, avec un collège privé.","Ouzouer-sur-Loire":"Bourg bien équipé entre Sully et Gien, à deux pas de la centrale de Dampierre.","Coullons":"Porte de la Sologne : forêts, étangs et grands jardins.","Dampierre-en-Burly":"Grand pôle d'emploi de l'énergie… et un musée du cirque.","Bonny-sur-Loire":"Au sud du bassin, porte de la Puisaye.","Germigny-des-Prés":"Le village de la mosaïque carolingienne.","Nevoy":"Résidentiel et boisé, aux portes de Gien."};
+
+// ---------- démarrage ----------
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('tourisme.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,t])=>{D=d;TOUR=t;AG=t;D.communes.forEach(c=>COM[c.i]=c);prep();route();emploiVue();const mj=[D.ft&&D.ft.maj,TOUR&&TOUR.maj].filter(Boolean).sort().pop();if(mj)$('#majProto').textContent="mises à jour le "+mj.split("-").reverse().join("/")}).catch(e=>{console.error(e)});
+let EMP=null;const CTR={CDI:"CDI",CDD:"CDD",MIS:"intérim",SAI:"saisonnier",LIB:"libéral",FRA:"franchise",CCE:"commerce",REP:"reprise",TTI:"travail temporaire",DDI:"CDD d'insertion",DIN:"CDI intérimaire"};
+const fdE=d=>d?d.slice(8,10)+"/"+d.slice(5,7):"";
+const lienOffre=o=>/^[A-Za-z0-9]+$/.test(o[0])?EMP.url+o[0]:null;
+function offreLi(o,d){const u=lienOffre(o);return `<li><span class="ic" style="background:#3949ab" aria-hidden="true">💼</span><span><small>${esc(CTR[o[3]]||o[3])} · ${esc((COM[o[7]]||{}).n||"")} · publiée le ${fdE(o[4])}${o[9]?' · <b style="display:inline;color:var(--brique)">adhérent MEPAG</b>':""}</small><b>${u?`<a href="${u}" target="_blank" rel="noopener">${esc(o[1])}</a>`:esc(o[1])}</b>${o[2]?`<small>${esc(o[2])}</small>`:""}</span><span class="km">${d!=null?fmtD(d):""}</span><span class="modes">${d!=null?`<button class="voir" data-ll="${o[5]},${o[6]}">voir</button>`:""}</span></li>`}
+function emploiHTML(lat,lon){if(!EMP||!EMP.of)return "";const L=EMP.of.map(o=>({o,d:km([lat,lon],[o[5],o[6]])})).filter(x=>x.d<=15);
+ const cdi=L.filter(x=>x.o[3]==="CDI").length;
+ return `<div class="bloc" data-src="auto" data-lbl="Automatique : France Travail"><h3 style="font-family:Montserrat;font-size:.95rem">Offres d'emploi à moins de 15 km</h3><p style="font-size:.88rem;margin:4px 0"><b>${fmtN(L.length)}</b> offre${L.length>1?"s":""} en ligne, dont ${fmtN(cdi)} en CDI.</p>${L.length?`<ul class="near">${L.sort((a,b)=>a.o[4]<b.o[4]?1:-1).slice(0,5).map(x=>offreLi(x.o,x.d)).join("")}</ul>`:""}<p class="fid" style="margin:6px 0 0">Offres publiées par France Travail et ses partenaires, mises à jour le ${fdE(EMP.maj)}. Pour postuler et voir toutes les offres : <a href="https://candidat.francetravail.fr/offres/recherche" target="_blank" rel="noopener">francetravail.fr</a>.</p></div>`}
+function emploiVue(){const el=$('#offresT');if(!el)return;
+ if(!EMP||!EMP.of){if(!D||!D.ft){el.innerHTML="";return}const F=D.ft,o=F.off,fd=d=>d.slice(8,10)+"/"+d.slice(5,7);
+ const evB=F.ev.filter(e=>COM[e[3]]),evL=F.ev.filter(e=>!COM[e[3]]&&!e[8]).slice(0,4);
+ el.innerHTML=`<div class="bloc" data-src="auto" data-lbl="Automatique : France Travail"><h3 style="font-family:Montserrat;font-size:1rem;margin:0 0 6px">L'emploi dans le bassin, en chiffres</h3>
+ <p style="margin:0 0 8px"><b>${fmtN(o.t12)}</b> offres d'emploi diffusées en 12 mois dans le ${o.terr}, dont <b>${o.cdi12} %</b> en CDI (France Travail et sites partenaires, jusqu'au ${o.p}).</p>
+ <p class="fid" style="margin:0 0 12px">Le détail des offres sera affiché quand France Travail aura accordé l'accès demandé à son API. En attendant : <a href="https://candidat.francetravail.fr/offres/recherche" target="_blank" rel="noopener">rechercher sur francetravail.fr</a>.</p>
+ <h3 style="font-family:Montserrat;font-size:.95rem;margin:10px 0 4px">Entreprises du bassin qui recrutent le plus souvent</h3>
+ <ul class="near">${F.lbb.slice(0,10).map(x=>`<li><span class="ic" style="background:#5d4037" aria-hidden="true">🏭</span><span><small>${esc(x[2])} · ${x[3]} à ${x[4]} salariés · ${esc(nomC(x[7]))}</small><b>${esc(x[0])}</b></span><span></span><span></span></li>`).join("")}</ul>
+ <p class="fid" style="margin:4px 0 12px">Source : La Bonne Boite (France Travail), qui repère les établissements ayant le plus de chances d'embaucher, d'après leurs recrutements passés. Ce ne sont pas des offres ouvertes : une candidature spontanée y a plus de chances d'aboutir.</p>
+ <h3 style="font-family:Montserrat;font-size:.95rem;margin:10px 0 4px">Événements emploi à venir</h3>
+ <ul class="near">${evB.concat(evL).map(e=>`<li><span class="ic" style="background:#ad1457" aria-hidden="true">📅</span><span><small>${esc(e[7])} · le ${fd(e[0])} · ${esc(e[2])}</small><b><a href="${esc(e[6])}" target="_blank" rel="noopener">${esc(e[1])}</a></b></span><span></span><span></span></li>`).join("")}</ul>
+ <p class="fid" style="margin:4px 0 0">${evB.length} dans le bassin, les autres ailleurs dans le Loiret. Source : Mes événements emploi (France Travail), relevé du ${fd(F.maj)}.</p></div>`;return}
+ const n=EMP.of.length,cdi=EMP.of.filter(o=>o[3]==="CDI").length,adh=EMP.of.filter(o=>o[9]);
+ el.innerHTML=`<div class="bloc" data-src="auto" data-lbl="Automatique : France Travail"><h3 style="font-family:Montserrat;font-size:1rem;margin:0 0 4px">Les offres d'emploi du bassin</h3><p style="margin:4px 0"><b>${fmtN(n)}</b> offres en ligne dans les 50 communes, dont <b>${fmtN(cdi)}</b> en CDI${adh.length?` et <b>${fmtN(adh.length)}</b> chez des adhérents du MEPAG`:""}.</p><ul class="near">${(adh.length?adh:EMP.of).slice(0,8).map(o=>offreLi(o,null)).join("")}</ul><p class="fid" style="margin:6px 0 0">Source : France Travail, mise à jour le ${fdE(EMP.maj)}. Tapez votre adresse sur la carte pour voir les offres autour de chez vous.</p></div>`}
+fetch('emploi.json').then(r=>r.ok?r.json():null).then(a=>{EMP=a;emploiVue()}).catch(()=>{emploiVue()});
+let AG=null,TOUR=null;
+function dehorsHTML(lat,lon,row){if(!TOUR)return "";const B=items("balades").map(x=>({...x,d:km([lat,lon],[x.lat,x.lon])})).filter(x=>x.d<=10).sort((a,b)=>a.d-b.d);
+ const S=plusProches(items("sites"),lat,lon,2),T=plusProches(items("terroir"),lat,lon,1)[0],A=plusProches(items("actis"),lat,lon,1)[0];
+ const n={pied:0,velo:0,cheval:0};B.forEach(x=>{if(x.ty in n)n[x.ty]++});
+ return `<div class="bloc" data-src="auto" data-lbl="Automatique : DATAtourisme"><h3 style="font-family:Montserrat;font-size:.95rem">Dehors, le week-end</h3>${B.length?`<p style="font-size:.88rem;margin:4px 0"><b>${B.length}</b> balade${B.length>1?"s":""} au départ à moins de 10 km${n.velo?` (dont ${n.velo} à vélo)`:""}.</p>`:""}<ul class="near">${B.slice(0,3).map(x=>row("🥾","#2e7d32","Balade",x,x.s)).join("")}${S.map(x=>row("🏰","#bf8f00","À visiter",x,x.s)).join("")}${row("🎯","#7cb342","Activité",A,A&&A.s)}${row("🧀","#8d6e63","Terroir",T,T&&T.s)}</ul><p class="fid" style="margin:6px 0 0">Données des offices de tourisme via DATAtourisme, mises à jour le ${fdT(TOUR.maj)}.</p></div>`}
+function travailHTML(lat,lon,row){if(!D.ft)return "";const F=D.ft;
+ const ag=plusProches(items("agence"),lat,lon,1)[0];
+ const E=items("lbb").map(x=>({...x,d:km([lat,lon],[x.lat,x.lon])})).filter(x=>x.d<=15).sort((a,b)=>b.pot-a.pot).slice(0,5);
+ const V=items("evemp").map(x=>({...x,d:km([lat,lon],[x.lat,x.lon])})).filter(x=>x.d<=40).sort((a,b)=>a.dt<b.dt?-1:1).slice(0,3);
+ return `<div class="bloc" data-src="auto" data-lbl="Automatique : France Travail"><h3 style="font-family:Montserrat;font-size:.95rem">Chercher un emploi (pour vous ou votre conjoint)</h3><ul class="near">${row("🏢","#283593","Agence France Travail",ag,ag&&ag.s+" · ☎ 39 49")}${E.map(x=>row("🏭","#5d4037","Entreprise qui recrute souvent",x,x.s)).join("")}${V.map(x=>row("📅","#ad1457","Événement emploi",x,x.s)).join("")}</ul><p class="fid" style="margin:6px 0 0">Entreprises : La Bonne Boite (France Travail), classées selon leur potentiel d'embauche ; ce ne sont pas des offres. Offres détaillées : accès demandé à France Travail ; en attendant, <a href="https://candidat.francetravail.fr/offres/recherche" target="_blank" rel="noopener">francetravail.fr</a>.</p></div>`}
+function agendaHTML(lat,lon){if(!AG||!AG.ev)return "";const auj=new Date().toISOString().slice(0,10),lim=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+ const fd=d=>d.slice(8,10)+"/"+d.slice(5,7);
+ const L=AG.ev.filter(e=>e[3]>=auj&&e[2]<=lim).map(e=>({e,d:km([lat,lon],[e[4],e[5]])})).filter(x=>x.d<=15).sort((a,b)=>a.e[2]<b.e[2]?-1:a.e[2]>b.e[2]?1:a.d-b.d).slice(0,6);
+ if(!L.length)return `<div class="bloc" data-src="auto" data-lbl="Automatique : DATAtourisme"><h3 style="font-family:Montserrat;font-size:.95rem">Sorties à venir</h3><p class="fid">Aucune sortie publiée par les offices de tourisme à moins de 15 km dans les 30 prochains jours.</p></div>`;
+ return `<div class="bloc" data-src="auto" data-lbl="Automatique : DATAtourisme"><h3 style="font-family:Montserrat;font-size:.95rem">Sorties à venir, à moins de 15 km</h3><ul class="near">${L.map(({e,d})=>`<li><span class="ic" style="background:#c2185b" aria-hidden="true">★</span><span><small>${e[2]===e[3]?"le "+fd(e[2]):"du "+fd(e[2])+" au "+fd(e[3])} · ${esc((COM[e[6]]||{}).n||"")}</small><b>${/^https?:\/\//.test(e[7])?`<a href="${esc(e[7])}" target="_blank" rel="noopener">${esc(e[1])}</a>`:esc(e[1])}</b></span><span class="km">${fmtD(d)}</span><span class="modes"><button class="voir" data-ll="${e[4]},${e[5]}">voir</button></span></li>`).join("")}</ul><p class="fid" style="margin:6px 0 0">Agenda des offices de tourisme via DATAtourisme, mis à jour le ${fd(AG.maj)}.</p></div>`}
+function loadAdr(){if(!adrPromise)adrPromise=fetch('adresses.json').then(r=>r.json()).then(a=>{ADR=a;buildIndex();return a});return adrPromise}
+function prep(){
+ const eq=D.equip;$('#kPop').textContent=fmtN(D.communes.reduce((a,c)=>a+c.p,0));$('#kCom').textContent=D.communes.length;$('#kEco').textContent=D.ecoles.length;$('#kArr').textContent=D.arrets.length;
+ $('#mEq').textContent=fmtN(eq.length+D.ecoles.length+Object.values(D.L).reduce((a,v)=>a+v.length,0));$('#mArr').textContent=D.arrets.length;$('#cEq').textContent=fmtN(Math.floor((eq.length+D.ecoles.length+D.arrets.length+Object.values(D.L).reduce((a,v)=>a+v.length,0))/100)*100);
+ // caractéristiques des communes pour le guide
+ D.communes.forEach(c=>{const e=D.ecoles.filter(x=>x[4]===c.i);c.ecole=e.some(x=>"ME".includes(x[0]));c.maternelle=e.some(x=>x[0]==="M");c.college=e.some(x=>x[0]==="C");c.lycee=e.some(x=>"LP".includes(x[0]));
+  c.gare=eq.some(x=>x[0]==="gare"&&inGeom(x[4],x[3],c.g));c.arrets=D.arrets.filter(a=>a[3]===c.i).length;c.dl=distLoire(c.lat,c.lon);c.pole=["Gien","Briare","Sully-sur-Loire"].includes(c.n)});
+}
+
+// ---------- routeur d'onglets ----------
+const VIEWS=["accueil","ma-carte","quotidien","travailler","insolite","coulisses"];
+function route(){let h=location.hash.slice(1)||"accueil";if(!VIEWS.includes(h))h="accueil";
+ $$('.view').forEach(v=>v.hidden=v.id!=="v-"+h);$$('nav.onglets a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==="#"+h)&&a.setAttribute('aria-current','page'));
+ document.body.classList.toggle('carte-plein',h==="ma-carte");window.scrollTo(0,0);
+ if(h==="ma-carte"&&D){ensureMap();loadAdr();if(pending){const p=pending;pending=null;setTimeout(p,80)}}}
+window.addEventListener('hashchange',route);
+function goMap(fn){pending=fn;if(location.hash==="#ma-carte")route();else location.hash="ma-carte"}
+
+// ---------- recherche d'adresse (Base adresse nationale embarquée) ----------
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/['’\-]/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const ABBR={r:"rue",av:"avenue",ave:"avenue",bd:"boulevard",bvd:"boulevard",pl:"place",rte:"route",ch:"chemin",che:"chemin",st:"saint",ste:"sainte",imp:"impasse",all:"allee",fbg:"faubourg",sq:"square"};
+let IDX=[];
+function buildIndex(){IDX=ADR.s.map((s,i)=>{const c=COM[ADR.c[s[0]]];return{i,w:norm(s[1]+" "+c.n+" "+c.cp).split(" "),cw:norm(c.n+" "+c.cp).split(" "),c}})}
+function chercher(q){q=norm(q);if(!q)return[];let t=q.split(" ").map(x=>ABBR[x]||x),num=null,m=t[0].match(/^(\d+)(bis|ter|b|t)?$/);
+ if(m){num=m[1]+(m[2]?(m[2][0]==="b"?"bis":"ter"):"");t.shift();if(t[0]==="bis"||t[0]==="ter"){num=m[1]+t.shift()}}
+ t=t.filter(x=>x&&!["de","du","des","la","le","les","l","d","a"].includes(x));if(!t.length)return[];
+ const out=[];
+ D.communes.forEach(c=>{const w=norm(c.n+" "+c.cp).split(" ");if(t.every(x=>w.some(y=>y.startsWith(x))))out.push({type:"c",c,sc:100+(norm(c.n)===t.join(" ")?50:0)})});
+ if(IDX.length)for(const s of IDX){let sc=0,ok=true;for(const x of t){const hit=s.w.find(y=>y.startsWith(x));if(!hit){ok=false;break}sc+=x.length+(hit===x?2:0)}if(ok){const last=t[t.length-1];if(t.length>1&&s.cw.some(y=>y.startsWith(last)))sc+=6;out.push({type:"s",s,sc})}}
+ out.sort((a,b)=>b.sc-a.sc||(a.type==="c"?-1:1));
+ return out.slice(0,8).map(r=>{if(r.type==="c")return{lbl:r.c.n,sub:"Commune · "+EPCI[r.c.e].nom+" · "+fmtN(r.c.p)+" hab.",com:r.c};
+  const s=ADR.s[r.s.i],x0=s[2],y0=s[3],f=s[4];let pt=null,lab=null;
+  if(num){for(let k=0;k<f.length;k+=3)if(String(f[k]).toLowerCase()===num){pt=[(y0+f[k+2])/1e5,(x0+f[k+1])/1e5];lab=f[k];break}
+   if(!pt){const n=parseInt(num);let best=null,bd=1e9;for(let k=0;k<f.length;k+=3){const v=parseInt(f[k]);if(!isNaN(v)&&Math.abs(v-n)<bd){bd=Math.abs(v-n);best=k}}if(best!==null){pt=[(y0+f[best+2])/1e5,(x0+f[best+1])/1e5];lab=f[best]+" (n° le plus proche)"}}}
+  if(!pt){const mid=Math.floor(f.length/6)*3;pt=[(y0+f[mid+2])/1e5,(x0+f[mid+1])/1e5]}
+  return{lbl:(lab&&!String(lab).includes("proche")?lab+" ":"")+s[1],sub:r.s.c.cp+" "+r.s.c.n+(lab&&String(lab).includes("proche")?" · n° "+lab:"")+(!num?" · "+(f.length/3)+" adresses dans la voie":""),pt}})}
+function attach(inp,ul,onPick){let res=[],sel=-1,tm;
+ const close=()=>{ul.hidden=true;inp.setAttribute('aria-expanded','false')};
+ const draw=()=>{ul.innerHTML=res.length?res.map((r,k)=>`<li role="option" id="${ul.id}-${k}" aria-selected="${k===sel}" data-k="${k}">${esc(r.lbl)}<small>${esc(r.sub)}</small></li>`).join(''):`<li class="vide">${ADR?"Aucune adresse trouvée dans les 50 communes. Essayez « rue » + commune.":"Chargement des 38 063 adresses…"}</li>`;ul.hidden=false;inp.setAttribute('aria-expanded','true');inp.setAttribute('aria-activedescendant',sel>=0?ul.id+"-"+sel:"")};
+ const run=()=>{if(!inp.value.trim()){close();return}res=chercher(inp.value);sel=res.length?0:-1;draw()};
+ inp.addEventListener('focus',()=>loadAdr().then(()=>{if(inp.value.trim())run()}));
+ inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!ADR){loadAdr().then(run);draw()}else run()},90)});
+ inp.addEventListener('keydown',e=>{if(e.key==="ArrowDown"){sel=Math.min(res.length-1,sel+1);draw();e.preventDefault()}else if(e.key==="ArrowUp"){sel=Math.max(0,sel-1);draw();e.preventDefault()}else if(e.key==="Enter"){e.preventDefault();if(res[sel]){pick(res[sel])}}else if(e.key==="Escape")close()});
+ ul.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-k]');if(li){e.preventDefault();pick(res[+li.dataset.k])}});
+ inp.addEventListener('blur',()=>setTimeout(close,150));
+ function pick(r){inp.value=r.lbl+(r.com?"":", "+r.sub.split(" · ")[0]);close();onPick(r)}
+ return{first:()=>{res=chercher(inp.value);if(res[0])pick(res[0])}};}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function onPicked(r){if(r.com)goMap(()=>showCommune(r.com,true));else goMap(()=>analyse(r.pt[0],r.pt[1],r.lbl+", "+r.sub.split(" · ")[0]))}
+const hero=attach($('#qHero'),$('#acHero'),onPicked);
+$('#goHero').addEventListener('click',()=>loadAdr().then(()=>hero.first()));
+$$('.hint [data-ex]').forEach(b=>b.addEventListener('click',()=>{$('#qHero').value=b.dataset.ex;loadAdr().then(()=>hero.first())}));
+attach($('#qMap'),$('#acMap'),onPicked);
+
+// ---------- carte ----------
+const COUCHES=[
+ {g:"Écoles",k:"ecoles",lbl:"Écoles maternelles et primaires",col:"#c4161c",on:1},{g:"Écoles",k:"colleges",lbl:"Collèges",col:"#16395e",on:1},{g:"Écoles",k:"lycees",lbl:"Lycées",col:"#6b3fa0",on:1},
+ {g:"Santé",k:"medecins",lbl:"Médecins généralistes",col:"#d0342c",on:0},{g:"Santé",k:"soignants",lbl:"Dentistes, kinés, infirmiers, autres soignants",col:"#ef8a80",on:0},{g:"Santé",k:"pharma",lbl:"Pharmacies",col:"#2e9d5b",on:0},{g:"Santé",k:"etabsante",lbl:"Hôpitaux, maisons de santé, PMI, labos",col:"#8e1b1b",on:0},
+ {g:"Vie pratique",k:"alim",lbl:"Commerces alimentaires",col:"#e08a00",on:0},{g:"Vie pratique",k:"resto",lbl:"Restaurants et cafés",col:"#c2185b",on:0},{g:"Vie pratique",k:"services",lbl:"Mairies, France services, CAF, poste…",col:"#6b7280",on:0},{g:"Vie pratique",k:"banque",lbl:"Banques et distributeurs",col:"#455a64",on:0},{g:"Vie pratique",k:"dae",lbl:"Défibrillateurs",col:"#e53935",on:0},{g:"Vie pratique",k:"eau",lbl:"Points d'eau potable",col:"#29b6f6",on:0},
+ {g:"Se déplacer",k:"gare",lbl:"Gares",col:"#222",on:1},{g:"Se déplacer",k:"arrets",lbl:"Arrêts de car Rémi",col:"#0f8a8a",on:0},{g:"Se déplacer",k:"irve",lbl:"Bornes de recharge",col:"#00a3a3",on:0},{g:"Se déplacer",k:"covoit",lbl:"Covoiturage et autostop organisé",col:"#5c6bc0",on:0},{g:"Se déplacer",k:"velo",lbl:"Stationnements vélo",col:"#26a69a",on:0},
+ {g:"Se loger",k:"heberg",lbl:"Hébergements pour les premières semaines",col:"#7e57c2",on:0},{g:"Se loger",k:"hebdt",lbl:"Gîtes, hôtels, campings (offices de tourisme)",col:"#9575cd",on:0},
+ {g:"Loisirs",k:"sport",lbl:"Piscines, salles, équitation, golf",col:"#4f7a45",on:0},{g:"Loisirs",k:"terrains",lbl:"Terrains de sport",col:"#8bc34a",on:0},{g:"Loisirs",k:"jeux",lbl:"Aires de jeux",col:"#ff7043",on:0},{g:"Loisirs",k:"culture",lbl:"Bibliothèques, cinémas, musées, salles",col:"#b9772c",on:0},{g:"Loisirs",k:"loisir",lbl:"Patrimoine, tourisme, ports",col:"#d9a400",on:0},{g:"Loisirs",k:"insolite",lbl:"Curiosités insolites",col:"#d9476f",on:1},{g:"Loisirs",k:"sorties",lbl:"Sorties des 60 prochains jours",col:"#c2185b",on:0},{g:"Loisirs",k:"balades",lbl:"Balades à pied, à vélo, à cheval",col:"#2e7d32",on:0},{g:"Loisirs",k:"sites",lbl:"Sites à visiter, parcs, pique-nique",col:"#bf8f00",on:0},{g:"Loisirs",k:"actis",lbl:"Activités de loisirs",col:"#7cb342",on:0},{g:"Loisirs",k:"terroir",lbl:"Producteurs et produits du terroir",col:"#8d6e63",on:0},
+ {g:"Travailler",k:"emploi",lbl:"Zones d'activité",col:"#7a2f1f",on:0},{g:"Travailler",k:"lbb",lbl:"Entreprises qui recrutent souvent",col:"#5d4037",on:0},{g:"Travailler",k:"agence",lbl:"Agences France Travail",col:"#283593",on:0},{g:"Travailler",k:"evemp",lbl:"Événements emploi à venir",col:"#ad1457",on:0}];
+const MODE={pied:"À pied",velo:"À vélo",cheval:"À cheval",route:"En voiture ou à moto",eau:"Sur l'eau"};
+const fdT=d=>d.slice(8,10)+"/"+d.slice(5,7);
+const DT=(cats)=>((TOUR&&TOUR.poi)||[]).filter(p=>cats.includes(p[2])).map(p=>({lat:p[3],lon:p[4],t:p[1],s:({hebergement:"Hébergement",culture:"Site culturel",nature:"Nature, parc, pique-nique",loisirs:"Activité de loisirs",terroir:"Terroir",restaurant:"Restaurant",pratique:"Office de tourisme"})[p[2]]+" · "+nomC(p[5]),ty:p[2],u:p[6]}));
+const KIND={mairie:"services",poste:"services",secu:"services"};
+const nomC=c=>COM[c]?COM[c].n:"";
+const OSMI=(a,f)=>(a||[]).filter(f||(()=>1)).map(x=>({lat:x[3],lon:x[4],t:x[1]||x[0],s:x[0]+(x[2]?" · "+x[2]:"")+(nomC(x[5])?" · "+nomC(x[5]):""),ty:x[0]}));
+const BDT=f=>D.equip.filter(f).map(e=>({lat:e[3],lon:e[4],t:e[2],s:e[1],ty:e[1]}));
+const CACHE={};
+function items(k){if(CACHE[k])return CACHE[k];const Lx=D.L;let r=[];
+ if(k==="ecoles")r=D.ecoles.filter(e=>"ME".includes(e[0])).map(e=>({lat:e[5],lon:e[6],t:e[1],s:(e[0]==="M"?"École maternelle":"École")+(e[2]?" privée":"")+" · "+e[3]+", "+COM[e[4]].n}));
+ else if(k==="colleges")r=D.ecoles.filter(e=>e[0]==="C").map(e=>({lat:e[5],lon:e[6],t:e[1],s:"Collège"+(e[2]?" privé":"")+" · "+COM[e[4]].n}));
+ else if(k==="lycees")r=D.ecoles.filter(e=>"LP".includes(e[0])).map(e=>({lat:e[5],lon:e[6],t:e[1],s:(e[0]==="P"?"Lycée professionnel":"Lycée")+" · "+COM[e[4]].n}));
+ else if(k==="arrets")r=D.arrets.map(a=>({lat:a[1],lon:a[2],t:"Arrêt « "+a[0]+" »",s:"Lignes : "+a[4].join(", ")}));
+ else if(k==="insolite")r=INS.map(x=>({lat:x.lat,lon:x.lon,t:x.titre,s:x.lieu}));
+ else if(k==="medecins"||k==="soignants")r=Lx.ps.filter(p=>(p[0]==="Médecin généraliste")===(k==="medecins")).map(p=>({lat:p[4],lon:p[5],t:p[1],s:p[0]+" · "+p[2]+(p[3]?" · "+p[3]:""),ty:p[0],conv:p[3]}));
+ else if(k==="pharma"||k==="etabsante")r=Lx.finess.filter(f=>(f[0]==="Pharmacie")===(k==="pharma")).map(f=>({lat:f[3],lon:f[4],t:f[1],s:f[0]+" · "+f[2]+(f[6]?" · ☎ "+f[6]:""),ty:f[0]}));
+ else if(k==="services")r=Lx.sp.map(x=>({lat:x[3],lon:x[4],t:x[1],s:x[0]+" · "+x[2]+(x[5]?" · ☎ "+x[5]:""),ty:x[0],tel:x[5],hor:x[6],ci:x[8]})).concat(BDT(e=>e[1]==="Poste").map(x=>({...x,s:"Bureau de poste"})));
+ else if(["alim","resto","banque","jeux","irve","heberg","terrains"].includes(k))r=OSMI(Lx[k]);
+ else if(k==="sport")r=OSMI(Lx.sport2,x=>x[0]!=="Piscine"||x[1]).concat(BDT(e=>e[0]==="sport"));
+ else if(k==="culture")r=OSMI(Lx.biblio).concat(OSMI(Lx.cine),BDT(e=>e[0]==="culture"));
+ else if(k==="loisir")r=OSMI(Lx.patri).concat(BDT(e=>e[0]==="loisir"));
+ else if(k==="gare")r=BDT(e=>e[0]==="gare");else if(k==="emploi")r=BDT(e=>e[0]==="emploi");
+ else if(["dae","eau","covoit","velo"].includes(k))r=OSMI(Lx[k]);
+ else if(k==="hebdt")r=DT(["hebergement"]);else if(k==="sites")r=DT(["culture","nature"]);else if(k==="actis")r=DT(["loisirs"]);else if(k==="terroir")r=DT(["terroir"]);
+ else if(k==="balades")r=((TOUR&&TOUR.bal)||[]).map(b=>({lat:b[3],lon:b[4],t:b[1],s:(MODE[b[2]]||"Balade")+" · départ "+nomC(b[5]),ty:b[2],u:b[6]}));
+ else if(k==="sorties")r=((TOUR&&TOUR.ev)||[]).map(e=>({lat:e[4],lon:e[5],t:e[1],s:(e[2]===e[3]?"le "+fdT(e[2]):"du "+fdT(e[2])+" au "+fdT(e[3]))+" · "+nomC(e[6])}));
+ else if(k==="lbb")r=((D.ft&&D.ft.lbb)||[]).map(o=>({lat:o[5],lon:o[6],t:o[0],s:o[2]+" · "+o[3]+" à "+o[4]+" salariés · "+nomC(o[7]),pot:o[8]}));
+ else if(k==="agence")r=((D.ft&&D.ft.ag)||[]).map(a=>({lat:a[1],lon:a[2],t:a[0],s:a[3]}));
+ else if(k==="evemp")r=((D.ft&&D.ft.ev)||[]).filter(e=>!e[8]).map(e=>({lat:e[4],lon:e[5],t:e[1],s:e[7]+" · le "+fdT(e[0])+" · "+e[2],u:e[6],dt:e[0]}));
+ return CACHE[k]=r}
+function ensureMap(){if(map){setTimeout(()=>map.invalidateSize(),60);return}
+ map=L.map('map',{preferCanvas:true,minZoom:9,maxZoom:16,maxBounds:[[47.28,1.85],[48.05,3.30]],zoomSnap:.5}).fitBounds([[47.483,2.14],[47.857,2.977]]);
+ L.tileLayer('tiles/{z}/{x}/{y}.webp',{minZoom:9,maxZoom:16,maxNativeZoom:13,bounds:[[47.44,2.10],[47.90,3.02]],attribution:'Fond : Plan IGN (extrait du 10/12/2026) © IGN · Données : BAN, IGN, Insee, Éducation nationale, Assurance maladie, FINESS, Rémi, service-public.fr, contributeurs OpenStreetMap'}).addTo(map);
+ LAY.communes=L.geoJSON({type:"FeatureCollection",features:D.communes.map(c=>({type:"Feature",properties:{i:c.i},geometry:c.g}))},{style:f=>({color:EPCI[COM[f.properties.i].e].c,weight:1.3,fillColor:EPCI[COM[f.properties.i].e].c,fillOpacity:.05,opacity:.75})})
+  .bindTooltip(l=>{const c=COM[l.feature.properties.i];return `<b>${c.n}</b><br>${fmtN(c.p)} hab.`},{sticky:true}).addTo(map);
+ LAY.communes.on('mouseover',e=>e.layer.setStyle({fillOpacity:.16})).on('mouseout',e=>LAY.communes.resetStyle(e.layer));
+ const box=$('#couches');
+ COUCHES.forEach(c=>{const its=items(c.k);const g=L.layerGroup(its.map(it=>c.k==="insolite"?L.marker([it.lat,it.lon],{icon:L.divIcon({className:"",html:`<div style="width:26px;height:26px;border-radius:50%;background:#d9476f;color:#fff;display:grid;place-items:center;font-size:14px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">★</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip(`<b>${esc(it.t)}</b><br>${esc(it.s)}`).on('click',()=>{location.hash="insolite"})
+   :L.circleMarker([it.lat,it.lon],{radius:c.k==="gare"?8:c.k==="arrets"?4.5:6,color:"#fff",weight:1.5,fillColor:c.col,fillOpacity:.95}).bindTooltip(`<b>${esc(it.t)}</b><br>${esc(it.s)}`)));
+  LAY[c.k]=g;if(c.on)g.addTo(map);
+  if(c.g!==box._g){box._g=c.g;box.insertAdjacentHTML('beforeend',`<button type="button" class="cgrp" data-g="${c.g}" title="Afficher ou masquer toutes les couches « ${c.g} »">${c.g}<small>tout afficher</small></button>`)}
+  box.insertAdjacentHTML('beforeend',`<label><input type="checkbox" data-k="${c.k}" ${c.on?"checked":""}><i style="background:${c.col}"></i>${c.lbl}<small>${its.length}</small></label>`)});
+ box.addEventListener('click',e=>{const g=e.target.closest('.cgrp');if(!g)return;const ks=COUCHES.filter(c=>c.g===g.dataset.g).map(c=>c.k);const tout=ks.some(k=>!$(`#couches input[data-k="${k}"]`).checked);ks.forEach(k=>couche(k,tout));g.querySelector('small').textContent=tout?"tout masquer":"tout afficher";
+  if(tout){const pts=ks.flatMap(k=>items(k).map(x=>[x.lat,x.lon]));if(pts.length)map.flyToBounds(L.latLngBounds(pts).pad(.1),{maxZoom:13,duration:.6})}});
+ box.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;e.target.checked?LAY[k].addTo(map):map.removeLayer(LAY[k])});
+ resLayer=L.layerGroup().addTo(map);
+ map.on('click',e=>{const c=communeAt(e.latlng.lat,e.latlng.lng);if(!c){toast("Ce point est hors des 50 communes du bassin.");return}analyse(e.latlng.lat,e.latlng.lng,"Point choisi sur la carte, "+c.n)});
+ LAY.communes.on('dblclick',e=>{L.DomEvent.stop(e);showCommune(COM[e.layer.feature.properties.i],true)});
+}
+function couche(k,on){const cb=$(`#couches input[data-k="${k}"]`);if(cb&&cb.checked!==on){cb.checked=on;on?LAY[k].addTo(map):map.removeLayer(LAY[k])}}
+function toast(m){$('#resultats').innerHTML=`<div class="bloc"><p style="margin:0">${m}</p></div>`}
+const pinIcon=L.divIcon({className:"pin",html:`<svg width="34" height="44" viewBox="0 0 34 44"><path d="M17 43C17 43 3 26 3 16.5a14 14 0 0 1 28 0C31 26 17 43 17 43z" fill="#c4161c" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16.5" r="5.5" fill="#fff"/></svg>`,iconSize:[34,44],iconAnchor:[17,42]});
+
+// ---------- analyse d'une adresse ----------
+function plusProches(list,lat,lon,n){return list.map(x=>({...x,d:km([lat,lon],[x.lat,x.lon])})).sort((a,b)=>a.d-b.d).slice(0,n)}
+const POLES_T=()=>{const z=D.equip.filter(e=>e[0]==="emploi").map(e=>({t:e[2],lat:e[3],lon:e[4]}));
+ return [{t:"Gien, centre-ville",lat:47.686,lon:2.630},{t:"Briare, centre-ville",lat:47.637,lon:2.738},{t:"Sully-sur-Loire, centre-ville",lat:47.765,lon:2.373},{t:"Châtillon-sur-Loire, centre",lat:47.590,lon:2.748}].concat(z.sort((a,b)=>a.t.localeCompare(b.t,'fr')))};
+let dernier=null;
+function secteur(c,lat,lon){const S=D.sect;if(!S||!c)return null;let r=S.uni[c.i],ex=1,dv=0;
+ if(!r&&S.pts){let b=null,bd=1e9;const k=Math.cos(lat*Math.PI/180);for(const p of S.pts){const d=(p[0]-lat)**2+((p[1]-lon)*k)**2;if(d<bd){bd=d;b=p}}if(b){r=S.rl[b[2]];ex=b[3];dv=km([lat,lon],[b[0],b[1]])}}
+ const q=r&&S.coll[r];if(!q)return null;if(dv>0.25)ex=0;return {t:q[0],s:q[1],lat:q[2],lon:q[3],ex,multi:!S.uni[c.i],u:r,d:km([lat,lon],[q[2],q[3]])}}
+const effTxt=u=>{const e=D.eff&&D.eff[u];return e?` · ${e[1]} élèves, ${e[2]} classe${e[2]>1?"s":""} (rentrée ${e[0]})`:""};
+const resTxt=u=>{const x=D.res&&D.res[u];if(!x||x.tx==null)return "";return ` · ${x.k==="brevet"?"brevet":"bac"} ${x.an} : ${Math.round(x.tx)} % de réussite`};
+function analyse(lat,lon,label){if(!map)ensureMap();const c=communeAt(lat,lon);dernier={lat,lon,label};
+ resLayer.clearLayers();if(pinMarker)map.removeLayer(pinMarker);pinMarker=L.marker([lat,lon],{icon:pinIcon,zIndexOffset:1000}).addTo(map);
+ [5,10].forEach(r=>L.circle([lat,lon],{radius:r*1000,color:"#16395e",weight:1.2,dashArray:"5 6",fill:false,interactive:false}).addTo(resLayer));
+ const sel=t=>D.ecoles.filter(e=>t.includes(e[0])).map(e=>({lat:e[5],lon:e[6],t:e[1],s:(e[2]?"privé · ":"")+COM[e[4]].n,ty:e[0],u:e[8]}));
+ const eq=k=>D.equip.filter(e=>(KIND[e[0]]||e[0])===k||e[1]===k).map(e=>({lat:e[3],lon:e[4],t:e[2],s:e[1]}));
+ const ecM=plusProches(sel("ME"),lat,lon,2),col=plusProches(sel("C"),lat,lon,1)[0],sc=secteur(c,lat,lon),lyc=plusProches(sel("LP"),lat,lon,1)[0];
+ const arr=plusProches(D.arrets.map(a=>({lat:a[1],lon:a[2],t:a[0],s:a[4],c:a[3]})),lat,lon,1)[0];
+ const gare=plusProches(eq("gare"),lat,lon,1)[0],hop=plusProches(eq("Hôpital").concat(eq("Etablissement hospitalier").filter(x=>/Clinique/.test(x.t))),lat,lon,1)[0];
+ const pisc=plusProches(eq("Piscine"),lat,lon,1)[0],med=plusProches(eq("Centre de documentation"),lat,lon,1)[0],pos=plusProches(eq("Poste"),lat,lon,1)[0];
+ const IT={};["medecins","soignants","pharma","etabsante","alim","services","jeux","irve","heberg"].forEach(k=>IT[k]=items(k));
+ const medG=plusProches(IT.medecins,lat,lon,1)[0],nbMed=IT.medecins.filter(x=>km([lat,lon],[x.lat,x.lon])<10).length;
+ const pha=plusProches(IT.pharma,lat,lon,1)[0],den=plusProches(IT.soignants.filter(x=>x.ty==="Dentiste"),lat,lon,1)[0],kin=plusProches(IT.soignants.filter(x=>x.ty==="Kinésithérapeute"),lat,lon,1)[0];
+ const msp=plusProches(IT.etabsante.filter(x=>x.ty==="Maison de santé"),lat,lon,1)[0],pmi=plusProches(IT.etabsante.filter(x=>x.ty.startsWith("PMI")).concat(IT.services.filter(x=>x.ty==="PMI")),lat,lon,1)[0];
+ const sup=plusProches(IT.alim.filter(x=>/Supermarché|Supérette/.test(x.ty)),lat,lon,1)[0],bou=plusProches(IT.alim.filter(x=>x.ty==="Boulangerie"),lat,lon,1)[0];
+ const mai=plusProches(IT.services.filter(x=>x.ty==="Mairie"&&(!c||x.ci===c.i)),lat,lon,1)[0]||plusProches(IT.services.filter(x=>x.ty==="Mairie"),lat,lon,1)[0],fs=plusProches(IT.services.filter(x=>x.ty==="France services"),lat,lon,1)[0];
+ const jeu=plusProches(IT.jeux,lat,lon,1)[0],irv=plusProches(IT.irve,lat,lon,1)[0],heb=plusProches(IT.heberg.filter(x=>/Hôtel|hôtes|Meublé|Gîte/.test(x.ty)),lat,lon,3);
+ const dl=distLoire(lat,lon);const cov=plusProches(items("covoit"),lat,lon,1)[0],dae=plusProches(items("dae"),lat,lon,1)[0],velo=plusProches(items("velo"),lat,lon,1)[0];
+ const ligne=(x,col)=>{if(x)L.polyline([[lat,lon],[x.lat,x.lon]],{color:col,weight:2,dashArray:"2 6",opacity:.9,interactive:false}).addTo(resLayer)};
+ ligne(ecM[0],"#c4161c");ligne(sc||col,"#16395e");ligne(arr,"#0f8a8a");ligne(gare,"#222");ligne(medG,"#d0342c");ligne(sup,"#e08a00");
+ const nomLigne=l=>(l.startsWith("TAD")?"Transport à la demande "+l.replace("TAD ",""):"Ligne "+l)+(D.lignes[l]&&!l.startsWith("TAD")?" : "+D.lignes[l]:"");
+ const gareInfo=g=>{const k=/Gien/.test(g.t)?"Gien":/Briare/.test(g.t)?"Briare":null;const T=k&&D.trains[k+"_aller"];if(!T||!T.length)return "Ligne Paris-Bercy – Nevers";const dur=Math.round(T.reduce((a,x)=>a+x[2],0)/T.length);return `${T.length} trains directs par jour en semaine vers Paris-Bercy, ≈ ${fmtM(dur)} · départs ${T.map(x=>x[0].replace(":","h")).join(", ")}`};
+ const row=(ic,bg,lib,x,extra)=>x?`<li><span class="ic" style="background:${bg}" aria-hidden="true">${ic}</span><span><small>${lib}</small><b>${esc(x.t)}</b>${extra?`<small>${extra}</small>`:""}</span><span class="km">${fmtD(x.d)}</span><span class="modes">${modes(x.d).map(m=>`<span class="mode">${m}</span>`).join("")}<button class="voir" data-ll="${x.lat},${x.lon}">voir</button></span></li>`:"";
+ const punch=dl<0.8?`La Loire est à ${fmtD(dl)} : la balade du soir est toute trouvée.`:dl<4?`La Loire est à ${fmtD(dl)} : un petit tour à vélo et vous y êtes.`:`La Loire est à ${fmtD(dl)}. Ici, c'est plutôt ${c&&["Coullons","Cerdon","Isdes","Vannes-sur-Cosson","Viglain","Villemurlin","Saint-Florent-le-Jeune","Autry-le-Châtel","Cernoy-en-Berry"].includes(c.n)?"forêts et étangs de Sologne":c&&c.e==="B"?"bocage et canaux":"campagne et forêts"}.`;
+ const ec0=ecM[0];
+ const phr=ec0?(ec0.d*1.3<=1.2?"L'école est à quelques minutes à pied.":ec0.d*1.3<=4?"L'école se rejoint vite à vélo ou en voiture.":"L'école la plus proche demande un trajet : pensez au car scolaire Rémi."):"";
+ const opts=POLES_T().map((p,k)=>`<option value="${k}">${esc(p.t)}</option>`).join("");
+ let saved=0;try{saved=+localStorage.getItem('pg-trav')||0}catch(e){}
+ $('#resultats').innerHTML=`<div class="bloc" data-src="auto" data-lbl="Automatique : calculé sur les données publiques">
+  <h3>${esc(label)}</h3><div class="ou">${c?`${c.n} · ${EPCI[c.e].nom} · ${fmtN(c.p)} habitants`:""}</div>
+  <div class="punch">${punch} ${phr}</div>
+  <ul class="near">
+   ${ecM.map((x,k)=>row("É","#c4161c",k?"Autre école proche":"École la plus proche",x,(x.ty==="M"?"maternelle · ":"")+x.s+effTxt(x.u))).join("")}
+   ${row("C","#16395e","Collège public de secteur",sc,sc&&(sc.s+" · "+(sc.ex?(sc.multi?"carte scolaire officielle, rue par rue":"carte scolaire officielle"):"déduit de l'adresse la plus proche : à confirmer auprès du collège")+resTxt(sc.u)))}
+   ${(!sc||(col&&col.t!==sc.t))?row("C","#16395e","Collège le plus proche",col,col&&col.s+resTxt(col.u)):""}
+   ${row("L","#6b3fa0","Lycée le plus proche",lyc,lyc&&lyc.s+resTxt(lyc.u))}
+   ${row("🚌","#0f8a8a","Arrêt de car Rémi",arr&&{...arr,t:"« "+arr.t+" »"},arr&&arr.s.map(nomLigne).join(" · "))}
+   ${row("🚆","#222","Gare",gare,gare&&gareInfo(gare))}
+   ${row("🚗","#5c6bc0","Covoiturage ou autostop organisé",cov,cov&&cov.s)}
+  </ul></div>
+  <div class="bloc" data-src="auto" data-lbl="Automatique : Assurance maladie, FINESS">
+  <h3 style="font-family:Montserrat;font-size:.95rem">Se soigner</h3>
+  <ul class="near">
+   ${row("🩺","#d0342c","Médecin généraliste",medG,medG&&((medG.conv?medG.conv+" · ":"")+nbMed+" généraliste"+(nbMed>1?"s":"")+" libéra"+(nbMed>1?"ux":"l")+" à moins de 10 km"))}
+   ${row("💊","#2e9d5b","Pharmacie",pha,"")}
+   ${row("🦷","#ef8a80","Dentiste",den,"")}
+   ${row("🤲","#ef8a80","Kinésithérapeute",kin,"")}
+   ${row("✚","#8e1b1b","Maison de santé",msp,"")}
+   ${row("✚","#8e1b1b","Hôpital ou clinique",hop,"")}
+   ${row("👶","#8e1b1b","PMI (suivi des tout-petits)",pmi,"")}
+  </ul><p class="fid" style="margin:6px 0 0">Qui prend de nouveaux patients ? Aucune donnée publique ne le dit : le référent santé vous oriente.</p></div>
+  <div class="bloc" data-src="auto" data-lbl="Automatique : OpenStreetMap, service-public.fr, IGN">
+  <h3 style="font-family:Montserrat;font-size:.95rem">Le quotidien autour</h3>
+  <ul class="near">
+   ${row("🛒","#e08a00","Supermarché ou supérette",sup,"")}
+   ${row("🥖","#e08a00","Boulangerie",bou,"")}
+   ${row("🏛","#6b7280","Votre mairie",mai,mai&&((mai.hor?"Ouverte "+mai.hor:"")+(mai.tel?" · ☎ "+mai.tel:"")))}
+   ${row("🤝","#6b7280","France services (aide aux démarches)",fs,fs&&((fs.hor||"")+(fs.tel?" · ☎ "+fs.tel:"")))}
+   ${row("✉","#6b7280","Bureau de poste",pos,"")}
+   ${row("🛝","#ff7043","Aire de jeux",jeu,"")}
+   ${row("🏊","#4f7a45","Piscine",pisc,"")}
+   ${row("📚","#b9772c","Médiathèque",med,"")}
+   ${row("⚡","#00a3a3","Borne de recharge",irv,"")}
+   ${row("🚲","#26a69a","Stationnement vélo",velo,velo&&velo.s)}
+   ${row("❤","#e53935","Défibrillateur",dae,dae&&dae.s)}
+  </ul></div>
+  ${agendaHTML(lat,lon)}${dehorsHTML(lat,lon,row)}${c?statsHTML(c):""}
+  ${heb.length?`<div class="bloc" data-src="auto" data-lbl="Automatique : OpenStreetMap"><h3 style="font-family:Montserrat;font-size:.95rem">Pour les premières semaines</h3><ul class="near">${heb.map(x=>row("🛏","#7e57c2",x.ty,x,"")).join("")}</ul><p class="fid" style="margin:6px 0 0">Hôtels, gîtes et chambres d'hôtes proches. Les logements à louer à l'année ne figurent dans aucune donnée publique : le référent logement vous oriente.</p></div>`:""}
+  <div class="bloc" data-src="auto" data-lbl="Automatique : estimation">
+   <h3 style="font-family:Montserrat;font-size:.95rem">Et pour aller travailler ?</h3>
+   <div class="trav"><label for="selTrav" style="font-size:.85rem">Lieu de travail</label><select id="selTrav">${opts}</select></div>
+   <div class="travres" id="travres"></div></div>
+  ${emploiHTML(lat,lon)}${travailHTML(lat,lon,row)}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn small" id="copRes">Copier ce résumé</button><button class="btn small ghost" id="voirCom">Fiche de ${c?esc(c.n):"la commune"}</button><span class="copyok" id="copok"></span></div>`;
+ const s=$('#selTrav');s.value=Math.min(saved,POLES_T().length-1);const majT=()=>{const p=POLES_T()[+s.value];try{localStorage.setItem('pg-trav',s.value)}catch(e){}const d=km([lat,lon],[p.lat,p.lon]);
+  const a1=plusProches(D.arrets.map(a=>({lat:a[1],lon:a[2],l:a[4]})),lat,lon,6).filter(x=>x.d<1.5),a2=plusProches(D.arrets.map(a=>({lat:a[1],lon:a[2],l:a[4]})),p.lat,p.lon,6).filter(x=>x.d<1.5);
+  const comm=[...new Set(a1.flatMap(x=>x.l))].filter(l=>a2.some(y=>y.l.includes(l))&&!l.startsWith("TAD"));
+  $('#travres').innerHTML=`<b>${fmtD(d)}</b> à vol d'oiseau · ${modes(d).map(m=>`<span class="mode">${m}</span>`).join(" ")}<br><small style="color:var(--gris)">${comm.length?"Bonne nouvelle : la ligne Rémi "+comm.join(", ")+" passe près de chez vous et près du travail.":"Pas de ligne Rémi directe repérée entre les deux : voiture, vélo ou covoiturage."}</small>`;
+  resLayer.eachLayer(l=>{if(l._trav)resLayer.removeLayer(l)});const pl=L.polyline([[lat,lon],[p.lat,p.lon]],{color:"#7a2f1f",weight:2.5,dashArray:"8 6",interactive:false});pl._trav=1;pl.addTo(resLayer)};
+ s.addEventListener('change',majT);majT();
+ $$('#resultats .voir').forEach(b=>b.addEventListener('click',()=>{const [a,o]=b.dataset.ll.split(",").map(Number);map.flyTo([a,o],15)}));
+ $('#voirCom').addEventListener('click',()=>c&&showCommune(c,false));
+ $('#copRes').addEventListener('click',async()=>{const t=[label,c?c.n+" ("+EPCI[c.e].nom+")":"",punch,...$$('#resultats .near li').map(li=>li.querySelector('small').textContent+" : "+li.querySelector('b').textContent+" — "+li.querySelector('.km').textContent),"Source : données publiques (BAN, IGN, Insee, Éducation nationale, Assurance maladie, FINESS, Rémi, SNCF, service-public.fr, OpenStreetMap), distances estimées."].filter(Boolean).join("\n");
+  try{await navigator.clipboard.writeText(t);$('#copok').textContent="Copié !"}catch(e){$('#copok').textContent="Copie impossible ici."}});
+ const pts=[[lat,lon],...[ecM[0],col,arr,gare,medG].filter(Boolean).map(x=>[x.lat,x.lon])];map.flyToBounds(L.latLngBounds(pts).pad(.25),{maxZoom:14,duration:.8});
+ $('.panneau').scrollTo({top:0,behavior:'smooth'})}
+
+// ---------- indicateurs communaux ----------
+const fE=n=>n==null?"—":n.toLocaleString('fr-FR',{maximumFractionDigits:1});
+function statsHTML(c){const ly=c.ly||[],d=c.dvf||[],li=[];
+ const r=(ic,lib,val,src)=>`<li><span class="ic" style="background:#16395e">${ic}</span><span><small>${lib}</small><b>${val}</b>${src?`<small>${src}</small>`:""}</span><span></span></li>`;
+ if(ly[1])li.push(r("🏠","Louer une maison",`≈ ${fE(ly[1])} €/m², soit ≈ ${fmtN(Math.round(ly[1]*10)*10)} € par mois pour 100 m²`,"Carte des loyers de l'État, annonces 2025"));
+ if(ly[0])li.push(r("🏢","Louer un appartement",`≈ ${fE(ly[0])} €/m², soit ≈ ${fmtN(Math.round(ly[0]*6)*10)} € par mois pour 60 m²`,"Carte des loyers de l'État, annonces 2025"));
+ li.push(r("🔑","Acheter une maison",d[0]?`prix médian ${fmtN(d[0])} € · ${fmtN(d[1])} €/m²`:"trop peu de ventes pour un prix fiable",`${d[2]||0} ventes de maisons 2023-2025 (DVF)`+(d[3]?` · appartements : ${fmtN(d[3])} €/m² (${d[4]} ventes)`:"")));
+ if(c.dpe&&c.dpe[0]>=30)li.push(r("🌡","Performance énergétique des logements diagnostiqués",`${Math.round(c.dpe[2]/c.dpe[0]*100)} % classés A, B ou C · ${Math.round(c.dpe[1]/c.dpe[0]*100)} % classés F ou G`,`${fmtN(c.dpe[0])} DPE réalisés depuis juillet 2021 (ADEME) : les logements vendus ou loués, pas tout le parc`));
+ if(c.fib!=null)li.push(r("📶","Fibre optique",`${c.fib} % des logements et locaux raccordables`,"Arcep, juin 2026"));
+ if(c.eau)li.push(r("💧","Eau du robinet",c.eau[1]?"conforme au dernier contrôle sanitaire":"non conforme au dernier contrôle : voir le détail",`contrôle du ${c.eau[0].split("-").reverse().join("/")} · ${esc(c.eau[2])}`));
+ if(c.rq&&c.rq.length)li.push(r("⚠","Risques recensés sur la commune",c.rq.join(", "),`Géorisques · à vérifier à l'adresse précise : <a href="https://www.georisques.gouv.fr/">georisques.gouv.fr</a>`));
+ return `<div class="bloc" data-src="auto" data-lbl="Automatique : loyers, DVF, ADEME, Arcep, Hub'eau, Géorisques"><h3 style="font-family:Montserrat;font-size:.95rem">Se loger à ${esc(c.n)}</h3><ul class="near">${li.join("")}</ul></div>`}
+// ---------- fiche commune ----------
+function showCommune(c,zoom){if(!map)ensureMap();if(zoom)map.flyToBounds(L.geoJSON(c.g).getBounds().pad(.15),{duration:.8});
+ const e=D.ecoles.filter(x=>x[4]===c.i).sort((a,b)=>"MECLP".indexOf(a[0])-"MECLP".indexOf(b[0]));
+ const eqc=D.equip.filter(x=>inGeom(x[4],x[3],c.g));const cnt=k=>eqc.filter(x=>x[1]===k).length;
+ const ar=D.arrets.filter(a=>a[3]===c.i),lig=[...new Set(ar.flatMap(a=>a[4]))];
+ const t=k=>{const P={Gien:[47.686,2.630],Briare:[47.637,2.738],Sully:[47.765,2.373]}[k],d=km([c.lat,c.lon],P);return d<2.5?"sur place":"≈ "+fmtM(d*1.3/(d*1.3<20?48:62)*60+2)};
+ const tags=[c.gare&&"🚆 Gare",cnt("Hôpital")&&"✚ Hôpital",c.college&&"Collège",c.lycee&&"Lycée",cnt("Piscine")&&"Piscine",cnt("Centre de documentation")&&"Médiathèque",c.dl<1.5&&"Bord de Loire"].filter(Boolean);
+ $('#resultats').innerHTML=`<div class="bloc" data-src="mixte" data-lbl="Mixte : données publiques + texte MEPAG"><h3>${esc(c.n)}</h3><div class="ou">${EPCI[c.e].nom} · ${fmtN(c.p)} habitants · ${c.cp}</div>
+  ${TXT[c.n]?`<div class="punch">${TXT[c.n]}</div>`:""}
+  <p style="font-size:.85rem;margin:6px 0">${tags.map(x=>`<span class="badge b-demo" style="margin:0 4px 4px 0">${x}</span>`).join("")}</p>
+  <p style="font-size:.85rem;margin:4px 0">En voiture : Gien ${t("Gien")} · Briare ${t("Briare")} · Sully ${t("Sully")}</p>
+  <p style="font-size:.85rem;margin:4px 0"><b>${e.length||"Aucun"}</b> établissement${e.length>1?"s":""} scolaire${e.length>1?"s":""}${e.length?"":" : regroupement avec une commune voisine"}${ar.length?` · <b>${ar.length}</b> arrêt${ar.length>1?"s":""} Rémi (${lig.join(", ")})`:""}</p>
+  ${(()=>{const S=D.sect;if(!S)return "";const r=S.uni[c.i];if(r&&S.coll[r])return `<p style="font-size:.85rem;margin:4px 0">Collège public de secteur : <b>${esc(S.coll[r][0])}</b> (${esc(S.coll[r][1])})</p>`;return `<p style="font-size:.85rem;margin:4px 0">Collège public de secteur : <b>il dépend de la rue</b> (3 collèges se partagent la commune). Tapez votre adresse.</p>`})()}
+  ${e.length?`<ul class="near">${e.map(x=>`<li><span class="ic" style="background:${x[0]==="C"?"#16395e":"LP".includes(x[0])?"#6b3fa0":"#c4161c"}">${x[0]==="M"?"M":x[0]==="E"?"É":x[0]}</span><span><b>${esc(x[1])}</b><small>${esc(x[3])}${x[2]?" · privé":""}</small></span><span></span></li>`).join("")}</ul>`:""}
+  <p style="font-size:.85rem;margin:8px 0 0">${(()=>{const n=k=>items(k).filter(x=>inGeom(x.lon,x.lat,c.g)).length;const m=n("medecins"),ph=n("pharma"),al=n("alim"),re=n("resto"),j=n("jeux");const s=v=>v>1?"s":"";return `🩺 ${m} médecin${s(m)} généraliste${s(m)} · 💊 ${ph} pharmacie${s(ph)} · 🛒 ${al} commerce${s(al)} alimentaire${s(al)} · 🍽 ${re} restaurant${s(re)} ou café${s(re)} · 🛝 ${j} aire${s(j)} de jeux`})()}</p>
+  <p style="margin:12px 0 0"><button class="btn small" id="testAdr">Tester une adresse ici</button></p></div>${statsHTML(c)}`;
+ $('#testAdr').addEventListener('click',()=>{const q=$('#qMap');q.value=" "+c.n;q.focus();try{q.setSelectionRange(0,0)}catch(e){}});$('.panneau').scrollTo({top:0,behavior:'smooth'})}
+
+// ---------- guide d'arrivée ----------
+$$('.q .chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(g.hasAttribute('data-single'))g.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}));
+function lire(){const o={};$$('.q .chips').forEach(g=>{const v=[...g.querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.v);o[g.dataset.q]=g.hasAttribute('data-single')?v[0]:v});return o}
+const POLE={gien:[47.686,2.630],briare:[47.637,2.738],sully:[47.765,2.373],dampierre:[47.7326,2.5175]};
+function etapes(r){const fam=r.foyer==="famille",E=fam?r.enfants:[],h=k=>E.includes(k),M=r.mobilite||[];
+ const J=[{t:"Deux à trois mois avant",i:[["Tester vos adresses favorites sur la carte : écoles, cars, gare, trajets","#ma-carte"],
+  r.logement==="achat"?["Prendre rendez-vous avec l'ADIL du Loiret pour votre projet d'achat","https://www.adil45.org/"]:["Lancer la recherche de location (agences, particuliers, réseau des entreprises)",null],
+  r.logement==="temporaire"&&["Réserver un logement temporaire pour le premier mois",null],["Vérifier vos droits aux aides Action Logement","https://www.actionlogement.fr/"],
+  h("0-3")&&["Appeler le relais petite enfance : les places en crèche partent vite","https://monenfant.fr/"],r.conjoint==="oui"&&["Envoyer le CV de votre conjoint(e) au référent emploi du MEPAG","#travailler"]]},
+ {t:"Un mois avant",i:[fam&&h("3-11")&&["Inscrire les enfants à l'école en mairie, puis cantine et périscolaire",null],fam&&(h("11-15")||h("15-18"))&&["Vérifier le collège ou le lycée de secteur pour votre future adresse",null],
+  fam&&E.length&&["Inscrire les enfants au transport scolaire Rémi","https://www.remi-centrevaldeloire.fr/"],["Déclarer votre changement d'adresse en une seule fois","https://www.service-public.fr/particuliers/vosdroits/R11193"],["Vérifier la fibre et ouvrir les compteurs",null],
+  M.includes("train")&&["Repérer les trains Gien – Paris-Bercy et étudier un abonnement","https://www.sncf-connect.com/"]]},
+ {t:"La semaine du grand jour",i:[["Passer en mairie : bonjour, listes électorales, infos pratiques",null],["Prendre un café avec votre ambassadeur du réseau",null],M.includes("sansvoiture")&&["Repérer votre ligne Rémi et l'itinéraire vélo vers le travail","https://www.loireavelo.fr/"]]},
+ {t:"Les trois premiers mois",i:[["Trouver un médecin traitant","https://annuairesante.ameli.fr/"],fam&&["Inscrire les enfants aux activités (forums des associations en septembre)",null],["Venir à la prochaine rencontre des nouveaux arrivants",null],["Retourner une carte du « territoire insolite » chaque week-end","#insolite"],r.conjoint==="oui"&&["Faire le point avec France Travail à Gien","https://www.francetravail.fr/"]]}];
+ J.forEach(j=>j.i=j.i.filter(Boolean));return J}
+function recos(r){const E=r.foyer==="famille"?r.enfants:[],M=r.mobilite||[],pole=POLE[r.travail];
+ return D.communes.map(c=>{let sc=0,why=[];if(pole){const d=km([c.lat,c.lon],pole),m=Math.round(d*1.3/(d*1.3<20?48:62)*60+2);sc+=Math.max(0,34-m);why.push(d<2.5?"sur place":"≈ "+m+" min du travail")}
+  if(M.includes("train")||M.includes("sansvoiture")){if(c.gare){sc+=18;why.push("gare")}else sc-=6}
+  if(M.includes("sansvoiture")){sc+=Math.min(c.arrets,6);if(!c.pole)sc-=8}
+  if(M.includes("loire")&&c.dl<1.5){sc+=8;why.push("bord de Loire")}
+  if(M.includes("campagne")&&c.p<2500){sc+=8;why.push("village")}
+  if(M.includes("ville")&&c.pole){sc+=10;why.push("tout à pied")}
+  if((E.includes("0-3")||E.includes("3-11"))&&c.ecole){sc+=5;why.push(c.maternelle?"école maternelle":"école")}
+  if(E.includes("11-15")&&c.college){sc+=9;why.push("collège")}if(E.includes("15-18")&&c.lycee){sc+=9;why.push("lycée")}
+  if(E.length&&!c.ecole)sc-=10;if(!pole)sc+=(c.pole?8:0)+(c.college?3:0);return{c,sc,why}}).sort((a,b)=>b.sc-a.sc).slice(0,3)}
+let total=0;
+$('#composer').addEventListener('click',()=>{if(!D)return;const r=lire(),J=etapes(r),Rr=recos(r);total=J.reduce((a,j)=>a+j.i.length,0);const res=$('#resultat');res.hidden=false;
+ res.innerHTML=`<div class="res-grid"><div data-src="mixte" data-lbl="Mixte : étapes fixes + liens publics"><h3 style="color:var(--faience)">Votre calendrier d'installation</h3><div class="progress" aria-hidden="true"><i id="bar"></i></div><p id="avance" style="font-size:.85rem;color:var(--gris);margin:0 0 14px">0 / ${total} étapes faites</p>
+ <div class="timeline">${J.map(j=>`<div class="etape"><h4>${j.t}</h4><ul>${j.i.map(([x,l])=>`<li><input type="checkbox" aria-label="${x.replace(/"/g,'')}"><span>${x}${l?` — <a href="${l}">${l.startsWith('#')?'voir':'ouvrir'}</a>`:''}</span></li>`).join('')}</ul></div>`).join('')}</div>
+ <button class="btn ghost" id="copier">Copier ma liste</button> <span id="copie" style="font-size:.85rem;color:var(--vert)"></span></div>
+ <div><div class="box" data-src="auto" data-lbl="Automatique : calculé sur les données publiques"><h3 style="font-family:Montserrat;font-size:1rem;margin-bottom:2px">Trois communes à regarder de près</h3>${Rr.map(x=>`<div class="reco"><b>${x.c.n}</b><small>${EPCI[x.c.e].nom} · ${fmtN(x.c.p)} hab.</small><small>${x.why.join(' · ')||'cadre de vie'}</small><a href="#ma-carte" data-c="${x.c.i}">La voir sur la carte</a></div>`).join('')}
+ <p style="font-size:.78rem;color:var(--gris);margin:10px 0 0">Calculé à partir de vos réponses, des écoles, gares et arrêts réels, et de temps de trajet estimés.</p></div>
+ <div class="box" style="margin-top:16px;background:var(--sable)" data-src="mepag" data-lbl="MEPAG : référent"><b>Un coup de main ?</b><br>Un référent accueil peut vous rappeler pour préparer l'arrivée. <a href="#travailler">Le contacter</a></div></div></div>`;
+ res.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{const n=res.querySelectorAll('input:checked').length;$('#bar').style.width=(n/total*100)+'%';$('#avance').innerHTML=n===total?'<span class="bravo">Tout est coché. Bienvenue chez vous !</span>':`${n} / ${total} étapes faites`}));
+ res.querySelectorAll('[data-c]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goMap(()=>showCommune(COM[a.dataset.c],true))}));
+ $('#copier').addEventListener('click',async()=>{const txt=J.map(j=>j.t.toUpperCase()+"\n"+j.i.map(([x])=>"☐ "+x).join("\n")).join("\n\n");try{await navigator.clipboard.writeText(txt);$('#copie').textContent="Liste copiée."}catch(e){$('#copie').textContent="Copie impossible ici."}});
+ res.scrollIntoView({behavior:'smooth',block:'start'})});
+
+// ---------- au quotidien ----------
+const A='auto',M='mepag';
+const THEMES=[
+ {id:"enfants",t:"Enfants et écoles",p:["67 écoles, collèges et lycées dans les 50 communes, avec leur adresse, tirés chaque jour de l'annuaire de l'Éducation nationale.","Pour chaque adresse, le collège public de secteur s'affiche, d'après la carte scolaire officielle. Lycées général et professionnel à Gien.","Inscription à l'école en mairie ; transport scolaire par le réseau régional Rémi.","Garde des tout-petits : la liste des crèches est publique, leurs places libres ne le sont pas."],
+  f:[[A,"Écoles, collèges, lycées","Éducation nationale, chaque jour"],[A,"Collège de secteur","Éducation nationale, carte scolaire"],[A,"PMI (suivi des tout-petits)","FINESS et service-public.fr"],[A,"Effectifs des écoles, résultats au brevet et au bac","Éducation nationale, chaque année"],[M,"Places disponibles en crèche","aucune source ouverte : renvoi vers le relais petite enfance"]],
+  l:[["monenfant.fr","Trouver un mode de garde","https://monenfant.fr/"],["Rémi — transport scolaire","S'inscrire au transport scolaire","https://www.remi-centrevaldeloire.fr/"]],c:"Mairie de la commune, relais petite enfance"},
+ {id:"loger",t:"Se loger",p:["Des prix bien plus doux qu'en Île-de-France : sur la carte, chaque commune affiche le prix médian des maisons réellement vendues (2023-2025).","Loyer moyen au m² des maisons et des appartements, commune par commune.","Logement temporaire et offres des entreprises du réseau : relayés par le MEPAG.","Aides à la mobilité des salariés : Action Logement."],
+  f:[[A,"Prix des ventes immobilières","DVF, deux fois par an"],[A,"Loyers moyens","carte des loyers de l'État, chaque année"],[A,"Fibre, eau du robinet, risques","Arcep, Hub'eau, Géorisques"],[A,"Hébergements temporaires (hôtels, gîtes)","OpenStreetMap"],[M,"Logements à louer, logements temporaires","aucune source ouverte : partenariats agences, réseau MEPAG"]],
+  l:[["Action Logement","Aides au logement des salariés","https://www.actionlogement.fr/"],["ADIL du Loiret","Conseil gratuit sur le logement","https://www.adil45.org/"]],c:"Référent logement (à désigner)"},
+ {id:"sante",t:"Se soigner",p:["Hôpitaux à Gien, Briare et Sully-sur-Loire, clinique à Gien, maisons de santé, PMI, laboratoires : sur la carte.","Médecins généralistes, dentistes, kinés, infirmiers et pharmacies : repris de l'annuaire de l'Assurance maladie et du répertoire FINESS.","Médecins qui prennent de nouveaux patients : aucune donnée publique ; le référent peut tenir une liste avec la coordination de santé locale.","Urgences : 15 ou 112."],
+  f:[[A,"Hôpitaux, maisons de santé, PMI, pharmacies","FINESS (ministère de la Santé)"],[A,"Médecins et autres soignants libéraux","annuaire de l'Assurance maladie"],[M,"Médecins acceptant de nouveaux patients","aucune source ouverte"]],
+  l:[["Annuaire santé","Trouver un professionnel de santé","https://annuairesante.ameli.fr/"],["ARS Centre-Val de Loire","Offre de soins","https://www.centre-val-de-loire.ars.sante.fr/"]],c:"Coordination santé du territoire (à désigner)"},
+ {id:"bouger",t:"Se déplacer",p:["6 trains directs par jour en semaine entre Gien et Paris-Bercy (≈ 1 h 30), autant depuis Briare ; horaires repris automatiquement.","76 arrêts et une douzaine de lignes Rémi dans le bassin, dont Briare – Gien – Orléans et Pierrefitte – Gien – Sully.","La Loire à Vélo traverse tout le territoire : parfait pour les trajets courts et le dimanche.","Covoiturage entre salariés du réseau : à organiser par le MEPAG."],
+  f:[[A,"Arrêts et lignes de car","Rémi, horaires GTFS (transport.data.gouv.fr)"],[A,"Gares et trains directs","IGN BD TOPO ; horaires SNCF (GTFS)"]
+,[M,"Covoiturage entre entreprises","à organiser"]],
+  l:[["SNCF Connect","Horaires et billets","https://www.sncf-connect.com/"],["Rémi","Réseau régional","https://www.remi-centrevaldeloire.fr/"],["La Loire à Vélo","Itinéraires","https://www.loireavelo.fr/"]],c:"Point information mobilité (à désigner)"},
+ {id:"conjoint",t:"Emploi du conjoint",p:["Entreprises du bassin qui recrutent souvent, événements emploi et agence la plus proche : repris de France Travail. Offres détaillées : accès demandé.","Offres des collectivités : communes, intercommunalités, Département.","Avec son accord, CV du conjoint diffusé aux entreprises du MEPAG.","Envie de créer ? Les pépinières d'entreprises du bassin accompagnent."],
+  f:[[A,"Entreprises qui recrutent, événements, agences","France Travail, chaque nuit"],[A,"Offres d'emploi détaillées","France Travail (accès demandé)"],[A,"Offres de la fonction publique","Choisir le service public"],[M,"Diffusion du CV au réseau","MEPAG, avec consentement"]],
+  l:[["France Travail","Offres et accompagnement","https://www.francetravail.fr/"],["Choisir le service public","Offres des collectivités","https://choisirleservicepublic.gouv.fr/"],["MEPAG","Le réseau des entreprises","https://mepag.fr/"]],c:"Référent emploi des conjoints au MEPAG (à désigner)"},
+ {id:"loisirs",t:"Sortir et se dépenser",p:["Châteaux de Gien et de Sully, pont-canal de Briare, abbaye de Saint-Benoît, oratoire de Germigny : de quoi occuper bien des dimanches.","Loire, canaux, Sologne, forêt d'Orléans : randonnée, vélo, pêche, kayak.","Piscines, aires de jeux, terrains, bibliothèques, cinémas, restaurants : sur la carte.","Sorties des 60 prochains jours, balades et producteurs : repris chaque nuit des offices de tourisme."],
+  f:[[A,"Sport, aires de jeux, culture, restaurants","IGN BD TOPO, OpenStreetMap"],[A,"Sorties, balades, sites, producteurs","DATAtourisme (offices de tourisme), chaque nuit"],[A,"Associations","répertoire national des associations (prévu)"]],
+  l:[["Loiret Tourisme","Idées de sorties","https://www.tourismeloiret.com/"],["Le territoire insolite","Neuf histoires à découvrir","#insolite"]],c:"Offices de tourisme, services vie associative"},
+ {id:"demarches",t:"Démarches",p:["Changement d'adresse en une seule démarche en ligne.","Mairies, France services, CAF, CPAM, France Travail, CCAS : sur la carte, avec horaires et téléphone.","Inscription sur les listes électorales de la nouvelle commune.","Fibre : vérifier l'éligibilité du futur logement, utile pour le télétravail."],
+  f:[[A,"Mairies, France services, CAF… avec horaires","annuaire de l'administration (service-public.fr)"],[A,"Fibre et internet","Arcep, chaque trimestre"]],
+  l:[["Changement d'adresse","service-public.fr","https://www.service-public.fr/particuliers/vosdroits/R11193"],["France services","Trouver l'espace le plus proche","https://www.france-services.gouv.fr/"]],c:"Mairie de la commune"}];
+const tabs=$('#tabs'),panels=$('#panels');
+tabs.innerHTML=THEMES.map((t,i)=>`<button class="tab" role="tab" id="tab-${t.id}" aria-controls="pan-${t.id}" aria-selected="${i===0}">${t.t}</button>`).join('');
+panels.innerHTML=THEMES.map((t,i)=>`<div class="panel" role="tabpanel" id="pan-${t.id}" aria-labelledby="tab-${t.id}" ${i?'hidden':''}><div><ul class="points">${t.p.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <div class="flux" data-src="mixte" data-lbl="D'où vient chaque information">${t.f.map(f=>`<div><span class="badge ${f[0]===A?'b-auto':'b-mepag'}">${f[0]===A?'● automatique':'● MEPAG / local'}</span><span><b>${f[1]}</b> — ${f[2]}</span></div>`).join('')}</div></div>
+ <div class="liens"><h3 style="font-family:Montserrat;font-size:1rem">Liens utiles</h3>${t.l.map(l=>`<a href="${l[2]}">${l[0]}<span>${l[1]}</span></a>`).join('')}<div class="contact-local" data-src="mepag" data-lbl="MEPAG : contact local">📍 Contact local : ${t.c}</div></div></div>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tabs.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));panels.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.getAttribute('aria-controls'));const pn=$('#'+b.getAttribute('aria-controls'));if(pn&&pn.getBoundingClientRect().top>window.innerHeight*.6)pn.scrollIntoView({behavior:'smooth',block:'start'})});
+
+// ---------- travailler ----------
+$('#voirZones').addEventListener('click',e=>{e.preventDefault();goMap(()=>{couche("emploi",true);map.flyToBounds([[47.483,2.14],[47.857,2.977]])})});
+$('#form').addEventListener('submit',e=>{e.preventDefault();const ok=$('#formok');ok.hidden=false;ok.innerHTML="<b>Démonstration :</b> dans la version réelle, votre question irait au référent accueil, qui répondrait sous 48 h. Ici, rien n'est envoyé ni enregistré."});
+
+// ---------- territoire insolite ----------
+const ILL={
+ pont:`<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice"><rect width="300" height="120" fill="#cfe2f3"/><path d="M0 95h300v25H0z" fill="#8db6dc"/><g fill="#efe5cf">${[20,70,120,170,220,270].map(x=>`<rect x="${x-6}" y="58" width="12" height="40"/>`).join('')}</g><rect x="0" y="48" width="300" height="12" fill="#16395e"/><g stroke="#16395e" stroke-width="2">${[10,40,70,100,130,160,190,220,250,280].map(x=>`<line x1="${x}" y1="48" x2="${x}" y2="30"/><circle cx="${x}" cy="28" r="3" fill="#ffd9c9"/>`).join('')}</g><path d="M120 44h60l-6 6h-48z" fill="#c4161c"/><rect x="135" y="36" width="22" height="8" fill="#fff"/></svg>`,
+ mosaique:`<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice"><rect width="300" height="120" fill="#2a3a6a"/><g fill="#d9b44a" opacity=".9">${Array.from({length:60},(_,i)=>`<rect x="${(i%15)*20+2}" y="${Math.floor(i/15)*30+2}" width="16" height="26" opacity="${.25+((i*37)%10)/14}"/>`).join('')}</g><rect x="118" y="58" width="64" height="34" fill="#e8c766" stroke="#7a2f1f" stroke-width="3"/><path d="M100 50c10-20 30-24 40-8M200 50c-10-20-30-24-40-8" stroke="#fff" stroke-width="4" fill="none"/></svg>`,
+ losange:`<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice"><rect width="300" height="120" fill="#c4161c"/>${Array.from({length:36},(_,i)=>{const x=(i%12)*26+(Math.floor(i/12)%2?13:0),y=Math.floor(i/12)*40+20;return `<path d="M${x} ${y-16}l13 16-13 16-13-16z" fill="#262a33"/><path d="M${x} ${y-7}l6 7-6 7-6-7z" fill="#c4161c"/>`}).join('')}</svg>`,
+ assiette:`<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice"><rect width="300" height="120" fill="#e7eef8"/><circle cx="150" cy="60" r="50" fill="#fff" stroke="#16395e" stroke-width="3"/><circle cx="150" cy="60" r="36" fill="none" stroke="#16395e" stroke-dasharray="4 4"/><g fill="#16395e"><path d="M150 34c6 8 6 14 0 20-6-6-6-12 0-20z"/><path d="M150 86c-6-8-6-14 0-20 6 6 6 12 0 20z"/><path d="M124 60c8-6 14-6 20 0-6 6-12 6-20 0z"/><path d="M176 60c-8 6-14 6-20 0 6-6 12-6 20 0z"/></g></svg>`,
+ bouton:`<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice"><rect width="300" height="120" fill="#fde7ee"/>${[[60,60,"#d9476f"],[110,40,"#16395e"],[110,85,"#d9b44a"],[160,60,"#4f7a45"],[210,40,"#c4161c"],[210,85,"#6b3fa0"],[255,60,"#0f8a8a"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="17" fill="${c}"/><g fill="#fff"><circle cx="${x-4}" cy="${y-4}" r="2.4"/><circle cx="${x+4}" cy="${y-4}" r="2.4"/><circle cx="${x-4}" cy="${y+4}" r="2.4"/><circle cx="${x+4}" cy="${y+4}" r="2.4"/></g>`).join('')}</svg>`,
+ abbaye:`<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice"><rect width="300" height="120" fill="#efe5cf"/><path d="M60 110V60l30-22 30 22v50z" fill="#d8c9a6"/><path d="M120 110V70h120v40z" fill="#e6dab9"/><g fill="#7a6a4a">${[135,160,185,210].map(x=>`<path d="M${x} 110v-20a6 6 0 0 1 12 0v20z"/>`).join('')}</g><path d="M80 110v-24a10 10 0 0 1 20 0v24z" fill="#7a6a4a"/><path d="M90 38V20" stroke="#7a6a4a" stroke-width="3"/><path d="M84 26h12" stroke="#7a6a4a" stroke-width="3"/></svg>`,
+ charpente:`<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice"><rect width="300" height="120" fill="#3a2a1c"/><path d="M20 110 Q150 -40 280 110" fill="none" stroke="#c9a46a" stroke-width="6"/>${[40,70,100,130,160,190,220,250].map(x=>`<line x1="${x}" y1="110" x2="${x}" y2="${110-Math.sin((x-20)/260*Math.PI)*85}" stroke="#c9a46a" stroke-width="3"/>`).join('')}<line x1="20" y1="110" x2="280" y2="110" stroke="#c9a46a" stroke-width="5"/></svg>`,
+ cirque:`<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice"><rect width="300" height="120" fill="#fff4d6"/><path d="M70 100 L150 22 L230 100z" fill="#d9476f"/>${[0,1,2,3].map(i=>`<path d="M${150+i*20-40} 100 L150 22 L${150+i*20-30} 100z" fill="#fff"/>`).join('')}<rect x="66" y="98" width="168" height="10" fill="#16395e"/><path d="M150 22v-12" stroke="#16395e" stroke-width="3"/><path d="M150 10l14 5-14 5z" fill="#d9b44a"/></svg>`,
+ chateau:`<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice"><rect width="300" height="120" fill="#cfe2f3"/><path d="M0 100h300v20H0z" fill="#8db6dc"/><path d="M70 100V55h160v45z" fill="#c4161c"/>${[85,115,145,175,205].map(x=>`<path d="M${x} 62l8 8-8 8-8-8z" fill="#262a33"/>`).join('')}<path d="M60 55l20-22h140l20 22z" fill="#3b4a63"/><rect x="225" y="40" width="24" height="60" fill="#c4161c"/><path d="M222 40l15-18 15 18z" fill="#3b4a63"/></svg>`,
+ fronde:`<svg viewBox="0 0 300 120" width="100%" height="120" preserveAspectRatio="xMidYMid slice"><rect width="300" height="120" fill="#16395e"/><path d="M150 20l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" fill="#d9b44a"/><g fill="#fff" opacity=".8">${[40,70,230,260].map(x=>`<path d="M${x} 50c5 7 5 12 0 18-5-6-5-11 0-18z"/>`).join('')}</g></svg>`};
+const INS=[
+ {ill:"pont",lieu:"Briare",titre:"Des péniches au-dessus de la Loire",q:"Vrai ou faux : Gustave Eiffel a construit le pont-canal de Briare.",rep:"À moitié vrai !",txt:"Les entreprises Eiffel ont bâti les piles en maçonnerie ; la cuvette d'acier est l'œuvre de Daydé et Pillé. Ouvert en 1896, long de 662 m, l'ouvrage fait passer les bateaux… par-dessus le fleuve. On le traverse à pied ou à vélo.",lat:47.6311,lon:2.7361},
+ {ill:"mosaique",lieu:"Germigny-des-Prés",titre:"L'Arche d'alliance est dans le Loiret",q:"Où admirer une mosaïque d'or de l'an 806, unique en France ?",rep:"À Germigny-des-Prés.",txt:"Théodulf, évêque d'Orléans et proche de Charlemagne, fait bâtir un oratoire vers 806. Sa mosaïque montre l'Arche d'alliance entre deux chérubins : une rareté absolue dans une église. Le lieu se visite librement.",lat:47.8462,lon:2.2669},
+ {ill:"losange",lieu:"Gien",titre:"Une ville cousue de losanges",q:"Pourquoi tant de façades en brique à losanges dans le centre de Gien ?",rep:"Pour rimer avec le château.",txt:"Sinistrée dès 1940, la ville a été reconstruite en briques roses et noires, sur le modèle du château d'Anne de Beaujeu, fille de Louis XI. Ce centre reconstruit est labellisé « Architecture contemporaine remarquable ».",lat:47.6851,lon:2.6295},
+ {ill:"assiette",lieu:"Gien",titre:"Un Anglais derrière le bleu de Gien",q:"Qui a fondé la Faïencerie de Gien en 1821 ?",rep:"Thomas Hall, un Anglais.",txt:"L'industriel installe sa manufacture dans un ancien couvent au bord de la Loire. Deux siècles plus tard, la faïence de Gien est connue bien au-delà de la France ; on en trouve même sur les murs de stations du métro parisien.",lat:47.6886,lon:2.6208},
+ {ill:"bouton",lieu:"Briare",titre:"Du bouton de chemise au street art",q:"Quel point commun entre un bouton, Vasarely et Invader ?",rep:"Les Émaux de Briare !",txt:"Fondée par Jean-Félix Bapterosses, la manufacture a produit boutons et perles par millions, puis des mosaïques prisées de Vasarely… et aujourd'hui de l'artiste de rue Invader. À découvrir au musée des Émaux et de la Mosaïque.",lat:47.6431,lon:2.7336},
+ {ill:"abbaye",lieu:"Saint-Benoît-sur-Loire",titre:"Le patron de l'Europe repose ici",q:"Où reposent les reliques de saint Benoît, patron de l'Europe ?",rep:"À l'abbaye de Fleury.",txt:"Fondée au VIIe siècle, l'abbaye de Saint-Benoît-sur-Loire garde les reliques du saint dans sa crypte romane. Le poète Max Jacob y a séjourné à plusieurs reprises entre 1921 et 1944.",lat:47.8094,lon:2.3056},
+ {ill:"charpente",lieu:"Sully-sur-Loire",titre:"Un navire sous le toit",q:"Qu'est-ce qui se cache sous le toit du château de Sully ?",rep:"Une coque de bateau renversée.",txt:"La charpente en chêne du XIVe siècle a la forme d'une carène retournée. Et le jeune Voltaire, exilé de Paris, a séjourné au château dans les années 1710.",lat:47.7676,lon:2.3753},
+ {ill:"cirque",lieu:"Dampierre-en-Burly",titre:"Des clowns à côté de la centrale",q:"Quel village abrite une centrale électrique… et un musée du cirque ?",rep:"Dampierre-en-Burly.",txt:"Le Musée du Cirque et de l'Illusion, 700 m² de costumes, décors et tours de magie, fait le bonheur des familles. Comme quoi, on peut produire de l'énergie et de l'émerveillement dans la même commune.",lat:47.7629,lon:2.5050},
+ {ill:"fronde",lieu:"Gien et Sully-sur-Loire",titre:"Louis XIV en cavale",q:"Où le jeune Louis XIV s'est-il mis à l'abri pendant la Fronde ?",rep:"À Gien… puis à Sully.",txt:"En 1652, en pleine révolte contre l'autorité royale, la régente, le jeune roi et Mazarin trouvent refuge à Gien ; le château de Sully accueille lui aussi le futur Roi-Soleil la même année. Le château de Gien abrite aujourd'hui un musée consacré à la chasse et à la nature.",lat:47.6849,lon:2.6314}];
+$('#insGrid').innerHTML=INS.map((x,i)=>`<button class="flip" aria-pressed="false" data-i="${i}" aria-label="${esc(x.titre)} : retourner la carte"><div class="in">
+ <div class="face recto"><div class="ill" aria-hidden="true">${ILL[x.ill]}</div><span class="lieu">${x.lieu}</span><h3>${x.titre}</h3><p>${x.q}</p><span class="tourne">↻ Retourner la carte</span></div>
+ <div class="face verso"><div class="rep">${x.rep}</div><p>${x.txt}</p><div class="act"><a href="#ma-carte" data-ins="${i}">Voir sur la carte</a><span>↻ toucher pour revenir</span></div></div></div></button>`).join('');
+const vus=new Set();
+$('#insGrid').addEventListener('click',e=>{const a=e.target.closest('[data-ins]');if(a){e.preventDefault();e.stopPropagation();const x=INS[+a.dataset.ins];goMap(()=>{couche("insolite",true);map.flyTo([x.lat,x.lon],14);L.popup().setLatLng([x.lat,x.lon]).setContent(`<b>${esc(x.titre)}</b><br>${esc(x.lieu)}`).openOn(map)});return}
+ const b=e.target.closest('.flip');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=="true");vus.add(b.dataset.i);$('#nbRet').textContent=vus.size;
+ $('#bravoIns').textContent=vus.size===INS.length?"Vous connaissez le territoire mieux que certains de ses habitants !":vus.size>=5?"Encore quelques-unes…":""});
+
+// ---------- coulisses ----------
+const SOURCES=[
+ ["Adresses (recherche)","Base adresse nationale","En continu","ok","Branché : 38 063 adresses"],
+ ["Fond de carte","IGN : Plan IGN v2","En continu","ok","Branché : extrait figé jusqu'au zoom 13"],
+ ["Communes, intercommunalités, population","IGN Admin Express (populations légales Insee)","Chaque année","ok","Branché : 50 communes"],
+ ["Écoles, collèges, lycées","Éducation nationale : annuaire de l'éducation","Chaque jour","ok","Branché : 67 établissements"],
+ ["Cars Rémi (arrêts, lignes)","Région Centre-Val de Loire (GTFS)","À chaque changement de service","ok","Branché : 76 arrêts, 13 lignes"],
+ ["Trains directs vers Paris","SNCF (GTFS national)","À chaque changement de service","ok","Branché : 6 allers et 6 retours par jour depuis Gien et Briare"],
+ ["Médecins, dentistes, kinés, infirmiers…","Assurance maladie : annuaire des professionnels de santé","En continu","ok","Branché : 217 soignants libéraux"],
+ ["Pharmacies, hôpitaux, maisons de santé, PMI, labos","Ministère de la Santé : FINESS","Chaque mois","ok","Branché : 47 établissements"],
+ ["Mairies, France services, CAF, CPAM, CCAS… (horaires, téléphone)","Annuaire de l'administration (service-public.fr)","En continu","ok","Branché : 103 services"],
+ ["Gares, piscines, médiathèques, musées, zones d'activité","IGN : BD TOPO","Chaque trimestre","ok","Branché"],
+ ["Commerces, restaurants, aires de jeux, sport, bornes de recharge, hébergements","OpenStreetMap (base collaborative)","En continu","ok","Branché : environ 800 lieux"],
+ ["Loyers","Carte des loyers de l'État","Chaque année","ok","Branché : 50 communes"],
+ ["Prix des ventes immobilières","DVF (Direction générale des finances publiques)","Deux fois par an","ok","Branché : ventes 2023-2025"],
+ ["Fibre optique","Arcep","Chaque trimestre","ok","Branché : taux par commune"],
+ ["Qualité de l'eau du robinet","Hub'eau (ministère de la Santé)","À chaque contrôle","ok","Branché : dernier contrôle par commune"],
+ ["Risques naturels et technologiques","Géorisques","En continu","ok","Branché : risques par commune"],
+ ["Résultats au brevet et au bac, effectifs des écoles","Éducation nationale : indicateurs de valeur ajoutée, effectifs par école","Chaque année","ok","Branché : 12 collèges et lycées, 48 écoles"],
+ ["Performance énergétique des logements (DPE)","ADEME : DPE des logements existants","En continu","ok","Branché : 14 112 diagnostics, par commune"],
+ ["Covoiturage et autostop organisé","Base nationale des lieux de covoiturage (transport.data.gouv.fr)","En continu","ok","Branché : 4 aires, 53 points d'autostop"],
+ ["Défibrillateurs","Géo'DAE, base nationale des défibrillateurs","En continu","ok","Branché : 22 appareils"],
+ ["Stationnements vélo, points d'eau potable","OpenStreetMap","En continu","ok","Branché : 76 et 35 points"],
+ ["Sorties et événements (60 jours)","DATAtourisme (offices de tourisme)","Chaque nuit","ok","Branché : 71 sorties au 10/12/2026"],
+ ["Balades, sites à visiter, activités, producteurs, hébergements","DATAtourisme (offices de tourisme)","Chaque nuit","ok","Branché : 105 balades, 644 lieux"],
+ ["Agences, entreprises qui recrutent, événements emploi","France Travail : Référentiel des agences, La Bonne Boite, Mes événements emploi","Chaque nuit","ok","Branché : 120 établissements, 29 événements dans le Loiret"],
+ ["Chiffres de l'emploi du bassin","France Travail : API Marché du travail","Chaque trimestre","ok","Branché : offres sur 12 mois, part de CDI"],
+ ["Offres d'emploi détaillées","France Travail : API Offres d'emploi","En continu","prevu","Accès demandé le 10/12/2026 (accès sous conditions) ; script prêt"],
+ ["Crèches et assistantes maternelles","Insee : base permanente des équipements ; monenfant.fr","Chaque année","non","Pas de fichier ouvert accessible pour ces communes : renvoi vers le relais petite enfance"],
+ ["Collège public de secteur selon l'adresse","Éducation nationale : carte scolaire des collèges publics","À chaque révision","ok","Branché : 50 communes, Gien rue par rue"],
+ ["École de secteur (Gien, Briare, Sully, Bray-Saint-Aignan)","Mairies : périmètres scolaires, non publiés en données ouvertes","À chaque révision","prevu","À demander aux 4 mairies ; d'ici là, renvoi vers la mairie"],
+ ["Places en crèche, médecins qui prennent de nouveaux patients, logements à louer","Aucune source ouverte","—","non","Renvoi vers un référent"]];
+$('#nSrc').textContent=SOURCES.filter(x=>x[3]==='ok').length;
+$('#tblSources').innerHTML=SOURCES.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="st ${r[3]}">${r[3]==='ok'?'✔ ':r[3]==='prevu'?'→ ':'✖ '}${r[4]}</span></td></tr>`).join('');
+const MEP=[["Annuaire des référents","À chaque changement","Accueil, logement, santé, emploi du conjoint : fonction, téléphone, courriel."],["Réseau d'ambassadeurs","Chaque trimestre","Salariés volontaires, avec accord écrit (RGPD) et durée de conservation."],["Rencontres des nouveaux arrivants","2 à 4 fois par an","Date, lieu, inscription."],["Témoignages et photos","1 à 2 fois par an","Avec autorisation de diffusion écrite."],["Entreprises adhérentes et page recrutement","Chaque année","Nom, secteur, lien vers leurs offres."],["Textes courts (communes, thèmes, territoire insolite)","Relecture annuelle","Rédigés une fois, relus avec les communes et les offices de tourisme."],["Offres réservées au réseau (facultatif)","Au fil de l'eau","Seulement si elles ne sont pas déjà sur France Travail."],["Réponses aux demandes du formulaire","En continu","C'est un service : quelqu'un doit répondre sous 48 h."]];
+$('#listeMepag').innerHTML=MEP.map(m=>`<li><b>${m[0]}</b><span class="freq">${m[1]}</span><small>${m[2]}</small></li>`).join('');
+
+// ---------- mode « origine des données » ----------
+$$('[data-ml]').forEach(b=>b.addEventListener('click',()=>{const d=$('#mentions');const m=[D&&D.ft&&D.ft.maj,TOUR&&TOUR.maj].filter(Boolean).sort().pop();$('#mlMaj').textContent=m?"Dernière mise à jour des données : "+m.split("-").reverse().join("/")+".":"";d.showModal()}));
+$('#switchOrigine').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);document.body.classList.toggle('origine',on)});
+</script>
+</body>
+</html>

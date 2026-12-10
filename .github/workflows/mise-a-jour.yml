@@ -1,0 +1,101 @@
+name: Mise à jour des données et publication
+
+# Chaque nuit : relit les sources ouvertes, enregistre les données du jour, publie le site.
+# Si une source ne répond pas, la version de la veille est gardée et le propriétaire du dépôt
+# reçoit un courriel de GitHub (étape « Alerte »).
+on:
+  schedule:
+    - cron: "23 3 * * *"   # 3 h 23 UTC, soit 4 h 23 à Paris en hiver
+  workflow_dispatch:        # bouton « Run workflow » pour lancer à la main
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publication
+  cancel-in-progress: false
+
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    outputs:
+      alerte: ${{ steps.bilan.outputs.alerte }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tourisme (DATAtourisme)
+        id: tourisme
+        continue-on-error: true
+        env:
+          DATATOURISME_KEY: ${{ secrets.DATATOURISME_KEY }}
+        run: python3 robot/maj_tourisme.py site/data.json site/tourisme.json
+
+      - name: France Travail (agences, entreprises, événements, chiffres)
+        id: francetravail
+        continue-on-error: true
+        env:
+          FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
+          FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
+        run: python3 robot/maj_francetravail.py site/data.json
+
+      - name: Offres d'emploi détaillées (quand France Travail aura accordé l'accès)
+        id: offres
+        if: ${{ vars.FT_OFFRES == 'oui' }}
+        continue-on-error: true
+        env:
+          FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
+          FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
+        run: python3 robot/maj_emploi.py site/data.json site/emploi.json robot/adherents.txt
+
+      - name: Bilan
+        id: bilan
+        run: |
+          if [ "${{ steps.tourisme.outcome }}" = "failure" ] || [ "${{ steps.francetravail.outcome }}" = "failure" ] || [ "${{ steps.offres.outcome }}" = "failure" ]; then
+            echo "alerte=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "alerte=non" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Enregistrer les données du jour
+        run: |
+          git config user.name "robot-donnees"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/*.json
+          if git diff --cached --quiet; then
+            echo "Aucune donnée nouvelle."
+          else
+            git commit -m "Données du $(date +%F)"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publier:
+    needs: maj
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
+
+  alerte:
+    needs: [maj, publier]
+    if: ${{ needs.maj.outputs.alerte == 'oui' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Une source n'a pas répondu cette nuit : le site affiche la version précédente pour cette partie."
+          echo "Ouvrez le détail de l'étape « maj » pour voir laquelle."
+          exit 1
