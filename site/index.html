@@ -115,15 +115,44 @@ body.origine .legende-origine{display:flex}.legende-origine span{display:flex;al
 .chip[aria-pressed="true"]{background:var(--faience);border-color:var(--faience);color:#fff}@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{color:#0d1726}}
 .go{margin-top:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #resultat{margin-top:34px}.res-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:26px}@media (max-width:860px){.res-grid{grid-template-columns:1fr}}
-.timeline{border-left:3px solid var(--loire);padding-left:24px}.etape{margin-bottom:22px;position:relative}.etape::before{content:"";position:absolute;left:-33px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--carte);border:3px solid var(--faience2)}
-.etape h4{margin:0 0 6px;color:var(--faience);font-size:1.02rem}.etape ul{margin:0;padding:0;list-style:none}.etape li{padding:5px 0;display:flex;gap:10px;align-items:flex-start}.etape li input{margin-top:5px;accent-color:var(--vert);width:17px;height:17px}.etape li a{font-size:.85rem}
+.plan{display:grid;gap:12px}.phase{background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:14px 16px 6px}
+.phase header{display:flex;align-items:center;gap:10px;margin-bottom:4px}.pnum{flex:none;width:26px;height:26px;border-radius:50%;background:var(--faience2);color:#fff;display:grid;place-items:center;font:700 .85rem Montserrat,sans-serif;transition:background .2s}
+.phase h4{margin:0;flex:1;color:var(--faience);font-size:1rem}.pcnt{flex:none;font-size:.78rem;color:var(--gris);background:var(--sable);border-radius:99px;padding:2px 9px}
+.phase.fini .pnum{background:var(--vert)}.phase.fini .pcnt{color:var(--vert);font-weight:600}
+.phase ul{list-style:none;margin:0;padding:0}.phase li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ligne)}.phase li:first-child{border-top:0}
+.phase label{display:flex;align-items:flex-start;gap:11px;flex:1;min-width:0;cursor:pointer;line-height:1.4;font-size:.95rem}
+.phase input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:1px 0 0;border:2px solid var(--loire);border-radius:6px;display:grid;place-items:center;cursor:pointer;background:var(--carte);transition:background .15s,border-color .15s}
+.phase input::after{content:"";width:5px;height:10px;border:solid var(--carte);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);margin-top:-2px;transition:transform .15s}
+.phase input:checked{background:var(--vert);border-color:var(--vert)}.phase input:checked::after{transform:rotate(45deg) scale(1)}.phase input:focus-visible{outline:3px solid var(--faience2);outline-offset:2px}
+.phase li.fait .tx{color:var(--gris);text-decoration:line-through;text-decoration-color:var(--loire)}
+.lien-etape{flex:none;font-size:.8rem;font-weight:600;text-decoration:none;color:var(--faience2);background:var(--azur);border-radius:99px;padding:4px 11px;white-space:nowrap}.lien-etape:hover{background:var(--sable)}
 .box{background:var(--azur);border-radius:16px;padding:18px}.reco{background:var(--carte);border-radius:12px;padding:11px 13px;margin-top:10px;border:1px solid var(--ligne)}.reco b{color:var(--faience)}.reco small{color:var(--gris);display:block;font-size:.8rem}
 .progress{height:8px;background:var(--sable);border-radius:99px;overflow:hidden;margin:6px 0 4px}.progress i{display:block;height:100%;width:0;background:var(--vert);transition:width .3s}
 .bravo{color:var(--vert);font-weight:600}
+.perso{position:relative;border-radius:22px;overflow:hidden;color:#fff;padding:34px 34px 30px;background:linear-gradient(100deg,rgba(14,37,64,.95) 0%,rgba(14,37,64,.82) 50%,rgba(14,37,64,.38) 100%),var(--img) center 40%/cover;box-shadow:0 18px 40px -20px rgba(14,37,64,.55);animation:monte .5s ease both}
+.psur{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:700;color:#8fc3e6;margin:0 0 6px}.perso h3{font-family:Montserrat,sans-serif;font-size:clamp(1.5rem,3.2vw,2.3rem);line-height:1.15;margin:0 0 10px;color:#fff;max-width:22ch}
+.pphr{max-width:58ch;font-size:1.02rem;opacity:.93;margin:0 0 22px}.ptuiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:780px}
+.ptuiles div{background:rgba(255,255,255,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 14px}.ptuiles b{display:block;font-family:Montserrat,sans-serif;font-size:1.6rem;line-height:1.1;margin-bottom:2px}.ptuiles span{font-size:.8rem;opacity:.92;line-height:1.3;display:block}
+.pcred{position:absolute;right:14px;bottom:9px;font-size:.68rem;opacity:.75}
+@media (max-width:700px){.perso{padding:24px 20px 34px}.ptuiles{grid-template-columns:1fr}.ptuiles div{display:flex;gap:12px;align-items:baseline}.ptuiles b{font-size:1.3rem;flex:none}}
+.rsec{margin-top:36px}.rsec h3{font-family:Montserrat,sans-serif;color:var(--faience);font-size:1.35rem;margin:0}.rsous{color:var(--gris);font-size:.88rem;margin:4px 0 14px}
+.coeurs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media (max-width:900px){.coeurs{grid-template-columns:1fr}}
+.coeur{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:11px;animation:monte .5s ease both}.coeur:nth-child(2){animation-delay:.08s}.coeur:nth-child(3){animation-delay:.16s}
+.coeur.un{border:2px solid var(--faience2);box-shadow:0 14px 30px -18px rgba(0,103,153,.6)}
+.rang{align-self:flex-start;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faience2);background:var(--azur);border-radius:99px;padding:3px 10px}.coeur.un .rang{background:var(--faience2);color:#fff}
+.coeur h4{font-family:Montserrat,sans-serif;font-size:1.35rem;color:var(--faience);margin:0}.cqui{margin:-7px 0 0;color:var(--gris);font-size:.82rem}
+.pourquoi{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.pourquoi li{font-size:.78rem;font-weight:600;color:var(--auto);background:color-mix(in srgb,var(--auto) 12%,transparent);border-radius:99px;padding:3px 10px}.pourquoi li::before{content:"✓ "}
+.cfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid var(--ligne);border-bottom:1px solid var(--ligne);padding:12px 0}.cfig b{display:block;font-family:Montserrat,sans-serif;color:var(--faience);font-size:1.05rem}.cfig span{font-size:.72rem;color:var(--gris);line-height:1.25;display:block}
+.cplus{margin:0;font-size:.88rem;line-height:1.4}.cplus span{display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--rose);margin-bottom:1px}
+.cgo{margin-top:auto;text-align:center}
+.rtete{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.rtete .rsous{margin-bottom:0}
+#resultat{scroll-margin-top:84px}#resultat .plan{display:block;columns:2 340px;column-gap:14px;margin-top:14px}#resultat .phase{break-inside:avoid;margin-bottom:14px}
+.rappel{margin-top:30px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--sable);border-radius:18px;padding:20px 24px}.rappel b{display:block;font-family:Montserrat,sans-serif;color:var(--faience);font-size:1.1rem}.rappel span{color:var(--gris);font-size:.92rem}
+@media (prefers-color-scheme:dark){#composer,.cgo:not(.ghost),.rappel .btn{color:#0d1726}}@keyframes monte{from{opacity:0;transform:translateY(12px)}}@media (prefers-reduced-motion:reduce){.perso,.coeur{animation:none}}
 </style>
 <section class="pad"><div class="wrap">
   <h2>Votre arrivée, en 5 questions</h2>
-  <p class="lead">Deux minutes, pas de formulaire à rallonge : on vous prépare un calendrier d'installation et trois communes à regarder de près. Rien n'est enregistré.</p>
+  <p class="lead">Deux minutes, pas de formulaire à rallonge : on vous prépare votre Pays Giennois sur mesure : trois communes faites pour vous et une feuille de route d'installation. Rien n'est enregistré.</p>
   <div class="wizard">
     <div class="q"><h3><span>1</span>Qui fait ses cartons ?</h3><div class="chips" data-q="foyer" data-single>
       <button class="chip" data-v="seul" aria-pressed="false">Moi seul(e)</button><button class="chip" data-v="couple" aria-pressed="false">En couple</button><button class="chip" data-v="famille" aria-pressed="true">Toute la tribu</button></div></div>
@@ -183,7 +212,7 @@ details.meta{border-top:1px solid var(--ligne);padding:9px 0}details.meta summar
 dialog.dlg{max-width:980px;width:94vw;max-height:90vh;border:0;border-radius:18px;padding:24px 26px;background:var(--carte);color:var(--encre);box-shadow:0 20px 60px rgba(0,0,0,.35)}dialog.dlg::backdrop{background:rgba(10,20,40,.55)}dialog.dlg .fermer{position:absolute;top:10px;right:14px;background:none;border:0;font-size:1.8rem;line-height:1;color:var(--gris)}dialog.dlg h2{font-size:1.4rem}
 .cmpwrap{overflow-x:auto}table.cmp{border-collapse:collapse;width:100%;font-size:.88rem}table.cmp th,table.cmp td{border-bottom:1px solid var(--ligne);padding:8px 10px;text-align:left;vertical-align:top}table.cmp thead th{background:var(--faience);color:#fff;font-size:.9rem}table.cmp thead th small{display:block;opacity:.8;font-weight:400}table.cmp tbody th{font-weight:600;white-space:nowrap;color:var(--faience)}table.cmp td small{display:block;color:var(--gris);font-size:.76rem}table.cmp td.top{background:color-mix(in srgb,var(--auto) 13%,transparent)}
 .jctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}.jctl label{display:flex;flex-direction:column;font-size:.75rem;color:var(--gris);gap:3px}.jctl select,.jctl input[type=time]{font:inherit;font-size:.86rem;padding:6px 8px;border-radius:8px;border:1.5px solid var(--ligne);background:var(--email);color:var(--encre)}.jctl .jcb{flex-direction:row;align-items:center;gap:6px;color:var(--encre)}
-.timeline{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid var(--loire)}.timeline li{display:grid;grid-template-columns:28px 74px 1fr;gap:6px;align-items:center;padding:5px 0;font-size:.88rem;position:relative}.timeline li::before{content:"";position:absolute;left:-21px;top:13px;width:11px;height:11px;border-radius:50%;background:var(--carte);border:3px solid var(--faience2)}.timeline .ji{font-size:1.1rem}.timeline b{color:var(--faience)}
+.jtl{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid var(--loire)}.jtl li{display:grid;grid-template-columns:28px 74px 1fr;gap:6px;align-items:center;padding:5px 0;font-size:.88rem;position:relative}.jtl li::before{content:"";position:absolute;left:-21px;top:13px;width:11px;height:11px;border-radius:50%;background:var(--carte);border:3px solid var(--faience2)}.jtl .ji{font-size:1.1rem}.jtl b{color:var(--faience)}
 .ilbsearch{position:relative}.ilbsearch input{width:100%;font:inherit;padding:9px 12px;border-radius:10px;border:1.5px solid var(--ligne);background:var(--email);color:var(--encre)}.barres{margin-top:10px;display:grid;gap:6px}.barres div{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;font-size:.84rem}.barres span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.barres i{height:14px;border-radius:7px;display:block}.barres b{font-size:.86rem}
 .achips{display:flex;flex-wrap:wrap;gap:6px}.achips button{border:1px solid var(--ligne);background:var(--email);border-radius:999px;padding:4px 10px;font-size:.8rem}.achips button.on{background:var(--faience);border-color:var(--faience);color:#fff}.achips small{opacity:.7}.alist{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 16px}.alist li{padding:6px 0;border-top:1px solid var(--ligne);font-size:.86rem}.alist small{display:block;color:var(--gris);font-size:.75rem}
 .enf-tete{display:flex;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap}.btnEnf{border:2px solid #f2a900;background:#fff6d6;color:#6b4b00;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.86rem}.btnEnf[aria-pressed="true"]{background:#f2a900;color:#fff}.enf-sous{font-size:.78rem;color:var(--gris)}
@@ -779,13 +808,48 @@ function recos(r){const E=r.foyer==="famille"?r.enfants:[],M=r.mobilite||[],pole
   if(E.length&&!c.ecole)sc-=10;if(!pole)sc+=(c.pole?8:0)+(c.college?3:0);return{c,sc,why}}).sort((a,b)=>b.sc-a.sc).slice(0,3)}
 let total=0;
 $('#composer').addEventListener('click',()=>{if(!D)return;const r=lire(),J=etapes(r),Rr=recos(r);total=J.reduce((a,j)=>a+j.i.length,0);const res=$('#resultat');res.hidden=false;
- res.innerHTML=`<div class="res-grid"><div data-src="mixte" data-lbl="Mixte : étapes fixes + liens publics"><h3 style="color:var(--faience)">Votre calendrier d'installation</h3><div class="progress" aria-hidden="true"><i id="bar"></i></div><p id="avance" style="font-size:.85rem;color:var(--gris);margin:0 0 14px">0 / ${total} étapes faites</p>
- <div class="timeline">${J.map(j=>`<div class="etape"><h4>${j.t}</h4><ul>${j.i.map(([x,l])=>`<li><input type="checkbox" aria-label="${x.replace(/"/g,'')}"><span>${x}${l?` — <a href="${l}">${l.startsWith('#')?'voir':'ouvrir'}</a>`:''}</span></li>`).join('')}</ul></div>`).join('')}</div>
- <button class="btn ghost" id="copier">Copier ma liste</button> <span id="copie" style="font-size:.85rem;color:var(--vert)"></span></div>
- <div><div class="box" data-src="auto" data-lbl="Automatique : calculé sur les données publiques"><h3 style="font-family:Montserrat;font-size:1rem;margin-bottom:2px">Trois communes à regarder de près</h3>${Rr.map(x=>`<div class="reco"><b>${x.c.n}</b><small>${EPCI[x.c.e].nom} · ${fmtN(x.c.p)} hab.</small><small>${x.why.join(' · ')||'cadre de vie'}</small><a href="#ma-carte" data-c="${x.c.i}">La voir sur la carte</a></div>`).join('')}
- <p style="font-size:.78rem;color:var(--gris);margin:10px 0 0">Calculé à partir de vos réponses, des écoles, gares et arrêts réels, et de temps de trajet estimés.</p></div>
- <div class="box" style="margin-top:16px;background:var(--sable)" data-src="mepag" data-lbl="MEPAG : référent"><b>Un coup de main ?</b><br>Un référent accueil peut vous rappeler pour préparer l'arrivée. <a href="#travailler">Le contacter</a></div></div></div>`;
- res.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{const n=res.querySelectorAll('input:checked').length;$('#bar').style.width=(n/total*100)+'%';$('#avance').innerHTML=n===total?'<span class="bravo">Tout est coché. Bienvenue chez vous !</span>':`${n} / ${total} étapes faites`}));
+ const E=r.foyer==="famille"?(r.enfants||[]):[],M=r.mobilite||[],pole=POLE[r.travail];
+ const LIEU={gien:"Gien",briare:"Briare – Châtillon",sully:"Sully – Ouzouer",dampierre:"la centrale de Dampierre"}[r.travail];
+ const trajet=c=>{if(!pole)return null;const d=km([c.lat,c.lon],pole);return d<2.5?0:Math.round(d*1.3/(d*1.3<20?48:62)*60+2)};
+ const t0=trajet(Rr[0].c);
+ const titre=(r.foyer==="famille"?"Une vie de famille":r.foyer==="couple"?"Une nouvelle vie à deux":"Un nouveau départ")+(t0===0?", tout près du travail":t0!=null?` à ${t0} min du travail`:" au fil de la Loire");
+ const PRI={train:"du train pour Paris",sansvoiture:"d'une vie sans voiture",loire:"de la Loire au bout de la rue",campagne:"du calme d'un village",ville:"de tout faire à pied"};
+ const qui=r.foyer==="famille"?"toute la tribu"+(E.length?` (${E.map(x=>x.replace("-","–")+" ans").join(", ")})`:""):r.foyer==="couple"?"vous deux":"vous";
+ const envies=M.map(m=>PRI[m]).filter(Boolean);
+ const phrase=`Pour ${qui}${LIEU?`, un poste à ${LIEU}`:""}${envies.length?`, et l'envie ${envies.length>1?envies.slice(0,-1).join(", ")+" et "+envies.at(-1):envies[0]}`:""}. Voici ce que le Pays Giennois vous réserve.`;
+ // chiffres choisis selon les réponses, tous calculés sur les données
+ const tuiles=[];const T=D.trains||{},gare=r.travail==="briare"?"Briare":"Gien",tr=T[gare+"_retour"]||[];
+ if(M.includes("train")&&tr.length)tuiles.push([`≈ ${Math.floor(tr.reduce((a,x)=>a+x[2],0)/tr.length/60)} h ${String(Math.round(tr.reduce((a,x)=>a+x[2],0)/tr.length%60)).padStart(2,"0")}`,`de ${gare} à Paris-Bercy, ${tr.length} trains directs par jour`]);
+ if(E.length){const nE=D.ecoles.filter(x=>"ME".includes(x[0])).length,nC=D.ecoles.filter(x=>x[0]==="C").length;tuiles.push([fmtN(nE+nC),`écoles et collèges sur le territoire`])}
+ if(TOUR&&ageJ(TOUR.maj)<=7){const lim=new Date(Date.parse(AUJ)+30*864e5).toISOString().slice(0,10),n=(TOUR.ev||[]).filter(e=>e[3]>=AUJ&&e[2]<=lim).length;if(n)tuiles.push([fmtN(n),"sorties et animations dans les 30 prochains jours"])}
+ if(D.assos){const n=r.foyer==="seul"?D.assos.length:D.assos.filter(a=>a[1]==="sport"||a[1]==="loisirs").length;tuiles.push([fmtN(n),r.foyer==="seul"?"associations pour rencontrer du monde":"associations de sport et de loisirs"])}
+ if(M.includes("loire"))tuiles.push([fmtN(D.communes.filter(c=>c.dl<1.5).length),"communes au bord de la Loire"]);
+ if(M.includes("campagne"))tuiles.push([fmtN(D.communes.filter(c=>c.p<2500).length),"villages de moins de 2 500 habitants"]);
+ tuiles.push([fmtN(D.communes.length),"communes où poser vos valises"]);
+ const photo=(()=>{const e=EPCI[Rr[0].c.e].nom;return /Sully/.test(e)?["sully","Le château de Sully-sur-Loire"]:/Berry|Briare|Canaux/.test(e)||/Briare|Châtillon/.test(Rr[0].c.n)?["briare","Le pont-canal de Briare"]:["gien","Gien et son château"]})();
+ // le petit plus de chaque commune : carte insolite, sinon lieu ou balade DATAtourisme
+ const plus=c=>{const i=INS.find(x=>x.lieu.includes(c.n));if(i)return["Le saviez-vous ?",i.titre];
+  const p=TOUR&&(TOUR.poi||[]).filter(x=>x[5]===c.i&&/culture|nature|patrimoine|loisir/.test(x[2]));if(p&&p.length)return["À deux pas",p[0][1]];
+  const b=TOUR&&(TOUR.bal||[]).filter(x=>x[5]===c.i);if(b&&b.length)return["Pour se balader",b[0][1].replace(/^\d+\s*-\s*/,"")];return null};
+ const loge=c=>r.logement==="achat"?(c.dvf&&c.dvf[0]&&c.dvf[4]>=5?[`${fmtN(Math.round(c.dvf[0]/1000))} k€`,"prix médian d'une maison"]:null):(c.ly&&c.ly[1]?[`${fE(c.ly[1])} €/m²`,"loyer d'une maison"]:null);
+ const RANG=["Notre premier choix","Deuxième piste","Troisième piste"];
+ const carte=({c,why},k)=>{const t=trajet(c),l=loge(c),p=plus(c),w=why.filter(x=>!/min du travail|sur place/.test(x));
+  const fig=[t!=null?[t===0?"sur place":`≈ ${t} min`,"jusqu'au travail"]:null,l,c.fib!=null?[`${c.fib} %`,"des locaux fibrés"]:null].filter(Boolean);
+  return `<article class="coeur${k===0?" un":""}"><span class="rang">${RANG[k]}</span><h4>${esc(c.n)}</h4><p class="cqui">${EPCI[c.e].nom} · ${fmtN(c.p)} habitants</p>
+  ${w.length?`<ul class="pourquoi">${w.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+  <div class="cfig">${fig.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>
+  ${p?`<p class="cplus"><span>${p[0]}</span>${esc(p[1].replace(/^Eglise/,"Église"))}</p>`:""}
+  <a class="btn${k?" ghost":""} cgo" href="#ma-carte" data-c="${c.i}">Explorer ${esc(c.n)}</a></article>`};
+ res.innerHTML=`<div class="perso" style="--img:url(img/${photo[0]}.webp)" data-src="mixte" data-lbl="Mixte : vos réponses + données publiques">
+  <p class="psur">Votre Pays Giennois</p><h3>${titre}</h3><p class="pphr">${phrase}</p>
+  <div class="ptuiles">${tuiles.slice(0,3).map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("")}</div><span class="pcred">${photo[1]}</span></div>
+ <div class="rsec" data-src="auto" data-lbl="Automatique : calculé sur les données publiques"><h3>Trois communes faites pour vous</h3><p class="rsous">Choisies d'après vos réponses, les écoles, gares et arrêts réels, et des temps de trajet estimés.</p>
+  <div class="coeurs">${Rr.map(carte).join("")}</div></div>
+ <div class="rsec" data-src="mixte" data-lbl="Mixte : étapes fixes + liens publics"><div class="rtete"><div><h3>Votre feuille de route</h3><p class="rsous" id="avance">0 / ${total} étapes faites</p></div><button class="btn ghost" id="copier">Copier ma liste</button></div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div><span id="copie" style="font-size:.85rem;color:var(--vert)"></span>
+  <div class="plan">${J.map((j,k)=>`<section class="phase"><header><span class="pnum">${k+1}</span><h4>${j.t}</h4><span class="pcnt">0 / ${j.i.length}</span></header><ul>${j.i.map(([x,l])=>`<li><label><input type="checkbox"><span class="tx">${x}</span></label>${l?`<a class="lien-etape" href="${l}"${l.startsWith('#')?'':' target="_blank" rel="noopener"'}>${l.startsWith('#')?'Voir':'Ouvrir'} →</a>`:''}</li>`).join('')}</ul></section>`).join('')}</div></div>
+ <div class="rappel" data-src="mepag" data-lbl="MEPAG : référent"><div><b>Envie d'en parler à quelqu'un d'ici ?</b><span>Un référent accueil du MEPAG peut vous rappeler pour préparer l'arrivée.</span></div><a class="btn" href="#travailler">Être rappelé</a></div>`;
+ res.querySelectorAll('.phase input').forEach(cb=>cb.addEventListener('change',()=>{cb.closest('li').classList.toggle('fait',cb.checked);const ph=cb.closest('.phase'),m=ph.querySelectorAll('input').length,c=ph.querySelectorAll('input:checked').length;ph.querySelector('.pcnt').textContent=c===m?'Fait ✓':c+' / '+m;ph.classList.toggle('fini',c===m);const n=res.querySelectorAll('.phase input:checked').length;$('#bar').style.width=(n/total*100)+'%';$('#avance').innerHTML=n===total?'<span class="bravo">Tout est coché. Bienvenue chez vous !</span>':`${n} / ${total} étapes faites`}));
  res.querySelectorAll('[data-c]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goMap(()=>showCommune(COM[a.dataset.c],true))}));
  $('#copier').addEventListener('click',async()=>{const txt=J.map(j=>j.t.toUpperCase()+"\n"+j.i.map(([x])=>"☐ "+x).join("\n")).join("\n\n");try{await navigator.clipboard.writeText(txt);$('#copie').textContent="Liste copiée."}catch(e){$('#copie').textContent="Copie impossible ici."}});
  res.scrollIntoView({behavior:'smooth',block:'start'})});
@@ -908,7 +972,7 @@ function notif(t){let n=$('#notif');if(!n){n=document.createElement('div');n.id=
 
 /* ---------- langue ---------- */
 let LANG=LS.get('pg-lang','fr');
-const EN={"Accueil":"Home","Ma future adresse":"My future address","Au quotidien":"Everyday life","Travailler ici":"Working here","Le territoire insolite":"Hidden gems","Coulisses":"Behind the scenes",
+const EN={"Accueil":"Home","Ma future adresse":"My future address","Au quotidien":"Everyday life","Travailler ici":"Working here","Le territoire insolite":"Hidden gems","Coulisses":"Behind the scenes","Voir →":"See →","Ouvrir →":"Open →","Fait ✓":"Done ✓",
 "Écoles":"Schools","Santé":"Health","Se déplacer":"Getting around","Quotidien":"Daily life","Loisirs":"Leisure","Se loger":"Housing","Travailler":"Work",
 "Écoles et enfants":"Schools and children","Se soigner":"Healthcare","Le quotidien":"Daily life","Loisirs et sorties":"Leisure and outings",
 "École":"School","Collège de secteur":"Catchment secondary school","Médecin":"Doctor","Train pour Paris":"Train to Paris","Courses":"Groceries","Maison à vendre":"House prices",
@@ -984,7 +1048,7 @@ function journeeHTML(){const o=POLES_T().map((p,k)=>`<option value="${k}">${esc(
  <label>Travail<select id="jT">${o}</select></label><label>Trajet<select id="jM"><option value="voiture">en voiture</option><option value="velo">à vélo</option><option value="pied">à pied</option></select></label>
  <label>Arrivée au travail<input type="time" id="jH" value="${J.h}"></label><label class="jcb"><input type="checkbox" id="jE" ${J.e?"checked":""}> Déposer les enfants à l'école</label>
  <label>Le mercredi<select id="jA"><option value="piscine">piscine</option><option value="mediat">médiathèque</option><option value="jeux">aire de jeux</option><option value="balade">balade</option></select></label></div>
- <ol class="timeline" id="jOut"></ol><p class="fid">Estimation à vol d'oiseau, sans embouteillages ni horaires réels : un ordre de grandeur pour se projeter.</p></div>`}
+ <ol class="jtl" id="jOut"></ol><p class="fid">Estimation à vol d'oiseau, sans embouteillages ni horaires réels : un ordre de grandeur pour se projeter.</p></div>`}
 function majJournee(){if(!dernier||!$('#jOut'))return;const v=calc(dernier.lat,dernier.lon),P=POLES_T(),J={t:+$('#jT').value,m:$('#jM').value,h:$('#jH').value||"08:30",e:$('#jE').checked,a:$('#jA').value};LS.set('pg-jour',J);
  const w=P[J.t]||P[0],[H,M]=J.h.split(":").map(Number),arr=H*60+M,home=[dernier.lat,dernier.lon],ec=v.ecole,L=[];
  if(J.e&&ec){const t1=tps(ec.d,J.m),t2=tps(km([ec.lat,ec.lon],[w.lat,w.lon])/1.0,J.m);const dep=arr-t2-t1-5;
