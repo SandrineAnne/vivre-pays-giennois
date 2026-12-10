@@ -92,7 +92,7 @@ jobs:
 
   alerte:
     needs: [maj, publier]
-    if: ${{ needs.maj.outputs.alerte == 'oui' }}
+    if: ${{ always() && needs.maj.outputs.alerte == 'oui' }}
     runs-on: ubuntu-latest
     steps:
       - run: |
