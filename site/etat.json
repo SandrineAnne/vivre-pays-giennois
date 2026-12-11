@@ -4,19 +4,19 @@
    "lib": "Sorties, balades et lieux (DATAtourisme)",
    "essai": "2026-12-11",
    "vu": true,
-   "ok": true,
+   "ok": false,
    "maj": "2026-12-11",
-   "suite": 0,
-   "chg": {
-    "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
-   }
+   "suite": 1,
+   "chg": null,
+   "jour_echec": "2026-12-11",
+   "raison": "Erreur technique imprévue.",
+   "consigne": "Prévenir la personne qui gère le dépôt (détail dans l'onglet Actions de GitHub).",
+   "detail": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
   },
   "ft_ag": {
    "lib": "Agences France Travail",
    "essai": "2026-12-11",
-   "vu": true,
+   "vu": false,
    "ok": true,
    "maj": "2026-12-11",
    "suite": 0,
@@ -29,7 +29,7 @@
   "ft_lbb": {
    "lib": "Entreprises qui recrutent (France Travail)",
    "essai": "2026-12-11",
-   "vu": true,
+   "vu": false,
    "ok": true,
    "maj": "2026-12-11",
    "suite": 0,
@@ -42,7 +42,7 @@
   "ft_ev": {
    "lib": "Événements emploi (France Travail)",
    "essai": "2026-12-11",
-   "vu": true,
+   "vu": false,
    "ok": true,
    "maj": "2026-12-11",
    "suite": 0,
@@ -55,7 +55,7 @@
   "ft_off": {
    "lib": "Chiffres de l'emploi du bassin (France Travail)",
    "essai": "2026-12-11",
-   "vu": true,
+   "vu": false,
    "ok": true,
    "maj": "2026-12-11",
    "suite": 0,
@@ -69,24 +69,29 @@
    "lib": "Contrôle avant publication",
    "essai": "2026-12-11",
    "vu": true,
-   "ok": true,
+   "ok": false,
    "maj": "2026-12-11",
-   "suite": 0
+   "suite": 1,
+   "jour_echec": "2026-12-11",
+   "chg": null,
+   "raison": "Les données du jour étaient incomplètes : toute la mise à jour de la nuit a été écartée.",
+   "consigne": "Ouvrir le détail de la tâche de nuit dans l'onglet Actions de GitHub, ou prévenir la personne qui gère le dépôt.",
+   "detail": "Contrôle échoué : données du jour rejetées"
   },
   "sante": {
    "lib": "Professionnels et lieux de santé (Assurance maladie, FINESS)",
    "essai": "2026-12-11",
    "vu": true,
-   "ok": true,
+   "ok": false,
    "maj": "2026-12-11",
-   "suite": 0,
-   "chg": {
-    "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
-   }
+   "suite": 1,
+   "chg": null,
+   "jour_echec": "2026-12-11",
+   "raison": "Erreur technique imprévue.",
+   "consigne": "Prévenir la personne qui gère le dépôt (détail dans l'onglet Actions de GitHub).",
+   "detail": "JSONDecodeError('Expecting value: line 1 column 1 (char 0)')"
   }
  },
- "nuit": "2026-12-11T10:57Z",
+ "nuit": "2026-12-11T13:09Z",
  "corrections": []
 }
