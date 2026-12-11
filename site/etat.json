@@ -47,7 +47,16 @@
    "ok": true,
    "maj": "2026-12-11",
    "suite": 0
+  },
+  "sante": {
+   "lib": "Professionnels et lieux de santé (Assurance maladie, FINESS)",
+   "essai": "2026-12-11",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-11",
+   "suite": 0
   }
  },
- "nuit": "2026-12-11T06:43Z"
+ "nuit": "2026-12-11T07:10Z",
+ "corrections": []
 }
