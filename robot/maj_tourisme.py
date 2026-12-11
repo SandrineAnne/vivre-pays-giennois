@@ -16,6 +16,7 @@ Seuls les éléments situés dans les 50 communes du bassin sont gardés.
 - Bibliothèque standard Python uniquement.
 """
 import json, os, sys, time, datetime, urllib.request, urllib.parse, urllib.error
+import journal
 
 API = "https://api.datatourisme.fr/v1/"
 PAGE, PAUSE, JOURS = 100, 0.4, 60
@@ -87,7 +88,11 @@ def site(o):
     return ""
 
 
+CHG = None  # changements de la nuit (ajouts, retraits, modifications)
+
+
 def main():
+    global CHG
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     key = os.environ.get("DATATOURISME_KEY")
@@ -153,6 +158,7 @@ def main():
            "ev": sorted(ev.values(), key=lambda x: (x[2], x[1])),
            "bal": sorted(bal.values(), key=lambda x: x[1]),
            "poi": sorted(poi.values(), key=lambda x: (x[2], x[1]))}
+    CHG = journal.additionner(*(journal.compter(avant.get(k), out[k], cle=lambda r: r[0]) for k in ("ev", "bal", "poi")))
     tmp = sys.argv[2] + ".tmp"
     json.dump(out, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, sys.argv[2])
@@ -171,4 +177,4 @@ if __name__ == "__main__":
     except Exception as e:
         journal.noter(dossier, "tourisme", False, repr(e))
         raise
-    journal.noter(dossier, "tourisme", True)
+    journal.noter(dossier, "tourisme", True, chg=CHG)

@@ -74,7 +74,24 @@ def debut(dossier):
     ecrire(dossier, E)
 
 
-def noter(dossier, cle, ok, raison=None):
+def compter(avant, apres, cle=lambda r: json.dumps(r[:2], ensure_ascii=False)):
+    """Compare deux listes de lignes : nombre d'ajouts, de retraits et de lignes modifiées
+    (une ligne modifiée = même lieu, contenu différent)."""
+    from collections import Counter
+    ser = lambda r: json.dumps(r, ensure_ascii=False, sort_keys=True)
+    A, B = Counter(ser(r) for r in (avant or [])), Counter(ser(r) for r in (apres or []))
+    retires = [r for r in (avant or []) if A[ser(r)] > B[ser(r)]]
+    ajoutes = [r for r in (apres or []) if B[ser(r)] > A[ser(r)]]
+    kr, ka = Counter(str(cle(r)) for r in retires), Counter(str(cle(r)) for r in ajoutes)
+    modifs = sum(min(kr[k], ka[k]) for k in kr)
+    return {"ajouts": len(ajoutes) - modifs, "retraits": len(retires) - modifs, "modifs": modifs}
+
+
+def additionner(*cs):
+    return {k: sum(c.get(k, 0) for c in cs if c) for k in ("ajouts", "retraits", "modifs")}
+
+
+def noter(dossier, cle, ok, raison=None, chg=None):
     E = lire(dossier)
     jour = time.strftime("%Y-%m-%d")
     s = E.setdefault("sources", {}).setdefault(cle, {})
@@ -83,6 +100,8 @@ def noter(dossier, cle, ok, raison=None):
     s["vu"] = True
     if ok:
         s.update(ok=True, maj=jour, suite=0)
+        if chg is not None:
+            s["chg"] = chg
         for k in ("raison", "consigne", "detail", "jour_echec"):
             s.pop(k, None)
     else:
@@ -91,6 +110,7 @@ def noter(dossier, cle, ok, raison=None):
             s["suite"] = s.get("suite", 0) + 1
         s["jour_echec"] = jour
         s["ok"] = False
+        s["chg"] = None
         s["raison"], s["consigne"] = expliquer(raison)
         s["detail"] = (raison or "")[:240]
     ecrire(dossier, E)

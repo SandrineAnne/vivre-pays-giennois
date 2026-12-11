@@ -13,6 +13,7 @@ Vérifie aussi les corrections locales (site/corrections.json) : quand la source
 donne enfin la même adresse, la correction est signalée comme « peut être retirée ».
 """
 import json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
+import journal
 
 ODS = "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/"
 
@@ -64,7 +65,11 @@ def titre(t):
     return re.sub(r"\b(D'|De |Du |La |Le |Les |Des |Et )", lambda m: m.group(1).lower(), (t or "").title())
 
 
+CHG = None  # changements de la nuit (ajouts, retraits, modifications)
+
+
 def main():
+    global CHG
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     path = sys.argv[1]
@@ -137,6 +142,8 @@ def main():
 
     chg = sum(1 for p in nouveaux if anciens.get((norm(p[1]), p[6])) != p) + \
           sum(1 for f in nouveaux_f if anciens_f.get((norm(f[1]), f[5])) != f)
+    CHG = journal.additionner(journal.compter(L.get("ps"), nouveaux, cle=lambda r: (norm(r[1]), r[6], r[0])),
+                              journal.compter(L.get("finess"), nouveaux_f, cle=lambda r: (norm(r[1]), r[5])))
     L["ps"], L["finess"] = nouveaux, nouveaux_f
     D.setdefault("majs", {})["sante"] = time.strftime("%Y-%m-%d")
     tmp = path + ".tmp"
@@ -147,7 +154,6 @@ def main():
     # ---------- Corrections locales devenues inutiles ? ----------
     cpath = os.path.join(dossier, "corrections.json")
     if os.path.exists(cpath):
-        import journal
         C = json.load(open(cpath, encoding="utf-8"))
         bilan = []
         for k in C.get("corrections", []):
@@ -177,4 +183,4 @@ if __name__ == "__main__":
     except Exception as e:
         journal.noter(dossier, "sante", False, repr(e))
         raise
-    journal.noter(dossier, "sante", True)
+    journal.noter(dossier, "sante", True, chg=CHG)

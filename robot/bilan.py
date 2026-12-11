@@ -15,23 +15,31 @@ import json, os, sys
 dossier, nom, url = sys.argv[1], sys.argv[2], sys.argv[3]
 E = json.load(open(os.path.join(dossier, "etat.json"), encoding="utf-8"))
 S = {k: v for k, v in E.get("sources", {}).items() if v.get("vu")}
+def chg_txt(c):
+    if not c:
+        return ""
+    pl = lambda n, m: f"{n} {m}{'s' if n > 1 else ''}" if n else ""
+    t = [pl(c.get("ajouts", 0), "ajout"), pl(c.get("retraits", 0), "retrait"), pl(c.get("modifs", 0), "modification")]
+    return " · ".join(x for x in t if x) or "aucun"
+
+
 dfr = lambda d: "/".join(reversed(d.split("-"))) if d else "jamais"
 echecs = {k: v for k, v in S.items() if not v.get("ok")}
 persistants = {k: v for k, v in echecs.items() if v.get("suite", 0) >= 2 or k == "controle"}
 
-lignes = [f"## {nom} — bilan de la nuit du {dfr(E.get('nuit', '')[:10])}", ""]
-if not echecs:
-    lignes.append("✔ Toutes les données ont été mises à jour.")
-else:
-    lignes += ["| Données | Cette nuit | Données affichées datées du | Échoue depuis | Pourquoi | Que faire |",
-               "|---|---|---|---|---|---|"]
-    for k, v in sorted(S.items(), key=lambda kv: kv[1].get("ok", False)):
-        if v.get("ok"):
-            lignes.append(f"| {v['lib']} | ✔ à jour | {dfr(v.get('maj'))} | | | |")
-        else:
-            n = v.get("suite", 1)
-            lignes.append(f"| {v['lib']} | ⚠ non mise à jour | {dfr(v.get('maj'))} | {n} nuit{'s' if n > 1 else ''} "
-                          f"| {v.get('raison', '')} | {v.get('consigne', '')} |")
+total = sum((v.get("chg") or {}).get(k, 0) for v in S.values() for k in ("ajouts", "retraits", "modifs"))
+lignes = [f"## {nom} — bilan de la nuit du {dfr(E.get('nuit', '')[:10])}", "",
+          ("✔ Toutes les données ont été mises à jour." if not echecs else f"⚠ {len(echecs)} source(s) non mise(s) à jour.")
+          + (f" {total} changement{'s' if total > 1 else ''} dans les données." if total else " Aucun changement dans les données."), "",
+          "| Données | Cette nuit | Changements | Données affichées datées du | Échoue depuis | Pourquoi | Que faire |",
+          "|---|---|---|---|---|---|---|"]
+for k, v in sorted(S.items(), key=lambda kv: kv[1].get("ok", False)):
+    if v.get("ok"):
+        lignes.append(f"| {v['lib']} | ✔ à jour | {chg_txt(v.get('chg'))} | {dfr(v.get('maj'))} | | | |")
+    else:
+        n = v.get("suite", 1)
+        lignes.append(f"| {v['lib']} | ⚠ non mise à jour | | {dfr(v.get('maj'))} | {n} nuit{'s' if n > 1 else ''} "
+                      f"| {v.get('raison', '')} | {v.get('consigne', '')} |")
 a_retirer = [c for c in E.get("corrections", []) if c.get("retirer")]
 if a_retirer:
     lignes += ["", "**Corrections locales à retirer** (la source officielle est maintenant à jour) : "

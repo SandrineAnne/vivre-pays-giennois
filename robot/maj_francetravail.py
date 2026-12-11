@@ -146,6 +146,7 @@ def main():
         taches.append(("off", lambda: chiffres(cid, sec, tuple(cfg["bassin"]), cfg.get("bassin_nom", "bassin d'emploi"))))
     for cle, fn in taches:
         n0 = len(erreurs)
+        chg = None
         try:
             res = fn()
             ancien = len(ft.get(cle) or []) if isinstance(ft.get(cle), list) else 0
@@ -154,11 +155,12 @@ def main():
             elif isinstance(res, list) and cle != "ev" and ancien >= 10 and len(res) < 0.5 * ancien:
                 erreurs.append(f"{cle} : baisse anormale ({ancien} → {len(res)}), version de la veille gardée")
             else:
+                chg = journal.compter(ft.get(cle) if isinstance(ft.get(cle), list) else [], res if isinstance(res, list) else [])
                 ft[cle] = res
                 ft.setdefault("majp", {})[cle] = time.strftime("%Y-%m-%d")
         except (urllib.error.URLError, ValueError, KeyError, StopIteration, TimeoutError) as err:
             erreurs.append(f"{cle} : {err} ; version de la veille gardée")
-        journal.noter(dossier, "ft_" + cle, len(erreurs) == n0, erreurs[-1] if len(erreurs) > n0 else None)
+        journal.noter(dossier, "ft_" + cle, len(erreurs) == n0, erreurs[-1] if len(erreurs) > n0 else None, chg=chg)
     ft["maj"] = time.strftime("%Y-%m-%d")
     D["ft"] = ft
     tmp = path + ".tmp"

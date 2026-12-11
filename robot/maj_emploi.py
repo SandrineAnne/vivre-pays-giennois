@@ -15,6 +15,7 @@ Usage :
 - Bibliothèque standard Python uniquement.
 """
 import json, os, sys, time, unicodedata, urllib.request, urllib.parse, urllib.error
+import journal
 
 TOKEN_URL = "https://entreprise.francetravail.fr/connexion/oauth2/access_token?realm=%2Fpartenaire"
 SEARCH_URL = "https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search"
@@ -68,7 +69,11 @@ def offre(o, communes, adh):
             (o.get("secteurActiviteLibelle") or "")[:60], membre]
 
 
+CHG = None  # changements de la nuit (ajouts, retraits, modifications)
+
+
 def main():
+    global CHG
     if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     cid, secret = os.environ.get("FT_CLIENT_ID"), os.environ.get("FT_CLIENT_SECRET")
@@ -106,13 +111,15 @@ def main():
     if not offres:
         sys.exit("Aucune offre reçue : les offres de la veille sont conservées (à vérifier).")
     try:
-        ancien = len(json.load(open(out_path, encoding="utf-8")).get("of") or [])
+        avant_of = json.load(open(out_path, encoding="utf-8")).get("of") or []
     except (OSError, ValueError):
-        ancien = 0
+        avant_of = []
+    ancien = len(avant_of)
     if ancien >= 20 and len(offres) < 0.4 * ancien:
         sys.exit(f"Baisse anormale du nombre d'offres ({ancien} → {len(offres)}) : les offres de la veille sont conservées.")
     out = {"maj": time.strftime("%Y-%m-%d"), "src": "France Travail, API Offres d'emploi",
            "url": DETAIL, "of": sorted(offres.values(), key=lambda x: x[4], reverse=True)}
+    CHG = journal.compter(avant_of, out["of"], cle=lambda r: r[0])
     tmp = out_path + ".tmp"
     json.dump(out, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, out_path)
@@ -132,4 +139,4 @@ if __name__ == "__main__":
     except Exception as e:
         journal.noter(dossier, "offres", False, repr(e))
         raise
-    journal.noter(dossier, "offres", True)
+    journal.noter(dossier, "offres", True, chg=CHG)
