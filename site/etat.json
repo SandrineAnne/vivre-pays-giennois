@@ -30,14 +30,14 @@
    "lib": "Entreprises qui recrutent (France Travail)",
    "essai": "2026-12-11",
    "vu": true,
-   "ok": true,
+   "ok": false,
    "maj": "2026-12-11",
-   "suite": 0,
-   "chg": {
-    "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
-   }
+   "suite": 1,
+   "chg": null,
+   "jour_echec": "2026-12-11",
+   "raison": "La source a refusé : trop de demandes à la fois.",
+   "consigne": "Rien à faire : ça se règle seul la nuit suivante.",
+   "detail": "lbb : HTTP Error 429: Too Many Requests ; version de la veille gardée"
   },
   "ft_ev": {
    "lib": "Événements emploi (France Travail)",
@@ -88,6 +88,6 @@
    }
   }
  },
- "nuit": "2026-12-11T19:41Z",
+ "nuit": "2026-12-11T19:56Z",
  "corrections": []
 }
