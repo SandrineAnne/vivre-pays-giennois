@@ -1015,7 +1015,7 @@ tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;
 // ---------- travailler ----------
 $('#voirZones').addEventListener('click',e=>{e.preventDefault();goMap(()=>{couche("emploi",true);map.flyToBounds([[47.483,2.14],[47.857,2.977]])})});
 // Adresse du référent accueil : à renseigner quand le MEPAG l'aura donnée (vide = la messagerie s'ouvre sans destinataire)
-const REFERENT_MAIL="";
+const REFERENT_MAIL="sandrine.gerard@loiret.fr";
 $('#ctDest').textContent=REFERENT_MAIL?"Destinataire : "+REFERENT_MAIL:"Adresse du référent à renseigner.";
 $('#form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),v=k=>(f.get(k)||"").toString().trim();
  const sujet=`[Vivre dans le Pays Giennois] ${v("sujet")}`;
