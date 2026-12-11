@@ -32,6 +32,10 @@ else:
             n = v.get("suite", 1)
             lignes.append(f"| {v['lib']} | ⚠ non mise à jour | {dfr(v.get('maj'))} | {n} nuit{'s' if n > 1 else ''} "
                           f"| {v.get('raison', '')} | {v.get('consigne', '')} |")
+a_retirer = [c for c in E.get("corrections", []) if c.get("retirer")]
+if a_retirer:
+    lignes += ["", "**Corrections locales à retirer** (la source officielle est maintenant à jour) : "
+               + ", ".join(c["nom"] for c in a_retirer) + ". Supprimer ces lignes de `site/corrections.json`."]
 texte = "\n".join(lignes) + "\n"
 
 if os.environ.get("GITHUB_STEP_SUMMARY"):

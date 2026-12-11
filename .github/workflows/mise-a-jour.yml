@@ -52,6 +52,11 @@ jobs:
           FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
         run: python3 robot/maj_francetravail.py site/data.json
 
+      - name: Santé (Assurance maladie, FINESS) et vérification des corrections locales
+        id: sante
+        continue-on-error: true
+        run: python3 robot/maj_sante.py site/data.json
+
       - name: Offres d'emploi détaillées (quand France Travail aura accordé l'accès)
         id: offres
         if: ${{ vars.FT_OFFRES == 'oui' }}

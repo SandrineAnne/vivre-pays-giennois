@@ -19,6 +19,7 @@ LIBELLES = {
     "ft_ev": "Événements emploi (France Travail)",
     "ft_off": "Chiffres de l'emploi du bassin (France Travail)",
     "offres": "Offres d'emploi détaillées (France Travail)",
+    "sante": "Professionnels et lieux de santé (Assurance maladie, FINESS)",
     "controle": "Contrôle avant publication",
 }
 

@@ -29,6 +29,9 @@ if D:
     for cle, n in minimum.items():
         if len(D.get(cle) or []) < n:
             problemes.append(f"data.json : « {cle} » incomplet ({len(D.get(cle) or [])} < {n})")
+    L = D.get("L") or {}
+    if len(L.get("ps") or []) < 20 or len(L.get("finess") or []) < 5:
+        problemes.append("data.json : professionnels ou lieux de santé anormalement peu nombreux")
     ft = D.get("ft") or {}
     if ft.get("maj") and len(ft.get("ag") or []) < 3:  # pas encore branché : rien à contrôler
         problemes.append("data.json : agences France Travail manquantes")
