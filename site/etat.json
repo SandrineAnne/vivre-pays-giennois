@@ -1,0 +1,53 @@
+{
+ "sources": {
+  "tourisme": {
+   "lib": "Sorties, balades et lieux (DATAtourisme)",
+   "essai": "2026-12-11",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-11",
+   "suite": 0
+  },
+  "ft_ag": {
+   "lib": "Agences France Travail",
+   "essai": "2026-12-11",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-11",
+   "suite": 0
+  },
+  "ft_lbb": {
+   "lib": "Entreprises qui recrutent (France Travail)",
+   "essai": "2026-12-11",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-11",
+   "suite": 0
+  },
+  "ft_ev": {
+   "lib": "Événements emploi (France Travail)",
+   "essai": "2026-12-11",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-11",
+   "suite": 0
+  },
+  "ft_off": {
+   "lib": "Chiffres de l'emploi du bassin (France Travail)",
+   "essai": "2026-12-11",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-11",
+   "suite": 0
+  },
+  "controle": {
+   "lib": "Contrôle avant publication",
+   "essai": "2026-12-11",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-11",
+   "suite": 0
+  }
+ },
+ "nuit": "2026-12-11T06:43Z"
+}
