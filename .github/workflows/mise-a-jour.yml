@@ -1,11 +1,13 @@
 name: Mise à jour des données et publication
 
 # Chaque nuit : relit les sources ouvertes, enregistre les données du jour, publie le site.
-# Si une source ne répond pas, la version de la veille est gardée et le propriétaire du dépôt
-# reçoit un courriel de GitHub (étape « Alerte »).
+# Si une source ne répond pas, la version de la veille est gardée et le bilan de la nuit
+# l'indique dans l'onglet « Coulisses » du site. Si la panne dure deux nuits, le robot ouvre
+# une fiche « Données non mises à jour » (onglet Issues) : les gestionnaires qui suivent le
+# dépôt (bouton Watch) la reçoivent par courriel. Elle se ferme seule quand tout est revenu.
 on:
   schedule:
-    - cron: "23 3 * * *"   # 3 h 23 UTC, soit 4 h 23 à Paris en hiver
+    - cron: "23 3 * * *"
   workflow_dispatch:        # bouton « Run workflow » pour lancer à la main
   push:
     branches: [main]
@@ -14,6 +16,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: publication
@@ -23,13 +26,16 @@ jobs:
   maj:
     runs-on: ubuntu-latest
     outputs:
-      alerte: ${{ steps.bilan.outputs.alerte }}
+      alerte: ${{ steps.bilan.outputs.persistant }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Ouvrir le bilan de la nuit
+        run: python3 robot/journal.py site debut
 
       - name: Tourisme (DATAtourisme)
         id: tourisme
@@ -38,7 +44,7 @@ jobs:
           DATATOURISME_KEY: ${{ secrets.DATATOURISME_KEY }}
         run: python3 robot/maj_tourisme.py site/data.json site/tourisme.json
 
-      - name: France Travail (agences, entreprises, événements, chiffres)
+      - name: France Travail (agences, entreprises, événements)
         id: francetravail
         continue-on-error: true
         env:
@@ -55,26 +61,27 @@ jobs:
           FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
         run: python3 robot/maj_emploi.py site/data.json site/emploi.json robot/adherents.txt
 
-
       - name: Contrôle avant publication
         id: controle
         continue-on-error: true
         run: python3 robot/verifier.py site
 
-      - name: Remettre la dernière version publiée si le contrôle échoue
+      - name: Si le contrôle échoue, remettre la dernière version publiée (le bilan est gardé)
         if: ${{ steps.controle.outcome == 'failure' }}
         run: |
+          cp site/etat.json /tmp/etat.json
           git checkout -- site/
-          echo "Données du jour rejetées : la version précédente est conservée."
+          cp /tmp/etat.json site/etat.json
+          python3 robot/journal.py site noter controle echec "Contrôle échoué : données du jour rejetées"
 
-      - name: Bilan
+      - name: Contrôle réussi
+        if: ${{ steps.controle.outcome == 'success' }}
+        run: python3 robot/journal.py site noter controle ok
+
+      - name: Bilan de la nuit
         id: bilan
-        run: |
-          if [ "${{ steps.controle.outcome }}" = "failure" ] || [ "${{ steps.tourisme.outcome }}" = "failure" ] || [ "${{ steps.francetravail.outcome }}" = "failure" ] || [ "${{ steps.offres.outcome }}" = "failure" ]; then
-            echo "alerte=oui" >> "$GITHUB_OUTPUT"
-          else
-            echo "alerte=non" >> "$GITHUB_OUTPUT"
-          fi
+        if: ${{ always() }}
+        run: python3 robot/bilan.py site "Vivre dans le Pays Giennois" "https://sandrineanne.github.io/vivre-pays-giennois/"
 
       - name: Enregistrer les données du jour
         run: |
@@ -86,6 +93,29 @@ jobs:
           else
             git commit -m "Données du $(date +%F)"
             git push
+          fi
+
+      - name: Prévenir les gestionnaires (fiche « Données non mises à jour »)
+        if: ${{ always() && steps.bilan.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          num=$(gh issue list --label donnees-nuit --state open --json number --jq '.[0].number // empty')
+          if [ "${{ steps.bilan.outputs.persistant }}" = "oui" ]; then
+            gh label create donnees-nuit --color D93F0B --description "Données non mises à jour par le robot de nuit" 2>/dev/null || true
+            if [ -z "$num" ]; then
+              gh issue create --title "Données non mises à jour par le robot de nuit" --label donnees-nuit --body-file /tmp/fiche.md
+            else
+              avant=$(gh issue view "$num" --json body --jq .body | grep -o 'signature:[^ ]*' | head -1)
+              gh issue edit "$num" --body-file /tmp/fiche.md
+              if [ "$avant" != "signature:${{ steps.bilan.outputs.signature }}" ]; then
+                gh issue comment "$num" --body "La liste des données concernées a changé cette nuit : voir la description de la fiche."
+              fi
+            fi
+          elif [ "${{ steps.bilan.outputs.tout_ok }}" = "oui" ] && [ -n "$num" ]; then
+            gh issue close "$num" --comment "Toutes les données sont de nouveau à jour. Fiche fermée automatiquement."
           fi
 
       - uses: actions/upload-pages-artifact@v3
@@ -108,6 +138,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "Une source n'a pas répondu cette nuit : le site affiche la version précédente pour cette partie."
-          echo "Ouvrez le détail de l'étape « maj » pour voir laquelle."
+          echo "Une source n'est plus mise à jour depuis au moins deux nuits : voir la fiche « Données non mises à jour » (onglet Issues)."
           exit 1

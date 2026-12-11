@@ -1,6 +1,6 @@
 # Vivre dans le Pays Giennois — prototype
 
-Prototype de démonstration d'un portail d'accueil des nouveaux salariés du Pays Giennois (50 communes du Loiret), réalisé par les services du Département du Loiret pour être présenté au MEPAG et aux collectivités du bassin. **Ce n'est pas un service officiel.**
+Prototype de démonstration d'un portail d'accueil des nouveaux salariés du Pays Giennois (50 communes du Loiret), proposé au MEPAG et aux intercommunalités du bassin. **Ce n'est pas un service officiel.**
 
 Le visiteur tape sa future adresse : écoles et collège de secteur, santé, commerces, transports, temps de trajet, balades, sorties, entreprises qui recrutent et prix du logement s'affichent, chacun avec sa source.
 
@@ -8,7 +8,23 @@ Le visiteur tape sa future adresse : écoles et collège de secteur, santé, com
 
 - `site/` : le site, uniquement des fichiers fixes (aucun serveur, aucune base de données, aucun service tiers).
 - `robot/` : trois scripts Python (bibliothèque standard seulement) qui relisent chaque nuit les sources ouvertes.
-- `.github/workflows/mise-a-jour.yml` : chaque nuit, GitHub lance les scripts, enregistre les données du jour et publie le site sur GitHub Pages. Si une source ne répond pas, la version de la veille est gardée et le propriétaire du dépôt reçoit un courriel.
+- `.github/workflows/mise-a-jour.yml` : chaque nuit, GitHub lance les scripts, enregistre les données du jour et publie le site sur GitHub Pages. Si une source ne répond pas, la version de la veille est gardée et le bilan de la nuit (`site/etat.json`) l'indique dans l'onglet « Coulisses » du site.
+
+## Être prévenu quand des données ne sont plus mises à jour
+
+Chaque nuit, le robot écrit un bilan source par source (mise à jour ou non, pourquoi, que faire), affiché en tête de l'onglet « Coulisses ». Si une même source échoue **deux nuits de suite**, il ouvre une fiche « Données non mises à jour » dans l'onglet **Issues**, la tient à jour, puis la ferme seule quand tout est revenu.
+
+Pour recevoir ces fiches par courriel : avoir un compte GitHub (gratuit), puis bouton **Watch** en haut de la page du dépôt → « Custom » → cocher « Issues ». Chaque gestionnaire le fait pour lui-même.
+
+## Reprendre le site en autonomie
+
+1. Créer un compte « organisation » GitHub gratuit au nom du porteur, avec deux administrateurs.
+2. **Settings → Transfer ownership** sur ce dépôt, vers ce compte : site, robot et historique suivent.
+3. Dans le nouveau dépôt : **Settings → Pages** → Source « GitHub Actions » ; **Settings → Secrets and variables → Actions** → ajouter les clés (tableau ci-dessous).
+4. Facultatif : adresse à soi (**Settings → Pages → Custom domain**), après avoir ajouté l'enregistrement demandé chez le gestionnaire du nom de domaine.
+5. Remplacer l'adresse du référent (`REFERENT_MAIL` dans `site/index.html`) par la boîte e-mail du référent accueil.
+
+Le détail de tous les coûts est dans l'onglet « Coulisses » du site.
 
 ## Réglages (une seule fois)
 

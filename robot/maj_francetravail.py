@@ -18,6 +18,7 @@ Les offres d'emploi détaillées sont traitées à part (maj_emploi.py), une foi
 - Bibliothèque standard Python uniquement.
 """
 import json, os, re, sys, time, urllib.request, urllib.parse, urllib.error
+import journal  # bilan de la nuit (site/etat.json)
 
 PETITS = {"de", "du", "des", "la", "le", "les", "et", "d", "l", "en", "sur", "sous", "aux", "au"}
 SIGLES = {"cc", "sa", "sas", "sarl", "scea", "earl", "sci", "gaec", "selarl", "edf", "sncf", "ehpad", "ccas", "cfa"}
@@ -123,9 +124,13 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     cid, sec = os.environ.get("FT_CLIENT_ID"), os.environ.get("FT_CLIENT_SECRET")
-    if not cid or not sec:
-        sys.exit("Identifiants FT_CLIENT_ID / FT_CLIENT_SECRET absents : rien n'est modifié.")
     path = sys.argv[1]
+    dossier = os.path.dirname(os.path.abspath(path))
+    if not cid or not sec:
+        msg = "Identifiants FT_CLIENT_ID / FT_CLIENT_SECRET absents : rien n'est modifié."
+        for c in ("ag", "lbb", "ev"):
+            journal.noter(dossier, "ft_" + c, False, msg)
+        sys.exit(msg)
     D = json.load(open(path, encoding="utf-8"))
     communes = {c["i"] for c in D["communes"]}
     ft = D.get("ft") or {}
@@ -140,6 +145,7 @@ def main():
     elif cfg.get("bassin"):
         taches.append(("off", lambda: chiffres(cid, sec, tuple(cfg["bassin"]), cfg.get("bassin_nom", "bassin d'emploi"))))
     for cle, fn in taches:
+        n0 = len(erreurs)
         try:
             res = fn()
             ancien = len(ft.get(cle) or []) if isinstance(ft.get(cle), list) else 0
@@ -152,6 +158,7 @@ def main():
                 ft.setdefault("majp", {})[cle] = time.strftime("%Y-%m-%d")
         except (urllib.error.URLError, ValueError, KeyError, StopIteration, TimeoutError) as err:
             erreurs.append(f"{cle} : {err} ; version de la veille gardée")
+        journal.noter(dossier, "ft_" + cle, len(erreurs) == n0, erreurs[-1] if len(erreurs) > n0 else None)
     ft["maj"] = time.strftime("%Y-%m-%d")
     D["ft"] = ft
     tmp = path + ".tmp"

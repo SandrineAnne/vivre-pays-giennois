@@ -121,4 +121,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import journal  # bilan de la nuit (site/etat.json)
+    dossier = os.path.dirname(os.path.abspath(sys.argv[1])) if len(sys.argv) > 1 else "site"
+    try:
+        main()
+    except SystemExit as e:
+        if e.code not in (None, 0):
+            journal.noter(dossier, "offres", False, str(e.code))
+        raise
+    except Exception as e:
+        journal.noter(dossier, "offres", False, repr(e))
+        raise
+    journal.noter(dossier, "offres", True)
