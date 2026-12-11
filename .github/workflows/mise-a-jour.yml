@@ -55,10 +55,25 @@ jobs:
           FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
         run: python3 robot/maj_emploi.py site/data.json site/emploi.json robot/adherents.txt
 
+      - name: Les Loges — tourisme (DATAtourisme)
+        id: tourisme_loges
+        continue-on-error: true
+        env:
+          DATATOURISME_KEY: ${{ secrets.DATATOURISME_KEY }}
+        run: python3 robot/maj_tourisme.py site/loges/data.json site/loges/tourisme.json
+
+      - name: Les Loges — France Travail
+        id: francetravail_loges
+        continue-on-error: true
+        env:
+          FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
+          FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
+        run: python3 robot/maj_francetravail.py site/loges/data.json
+
       - name: Contrôle avant publication
         id: controle
         continue-on-error: true
-        run: python3 robot/verifier.py site
+        run: python3 robot/verifier.py site && python3 robot/verifier.py site/loges
 
       - name: Remettre la dernière version publiée si le contrôle échoue
         if: ${{ steps.controle.outcome == 'failure' }}
@@ -69,7 +84,7 @@ jobs:
       - name: Bilan
         id: bilan
         run: |
-          if [ "${{ steps.controle.outcome }}" = "failure" ] || [ "${{ steps.tourisme.outcome }}" = "failure" ] || [ "${{ steps.francetravail.outcome }}" = "failure" ] || [ "${{ steps.offres.outcome }}" = "failure" ]; then
+          if [ "${{ steps.controle.outcome }}" = "failure" ] || [ "${{ steps.tourisme.outcome }}" = "failure" ] || [ "${{ steps.francetravail.outcome }}" = "failure" ] || [ "${{ steps.offres.outcome }}" = "failure" ] || [ "${{ steps.tourisme_loges.outcome }}" = "failure" ] || [ "${{ steps.francetravail_loges.outcome }}" = "failure" ]; then
             echo "alerte=oui" >> "$GITHUB_OUTPUT"
           else
             echo "alerte=non" >> "$GITHUB_OUTPUT"
@@ -79,7 +94,7 @@ jobs:
         run: |
           git config user.name "robot-donnees"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/*.json
+          git add site/*.json site/loges/*.json
           if git diff --cached --quiet; then
             echo "Aucune donnée nouvelle."
           else

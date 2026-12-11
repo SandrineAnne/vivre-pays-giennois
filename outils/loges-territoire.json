@@ -1,0 +1,396 @@
+{
+ "nom": "Communauté de communes des Loges",
+ "court": "les Loges",
+ "dep": "45",
+ "date": "2026-12-11",
+ "jour_type": "20261215",
+ "epci": {
+  "244500427": [
+   "L",
+   "CC des Loges",
+   "#108961"
+  ]
+ },
+ "anneau": [
+  "45034",
+  "45043",
+  "45072",
+  "45075",
+  "45089",
+  "45100",
+  "45147",
+  "45169",
+  "45194",
+  "45197",
+  "45232",
+  "45234",
+  "45235",
+  "45272",
+  "45274",
+  "45282",
+  "45284",
+  "45285",
+  "45286",
+  "45298",
+  "45302",
+  "45308",
+  "45315"
+ ],
+ "finess_anneau": [
+  "Hôpital",
+  "Clinique"
+ ],
+ "loyers_fr": "/home/claude/geo/site/loyers_fr.json",
+ "bnlc": "/home/claude/loges/src/bnlc45.json",
+ "gtfs": "/home/claude/geo/remi",
+ "trains": {
+  "gtfs": "/home/claude/geo/src/sncf.zip",
+  "liaisons": {
+   "Orléans_aller": [
+    "Austerlitz",
+    "^Orléans$"
+   ],
+   "Orléans_retour": [
+    "^Orléans$",
+    "Austerlitz"
+   ]
+  }
+ },
+ "pole_bus": [
+  "Orléans centre",
+  47.9025,
+  1.905,
+  1.6
+ ],
+ "rna": "/home/claude/dl2/waldec.parquet",
+ "rna_nomenclature": "/home/claude/dl2/n1.json",
+ "assos_cat": {
+  "6000": "culture",
+  "7000": "loisirs",
+  "9000": "loisirs",
+  "10000": "patrimoine",
+  "11000": "sport",
+  "13000": "nature",
+  "14000": "loisirs",
+  "15000": "parents",
+  "19000": "solidarite",
+  "20000": "solidarite",
+  "21000": "solidarite",
+  "24000": "nature",
+  "30000": "vielocale",
+  "34000": "nature"
+ },
+ "ban": "/home/claude/geo/ban45.csv.gz",
+ "osm_map": {
+  "osm_acc.json": {
+   "apartment": [
+    "heberg",
+    "Meublé de tourisme"
+   ],
+   "camp_site": [
+    "heberg",
+    "Camping"
+   ],
+   "caravan_site": [
+    "heberg",
+    "Aire camping-car"
+   ],
+   "chalet": [
+    "heberg",
+    "Gîte / chalet"
+   ],
+   "guest_house": [
+    "heberg",
+    "Chambre d'hôtes"
+   ],
+   "hotel": [
+    "heberg",
+    "Hôtel"
+   ]
+  },
+  "osm_bank.json": {
+   "atm": [
+    "banque",
+    "Distributeur de billets"
+   ],
+   "bank": [
+    "banque",
+    "Banque"
+   ]
+  },
+  "osm_cine.json": {
+   "null": [
+    "cine",
+    "Cinéma"
+   ]
+  },
+  "osm_dae.json": {
+   "null": [
+    "dae",
+    "Défibrillateur"
+   ]
+  },
+  "osm_eau.json": {
+   "null": [
+    "eau",
+    "Point d'eau"
+   ]
+  },
+  "osm_food.json": {
+   "bar": [
+    "resto",
+    "Bar"
+   ],
+   "cafe": [
+    "resto",
+    "Café"
+   ],
+   "fast_food": [
+    "resto",
+    "Restauration rapide"
+   ],
+   "pub": [
+    "resto",
+    "Bar"
+   ],
+   "restaurant": [
+    "resto",
+    "Restaurant"
+   ]
+  },
+  "osm_hist.json": {
+   "archaeological_site": [
+    "patri",
+    "Site archéologique"
+   ],
+   "castle": [
+    "patri",
+    "Château"
+   ],
+   "manor": [
+    "patri",
+    "Manoir"
+   ],
+   "monument": [
+    "patri",
+    "Monument"
+   ],
+   "ruins": [
+    "patri",
+    "Ruines"
+   ],
+   "technical_monument": [
+    "patri",
+    "Patrimoine technique"
+   ]
+  },
+  "osm_irve.json": {
+   "null": [
+    "irve",
+    "Borne de recharge"
+   ]
+  },
+  "osm_lib.json": {
+   "library": [
+    "biblio",
+    "Bibliothèque"
+   ],
+   "public_bookcase": [
+    "biblio",
+    "Boîte à livres"
+   ]
+  },
+  "osm_play.json": {
+   "null": [
+    "jeux",
+    "Aire de jeux"
+   ]
+  },
+  "osm_shop.json": {
+   "bakery": [
+    "alim",
+    "Boulangerie"
+   ],
+   "butcher": [
+    "alim",
+    "Boucherie"
+   ],
+   "convenience": [
+    "alim",
+    "Supérette"
+   ],
+   "deli": [
+    "alim",
+    "Épicerie fine"
+   ],
+   "farm": [
+    "alim",
+    "Vente à la ferme"
+   ],
+   "greengrocer": [
+    "alim",
+    "Primeur"
+   ],
+   "pastry": [
+    "alim",
+    "Pâtisserie"
+   ],
+   "seafood": [
+    "alim",
+    "Poissonnerie"
+   ],
+   "supermarket": [
+    "alim",
+    "Supermarché"
+   ],
+   "cheese": [
+    "alim",
+    "Fromagerie"
+   ]
+  },
+  "osm_sport.json": {
+   "fitness_station": [
+    "sport2",
+    "Parcours sportif"
+   ],
+   "golf_course": [
+    "sport2",
+    "Golf"
+   ],
+   "horse_riding": [
+    "sport2",
+    "Centre équestre"
+   ],
+   "pitch": [
+    "terrains",
+    "Terrain de sport"
+   ],
+   "sports_centre": [
+    "sport2",
+    "Salle / complexe sportif"
+   ],
+   "swimming_pool": [
+    "sport2",
+    "Piscine"
+   ],
+   "track": [
+    "sport2",
+    "Piste"
+   ]
+  },
+  "osm_velo.json": {
+   "null": [
+    "velo",
+    "Stationnement vélo"
+   ]
+  }
+ },
+ "finess_cat": {
+  "Centre d'Accueil Thérapeutique à temps partiel (C.A.T.T.P.)": "Centre médico-psychologique",
+  "Pharmacie d'Officine": "Pharmacie",
+  "Etablissement Consultation Protection Infantile": "PMI (protection maternelle et infantile)",
+  "Maison de santé (L.6223-3)": "Maison de santé",
+  "Centre Action Médico-Sociale Précoce (C.A.M.S.P.)": "CAMSP",
+  "Laboratoire de Biologie Médicale": "Laboratoire d'analyses",
+  "Centres Locaux Information Coordination P.A .(C.L.I.C.)": "Point d'information seniors (CLIC)",
+  "Etablissement d'hébergement pour personnes âgées dépendantes": "EHPAD",
+  "Centre Médico-Psychologique (C.M.P.)": "Centre médico-psychologique",
+  "Etablissement de Soins Longue Durée": "Soins de longue durée",
+  "Résidences autonomie": "Résidence autonomie",
+  "Centre Hospitalier (C.H.)": "Hôpital",
+  "Centre Hospitalier Régional (C.H.R.)": "Hôpital",
+  "Etablissement de Soins Médicaux": "Soins de suite et réadaptation",
+  "Centre de Santé": "Centre de santé",
+  "Etablissement de Soins Chirurgicaux": "Clinique",
+  "Etablissement de Soins Pluridisciplinaire": "Clinique"
+ },
+ "equip_cat": {
+  "Hôpital": "sante",
+  "Zone industrielle": "emploi",
+  "Centrale électrique": "emploi",
+  "Usine": "emploi",
+  "Mairie": "mairie",
+  "Camping": "loisir",
+  "Caserne de pompiers": "secu",
+  "Gendarmerie": "secu",
+  "Piscine": "sport",
+  "Poste": "poste",
+  "Salle de spectacle ou conférence": "culture",
+  "Musée": "culture",
+  "Maison de retraite": "sante",
+  "Complexe sportif couvert": "sport",
+  "Parc de loisirs": "loisir",
+  "Centre équestre": "sport",
+  "Golf": "sport",
+  "Stade": "sport",
+  "Centre de documentation": "culture",
+  "Point de vue": "loisir",
+  "Baignade surveillée": "sport",
+  "Sports nautiques": "sport",
+  "Etablissement hospitalier": "sante",
+  "Office de tourisme": "loisir",
+  "Police": "secu",
+  "Ecomusée": "culture",
+  "Port": "loisir",
+  "Divers commercial": "emploi",
+  "Hippodrome": "sport"
+ },
+ "sp_types": {
+  "cci": "Chambre de commerce",
+  "ccas": "CCAS",
+  "mairie": "Mairie",
+  "pmi": "PMI",
+  "gendarmerie": "Gendarmerie",
+  "cio": "Centre d'information et d'orientation",
+  "police_municipale": "Police municipale",
+  "cpam": "Assurance maladie (CPAM)",
+  "france_services": "France services",
+  "caf": "Caf",
+  "clic": "CLIC (personnes âgées)",
+  "france_travail": "France Travail",
+  "epci": "Intercommunalité",
+  "accompagnement_personnes_agees": "Accompagnement des personnes âgées",
+  "sip": "Centre des finances publiques",
+  "mission_locale": "Mission locale",
+  "cma": "Chambre de métiers",
+  "chambre_agriculture": "Chambre d'agriculture",
+  "esm": "Établissement médico-social",
+  "maison_handicapees": "Maison de l'autonomie",
+  "crib": "Information jeunesse",
+  "pif": "Point info famille",
+  "ram": "Relais petite enfance",
+  "tresorerie": "Trésorerie",
+  "conciliateur_fiscal": "Conciliateur"
+ },
+ "robot": {
+  "centres": [
+   [
+    "45082",
+    20
+   ],
+   [
+    "45173",
+    15
+   ],
+   [
+    "45142",
+    15
+   ],
+   [
+    "45300",
+    15
+   ]
+  ],
+  "bassin": null,
+  "controle": {
+   "communes": 20,
+   "ecoles": 30,
+   "arrets": 30,
+   "equip": 100,
+   "poi": 20,
+   "bal": 5
+  }
+ },
+ "gtfs_prefixe": "REMI45",
+ "gares_filtre": "Orléans|Aubrais"
+}

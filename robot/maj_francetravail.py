@@ -70,11 +70,11 @@ def agences(cid, sec):
     return out
 
 
-def entreprises(cid, sec, communes):
+def entreprises(cid, sec, communes, centres=None):
     tok = jeton(cid, sec, "api_labonneboitev2 search office")
     vus = {}
     for gd in GRANDS_DOMAINES:
-        for cc, dist in CENTRES:
+        for cc, dist in (centres or CENTRES):
             page = 1
             while True:
                 r = appel(tok, f"labonneboite/v2/recherche?citycode={cc}&distance={dist}"
@@ -104,10 +104,10 @@ def evenements(cid, sec):
             for e in r.get("content") or [] if e.get("latitude")]
 
 
-def chiffres(cid, sec):
+def chiffres(cid, sec, bassin=BASSIN, libelle="bassin d'emploi de Gien"):
     tok = jeton(cid, sec, "api_stats-offres-demandes-emploiv1 offresetdemandesemploi")
     r = appel(tok, "stats-offres-demandes-emploi/v1/indicateur/stat-offres",
-              {"codeTypeTerritoire": BASSIN[0], "codeTerritoire": BASSIN[1], "codeTypeActivite": "CUMUL",
+              {"codeTypeTerritoire": bassin[0], "codeTerritoire": bassin[1], "codeTypeActivite": "CUMUL",
                "codeActivite": "CUMUL", "codeTypePeriode": "TRIMESTRE", "codeTypeNomenclature": "ORIGINEOFF"})
     v = r["listeValeursParPeriode"]
     der = max(x["codePeriode"] for x in v)
@@ -116,7 +116,7 @@ def chiffres(cid, sec):
     pe, t12, pe12 = g("PE"), g("TOFF-CUMUL12MOIS"), g("PE-CUMUL12MOIS")
     return {"p": pe["libPeriode"], "pe": pe["valeurPrincipaleNombre"], "cdi": cdi(pe),
             "t12": t12["valeurPrincipaleNombre"], "cdi12": cdi(t12), "pe12": pe12["valeurPrincipaleNombre"],
-            "terr": "bassin d'emploi de Gien"}
+            "terr": libelle}
 
 
 def main():
@@ -130,8 +130,16 @@ def main():
     communes = {c["i"] for c in D["communes"]}
     ft = D.get("ft") or {}
     erreurs = []
-    for cle, fn in (("ag", lambda: agences(cid, sec)), ("lbb", lambda: entreprises(cid, sec, communes)),
-                    ("ev", lambda: evenements(cid, sec)), ("off", lambda: chiffres(cid, sec))):
+    # Réglages propres au territoire (data.json → "cfg"), sinon ceux du Pays Giennois
+    cfg = D.get("cfg") or {}
+    centres = [tuple(x) for x in cfg["centres"]] if cfg.get("centres") else None
+    taches = [("ag", lambda: agences(cid, sec)), ("lbb", lambda: entreprises(cid, sec, communes, centres)),
+              ("ev", lambda: evenements(cid, sec))]
+    if not cfg:
+        taches.append(("off", lambda: chiffres(cid, sec)))
+    elif cfg.get("bassin"):
+        taches.append(("off", lambda: chiffres(cid, sec, tuple(cfg["bassin"]), cfg.get("bassin_nom", "bassin d'emploi"))))
+    for cle, fn in taches:
         try:
             res = fn()
             ancien = len(ft.get(cle) or []) if isinstance(ft.get(cle), list) else 0

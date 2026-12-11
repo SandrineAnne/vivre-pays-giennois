@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contrôle avant publication de « Vivre dans le Pays Giennois ».
+"""Contrôle avant publication des sites « Vivre dans… » (Pays Giennois, Loges…).
 
 Usage : python3 verifier.py site/
 
@@ -24,16 +24,18 @@ def lire(nom):
 
 D = lire("data.json")
 if D:
-    minimum = {"communes": 50, "ecoles": 50, "arrets": 50, "equip": 200}
+    controle = (D.get("cfg") or {}).get("controle") or {}
+    minimum = {k: controle.get(k, v) for k, v in {"communes": 50, "ecoles": 50, "arrets": 50, "equip": 200}.items()}
     for cle, n in minimum.items():
         if len(D.get(cle) or []) < n:
             problemes.append(f"data.json : « {cle} » incomplet ({len(D.get(cle) or [])} < {n})")
     ft = D.get("ft") or {}
-    if len(ft.get("ag") or []) < 3:
+    if ft.get("maj") and len(ft.get("ag") or []) < 3:  # pas encore branché : rien à contrôler
         problemes.append("data.json : agences France Travail manquantes")
 T = lire("tourisme.json")
-if T is not None:
-    if len(T.get("poi") or []) < 100 or len(T.get("bal") or []) < 30:
+if T is not None and T.get("maj"):
+    mini = ((D or {}).get("cfg") or {}).get("controle") or {}
+    if len(T.get("poi") or []) < mini.get("poi", 100) or len(T.get("bal") or []) < mini.get("bal", 30):
         problemes.append("tourisme.json : lieux ou balades anormalement peu nombreux")
 lire("adresses.json")
 if os.path.exists(os.path.join(dossier, "emploi.json")):
