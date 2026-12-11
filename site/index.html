@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Vivre dans le Pays Giennois — prototype</title>
 <meta name="claude:search" content="Prototype de portail d'accueil des nouveaux salariés et de leur famille dans un bassin d'emploi au bord de la Loire. On tape une future adresse et une carte interactive affiche les écoles, arrêts de car, gares, hôpitaux et temps de trajet autour ; un guide d'arrivée, un onglet de curiosités insolites sous forme de cartes à retourner et des coulisses sur l'origine des données. Portail d'attractivité territoriale, welcome pack, guide du nouvel arrivant.">
-<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="lib/leaflet.css"><link rel="stylesheet" href="lib/MarkerCluster.css">
 <link rel="stylesheet" href="lib/pannellum.css">
 <style>
 /* Charte inspirée du MEPAG : bleu marine, bleu, rouge, blanc. Titres Montserrat, texte Open Sans (polices hébergées avec le site). */
@@ -74,6 +74,19 @@ a:hover>.emo,button:hover>.emo,.porte:hover .emo-g{animation:frise .5s ease}
 @keyframes envol{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.live,.hero .rosace{animation:none}a:hover>.emo,button:hover>.emo,.porte:hover .emo-g{animation:none}.hero h1 .tourne{transition:none}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
+</style>
+<style>/* ==== CARTE+ ==== */
+.mk span{display:grid;place-items:center;border-radius:50%;background:#fff;border:2.5px solid var(--c);box-shadow:0 2px 6px rgba(0,0,0,.28);line-height:1;transition:transform .15s}
+.mk:hover span{transform:scale(1.15)}
+.mkc span{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 6px;border-radius:999px;background:var(--c);color:#fff;font:700 .85rem/1 Raleway,'Open Sans',sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.3);border:2px solid #fff;white-space:nowrap}
+.mkc span i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;font-size:12px}
+.ctl-plus a{font-size:16px;line-height:30px!important;text-decoration:none}
+.leaflet-control-layers{border-radius:12px!important;border:none!important;box-shadow:0 4px 14px rgba(0,0,0,.18)!important;font:600 .82rem 'Open Sans',sans-serif}
+.leaflet-control-layers-expanded{padding:6px 10px!important}.leaflet-top.leaflet-right .leaflet-control-layers{margin-top:62px}.leaflet-control-layers label{margin:2px 0}
+.leaflet-control-scale-line{border-color:#555;background:rgba(255,255,255,.8)}
+.leaflet-tooltip{border-radius:10px;border:none;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:6px 10px}
+.leaflet-popup-content-wrapper{border-radius:14px}
+@media (max-width:760px){.leaflet-control-layers-expanded{font-size:.75rem;padding:4px 8px!important}}
 </style>
 </head>
 <body>
@@ -507,7 +520,7 @@ table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:820px}th,td
       <li><b>Le collège de secteur est fiable, l'école de secteur ne l'est pas partout.</b> La carte scolaire des collèges est publiée par l'Éducation nationale et branchée. Celle des écoles relève des mairies : à Gien, Briare, Sully-sur-Loire et Bray-Saint-Aignan, le site affiche l'école la plus proche et renvoie vers la mairie.</li>
       <li><b>Temps de trajet estimés</b> (vol d'oiseau majoré de 30 %, vitesses moyennes). Un service de calcul d'itinéraires peut être branché ensuite.</li>
       <li><b>OpenStreetMap est collaboratif.</b> Commerces, restaurants et aires de jeux y sont nombreux mais pas exhaustifs ; un commerçant ou une mairie peut les compléter gratuitement.</li><li><b>Indicateurs, pas expertises.</b> Loyers et prix sont des moyennes communales ; les risques sont ceux de la commune, pas de la parcelle (l'état des risques reste obligatoire à la vente ou à la location).</li>
-      <li><b>Deux rythmes de mise à jour.</b> Sorties, balades, lieux touristiques, santé et emploi : chaque nuit, automatiquement. Données de fond (adresses, écoles, commerces, transports, prix) : photographie du 10/12/2026, à rafraîchir une à deux fois par an (voir les coûts ci-dessous). Le fond de carte est intégré au site (zoom limité).</li>
+      <li><b>Deux rythmes de mise à jour.</b> Sorties, balades, lieux touristiques, santé et emploi : chaque nuit, automatiquement. Données de fond (adresses, écoles, commerces, transports, prix) : photographie du 10/12/2026, à rafraîchir une à deux fois par an (voir les coûts ci-dessous). Le fond de carte est intégré au site pour la vue d'ensemble ; en zoomant, et pour la vue aérienne, il est chargé en direct depuis l'IGN (gratuit, sans clé).</li>
       <li><b>Qualité des sources.</b> Une école fermée ou un arrêt déplacé peut rester affiché le temps que le producteur corrige ; chaque information affiche sa source.</li>
       <li><b>Accessibilité et données personnelles.</b> Le site ne collecte rien : le message au référent part de la messagerie de l'habitant. Reste la déclaration d'accessibilité (RGAA), obligatoire pour un site public, à publier par le MEPAG.</li>
       <li><b>Un site ne remplace pas l'accueil humain.</b> Sans référent qui répond et sans ambassadeurs, l'outil reste une vitrine.</li>
@@ -559,7 +572,7 @@ body.carte-plein footer{display:none}
 <h3>Nature du site</h3><p>Prototype de démonstration d'un portail d'accueil des nouveaux salariés du Pays Giennois, proposé au MEPAG (Mouvement des entreprises du Pays Giennois) et aux intercommunalités du bassin. Ce n'est pas encore un service officiel : il peut être modifié ou retiré à tout moment. Les textes d'accueil et la charte graphique doivent encore être validés par le MEPAG.</p>
 <h3>Éditeur</h3><p>À la mise en service : le MEPAG (ou l'intercommunalité qui portera le site) ; directeur de la publication : son président. Pendant la phase de prototype, pour toute remarque : bouton « Écrire au référent » (onglet Travailler ici).</p>
 <h3>Hébergement</h3><p>GitHub Pages, service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
-<h3>Données personnelles</h3><ul><li>Aucun compte, aucun cookie, aucune mesure d'audience, aucun service tiers : polices, bibliothèque cartographique et fond de carte sont hébergés avec le site.</li><li>L'adresse tapée est cherchée dans votre navigateur, dans une copie de la Base adresse nationale : elle n'est envoyée nulle part.</li><li>Le lieu de travail choisi est gardé uniquement dans votre navigateur (stockage local), pour la visite suivante.</li><li>Le bouton « Écrire au référent » ouvre votre propre messagerie : le site n'envoie ni n'enregistre rien.</li><li>Comme tout hébergeur, GitHub enregistre techniquement l'adresse IP des visiteurs, pour la sécurité de son service.</li></ul>
+<h3>Données personnelles</h3><ul><li>Aucun compte, aucun cookie, aucune mesure d'audience, aucun service tiers : polices, bibliothèque cartographique et fond de carte sont hébergés avec le site.</li><li>L'adresse tapée est cherchée dans votre navigateur, dans une copie de la Base adresse nationale : elle n'est envoyée nulle part.</li><li>Le lieu de travail choisi est gardé uniquement dans votre navigateur (stockage local), pour la visite suivante.</li><li>Le bouton « Écrire au référent » ouvre votre propre messagerie : le site n'envoie ni n'enregistre rien.</li><li>En zoomant sur la carte ou en choisissant la vue aérienne, les images de fond sont chargées depuis la Géoplateforme de l'IGN (service public), qui reçoit l'adresse IP de l'appareil comme tout site consulté ; aucun cookie. Le bouton « Me localiser » utilise la position de votre appareil sans l'envoyer ni l'enregistrer.</li><li>Comme tout hébergeur, GitHub enregistre techniquement l'adresse IP des visiteurs, pour la sécurité de son service.</li></ul>
 <h3>Sources et licences</h3><p>Données publiques reprises telles que publiées, sous Licence Ouverte Etalab 2.0 : Base adresse nationale, IGN (Plan IGN, Admin Express, BD TOPO), Éducation nationale, Assurance maladie, ministère de la Santé (FINESS, Hub'eau), Région Centre-Val de Loire (Rémi), SNCF, service-public.fr, Arcep, Géorisques, DGFiP (DVF), carte des loyers, ADEME, France Travail, DATAtourisme, transport.data.gouv.fr, Géo'DAE. Données OpenStreetMap © contributeurs OpenStreetMap, sous licence ODbL. Le détail est dans l'onglet « Coulisses ».</p>
 <h3>Fiabilité</h3><p>Distances et temps de trajet sont estimés. Les informations viennent de leurs producteurs : en cas d'erreur, la correction se fait à la source. Vérifiez toujours auprès de l'organisme concerné avant une démarche.</p>
 <p class="fid" id="mlMaj"></p></dialog>
@@ -568,7 +581,7 @@ body.carte-plein footer{display:none}
   <div>Liens : <a href="https://mepag.fr/">mepag.fr</a> · <a href="https://adresse.data.gouv.fr/">adresse.data.gouv.fr</a> · <a href="https://www.geoportail.gouv.fr/">geoportail.gouv.fr</a></div>
 </div></footer>
 
-<script src="lib/leaflet.js"></script>
+<script src="lib/leaflet.js"></script><script src="lib/leaflet.markercluster.js"></script>
 <script src="lib/pannellum.js"></script>
 <script>
 "use strict";
@@ -834,14 +847,19 @@ function items(k){if(CACHE[k])return CACHE[k];const Lx=D.L;let r=[];
  else if(k==="evemp")r=((D.ft&&D.ft.ev)||[]).filter(e=>!e[8]&&e[0]>=AUJ).map(e=>({lat:e[4],lon:e[5],t:e[1],s:e[7]+" · le "+fdT(e[0])+" · "+e[2],u:e[6],dt:e[0]}));
  return CACHE[k]=r}
 function ensureMap(){if(map){setTimeout(()=>map.invalidateSize(),60);return}
- map=L.map('map',{preferCanvas:true,minZoom:9,maxZoom:16,maxBounds:[[47.28,1.85],[48.05,3.30]],zoomSnap:.5}).fitBounds([[47.483,2.14],[47.857,2.977]]);
- L.tileLayer('tiles/{z}/{x}/{y}.webp',{minZoom:9,maxZoom:16,maxNativeZoom:13,bounds:[[47.44,2.10],[47.90,3.02]],attribution:'Fond : Plan IGN (extrait du 10/12/2026) © IGN · Données : BAN, IGN, Insee, Éducation nationale, Assurance maladie, FINESS, Rémi, service-public.fr, contributeurs OpenStreetMap'}).addTo(map);
- LAY.communes=L.geoJSON({type:"FeatureCollection",features:D.communes.map(c=>({type:"Feature",properties:{i:c.i},geometry:c.g}))},{style:f=>({color:EPCI[COM[f.properties.i].e].c,weight:1.3,fillColor:EPCI[COM[f.properties.i].e].c,fillOpacity:.05,opacity:.75})})
+ map=L.map('map',{preferCanvas:true,minZoom:9,maxZoom:18,maxBounds:[[47.28,1.85],[48.05,3.30]],zoomSnap:.5}).fitBounds([[47.483,2.14],[47.857,2.977]]);
+ const NAT=13,VUE=[[47.483,2.14],[47.857,2.977]],ATT='Données : BAN, IGN, Insee, Éducation nationale, Assurance maladie, FINESS, Rémi, service-public.fr, contributeurs OpenStreetMap';
+ const IGN=(lay,fmt,o)=>L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER='+lay+'&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT='+fmt,Object.assign({maxZoom:18,attribution:'Fond : © IGN Géoplateforme · '+ATT},o));
+ const fondPlan=L.layerGroup([L.tileLayer('tiles/{z}/{x}/{y}.webp',{minZoom:9,maxZoom:NAT,bounds:[[47.44,2.10],[47.90,3.02]],attribution:'Fond : Plan IGN © IGN (extrait du 10/12/2026, puis Géoplateforme IGN en zoomant) · '+ATT}),IGN('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png',{minZoom:NAT+.5,attribution:''})]).addTo(map);
+ const fondPhoto=IGN('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg',{minZoom:9});
+ L.control.layers({'🗺️ Plan':fondPlan,'🛰️ Vue aérienne':fondPhoto},null,{position:'topright',collapsed:false}).addTo(map);
+ carteBonus(VUE);
+ LAY.communes=L.geoJSON({type:"FeatureCollection",features:D.communes.map(c=>({type:"Feature",properties:{i:c.i},geometry:c.g}))},{style:f=>({color:EPCI[COM[f.properties.i].e].c,weight:1,dashArray:'4 3',fillColor:EPCI[COM[f.properties.i].e].c,fillOpacity:.03,opacity:.6})})
   .bindTooltip(l=>{const c=COM[l.feature.properties.i];return `<b>${c.n}</b><br>${fmtN(c.p)} hab.`},{sticky:true}).addTo(map);
- LAY.communes.on('mouseover',e=>e.layer.setStyle({fillOpacity:.16})).on('mouseout',e=>LAY.communes.resetStyle(e.layer));
+ LAY.communes.on('mouseover',e=>e.layer.setStyle({fillOpacity:.14,weight:2.5,dashArray:null,opacity:1})).on('mouseout',e=>LAY.communes.resetStyle(e.layer));
  const box=$('#couches');
- COUCHES.forEach(c=>{const its=items(c.k);const g=L.layerGroup(its.map(it=>c.k==="insolite"?L.marker([it.lat,it.lon],{icon:L.divIcon({className:"",html:`<div style="width:26px;height:26px;border-radius:50%;background:#d9476f;color:#fff;display:grid;place-items:center;font-size:14px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">★</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip(`<b>${esc(it.t)}</b><br>${esc(it.s)}`).on('click',()=>{location.hash="insolite"})
-   :L.circleMarker([it.lat,it.lon],{radius:c.k==="gare"?8:c.k==="arrets"?4.5:6,color:"#fff",weight:1.5,fillColor:c.col,fillOpacity:.95,bubblingMouseEvents:false}).bindTooltip(`<b>${esc(it.t)}</b><br>${esc(it.s)}`).bindPopup(()=>popupLieu(it),{maxWidth:280})));
+ COUCHES.forEach(c=>{const its=items(c.k);const g=remplir(its.map(it=>c.k==="insolite"?L.marker([it.lat,it.lon],{icon:L.divIcon({className:"",html:`<div style="width:26px;height:26px;border-radius:50%;background:#d9476f;color:#fff;display:grid;place-items:center;font-size:14px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">★</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip(`<b>${esc(it.t)}</b><br>${esc(it.s)}`).on('click',()=>{location.hash="insolite"})
+   :L.marker([it.lat,it.lon],{icon:mkIcone(c),keyboard:false}).bindTooltip(`<b>${esc(it.t)}</b><br>${esc(it.s)}`,{direction:'top',offset:[0,-12]}).bindPopup(()=>popupLieu(it),{maxWidth:280})),mkGroupe(c));
   LAY[c.k]=g;if(c.on)g.addTo(map);
   if(c.g!==box._g){box._g=c.g;box.insertAdjacentHTML('beforeend',`<button type="button" class="cgrp" data-g="${c.g}" title="Afficher ou masquer toutes les couches « ${c.g} »">${c.g}<small>tout afficher</small></button>`)}
   box.insertAdjacentHTML('beforeend',`<label><input type="checkbox" data-k="${c.k}" ${c.on?"checked":""}><i style="background:${c.col}"></i>${c.lbl}<small>${its.length}</small></label>`)});
@@ -851,6 +869,34 @@ function ensureMap(){if(map){setTimeout(()=>map.invalidateSize(),60);return}
  resLayer=L.layerGroup().addTo(map);
  map.on('click',e=>{const c=communeAt(e.latlng.lat,e.latlng.lng);if(!c){toast("Ce point est hors des 50 communes du bassin.");return}analyse(e.latlng.lat,e.latlng.lng,"Point choisi sur la carte, "+c.n)});
  LAY.communes.on('dblclick',e=>{L.DomEvent.stop(e);showCommune(COM[e.layer.feature.properties.i],true)});
+}
+/* ==== CARTE+ ==== */
+const EMO_C={ecoles:"🏫",colleges:"📘",lycees:"🎓",medecins:"🩺",soignants:"🦷",pharma:"💊",etabsante:"🏥",alim:"🥖",resto:"☕",services:"🏛️",banque:"🏦",dae:"❤️",eau:"🚰",gare:"🚆",arrets:"🚌",irve:"🔌",covoit:"🚗",velo:"🚲",heberg:"🛏️",hebdt:"🏕️",sport:"🏊",terrains:"⚽",jeux:"🛝",culture:"🎭",loisir:"🏰",sorties:"🎉",balades:"🥾",sites:"🌳",actis:"🛶",terroir:"🧺",emploi:"🏭",lbb:"🏢",agence:"💼",evemp:"📅"};
+const ICO={};
+function mkIcone(c){if(ICO[c.k])return ICO[c.k];const t=c.k==="arrets"?22:c.k==="gare"?36:30;return ICO[c.k]=L.divIcon({className:'mk',html:`<span style="--c:${c.col};width:${t}px;height:${t}px;font-size:${Math.round(t*.5)}px">${EMO_C[c.k]||"•"}</span>`,iconSize:[t,t],iconAnchor:[t/2,t/2],popupAnchor:[0,-t/2],tooltipAnchor:[0,-t/2]})}
+function mkGroupe(c){if(!L.markerClusterGroup||c.k==="gare")return L.layerGroup();return L.markerClusterGroup({maxClusterRadius:c.k==="arrets"?35:45,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:15,chunkedLoading:true,
+ iconCreateFunction:cl=>L.divIcon({className:'mkc',html:`<span style="--c:${c.col}"><i>${EMO_C[c.k]||""}</i>${cl.getChildCount()}</span>`,iconSize:[52,32],iconAnchor:[26,16]})})}
+function remplir(lst,g){lst.forEach(x=>g.addLayer(x));return g}
+function carteBonus(VUE){
+ const css=getComputedStyle(document.documentElement),coul=(css.getPropertyValue('--faience2')||'#108961').trim(),fond=(css.getPropertyValue('--email')||'#f9f6ee').trim();
+ // Contour du territoire, extérieur estompé
+ if(Array.isArray(D.contour)&&D.contour.length){const tr=D.contour.map(r=>r.map(p=>[p[1],p[0]]));
+  L.polygon([[[85,-180],[85,180],[-85,180],[-85,-180]],...tr],{stroke:false,fillColor:fond,fillOpacity:.6,interactive:false}).addTo(map);
+  L.polygon(tr,{color:'#fff',weight:7,opacity:.85,fill:false,interactive:false}).addTo(map);
+  L.polygon(tr,{color:coul,weight:3,fill:false,interactive:false}).addTo(map)}
+ // Échelle et boutons
+ L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
+ const Ctl=L.Control.extend({options:{position:'topleft'},onAdd(){const d=L.DomUtil.create('div','leaflet-bar ctl-plus');
+  d.innerHTML='<a href="#" role="button" data-a="loc" title="Me localiser" aria-label="Me localiser">📍</a><a href="#" role="button" data-a="home" title="Revoir tout le territoire" aria-label="Revoir tout le territoire">🏠</a><a href="#" role="button" data-a="fs" title="Plein écran" aria-label="Plein écran">⛶</a>';
+  L.DomEvent.disableClickPropagation(d);let moi=null;
+  d.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const act=a.dataset.a;
+   if(act==="home")map.flyToBounds(VUE,{duration:.6});
+   else if(act==="fs"){const el=document.querySelector('.mapapp')||map.getContainer();if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});setTimeout(()=>map.invalidateSize(),300)}
+   else if(act==="loc"){if(!navigator.geolocation){toast("La localisation n'est pas disponible sur cet appareil.");return}
+    navigator.geolocation.getCurrentPosition(pos=>{const ll=[pos.coords.latitude,pos.coords.longitude];if(moi)map.removeLayer(moi);moi=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(map).bindTooltip("Vous êtes ici");map.flyTo(ll,15,{duration:.8})},
+     ()=>toast("Localisation refusée ou impossible. Rien n'est enregistré : la position reste sur votre appareil."),{enableHighAccuracy:true,timeout:10000})}});
+  return d}});new Ctl().addTo(map);
+ document.addEventListener('fullscreenchange',()=>setTimeout(()=>map.invalidateSize(),200));
 }
 function couche(k,on){const cb=$(`#couches input[data-k="${k}"]`);if(cb&&cb.checked!==on){cb.checked=on;on?LAY[k].addTo(map):map.removeLayer(LAY[k])}}
 function toast(m){$('#resultats').innerHTML=`<div class="bloc"><p style="margin:0">${m}</p></div>`}
