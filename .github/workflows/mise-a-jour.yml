@@ -34,6 +34,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Vérifier que la version publiée est saine (sinon on s'arrête sans rien publier)
+        run: python3 robot/verifier.py site
+
       - name: Ouvrir le bilan de la nuit
         run: python3 robot/journal.py site debut
 
