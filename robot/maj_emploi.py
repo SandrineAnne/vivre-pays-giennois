@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mise à jour nocturne des offres d'emploi (France Travail) pour « Vivre dans le Pays Giennois ».
+"""Mise à jour nocturne des offres d'emploi (France Travail) pour un site « Vivre dans… ».
 
 Usage :
     FT_CLIENT_ID=xxx FT_CLIENT_SECRET=yyy python3 maj_emploi.py data.json emploi.json [adherents.txt]

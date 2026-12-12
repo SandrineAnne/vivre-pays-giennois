@@ -885,7 +885,7 @@ function analyse(lat,lon,label){if(!map)ensureMap();const c=communeAt(lat,lon);d
  const nomLigne=l=>(l.startsWith("TAD")?"Transport à la demande "+l.replace("TAD ",""):"Ligne "+l)+(D.lignes[l]&&!l.startsWith("TAD")?" : "+D.lignes[l]:"");
  const gareInfo=g=>{const k=/Gien/.test(g.t)?"Gien":/Briare/.test(g.t)?"Briare":null;const T=k&&D.trains[k+"_aller"];if(!T||!T.length)return "Ligne Paris-Bercy – Nevers";const dur=Math.round(T.reduce((a,x)=>a+x[2],0)/T.length);return `${T.length} trains directs par jour en semaine vers Paris-Bercy, ≈ ${fmtM(dur)} · départs ${T.map(x=>x[0].replace(":","h")).join(", ")}`};
  const row=(ic,bg,lib,x,extra)=>x?`<li><span class="ic" style="background:${bg}" aria-hidden="true">${ic}</span><span><small>${esc(T(lib))}</small><b>${esc(x.t)}</b>${extra?`<small>${esc(extra)}</small>`:""}</span><span class="km">${fmtD(x.d)}</span><span class="modes">${modes(x.d).map(m=>`<span class="mode">${m}</span>`).join("")}<button class="voir" data-ll="${x.lat},${x.lon}">voir</button></span></li>`:"";
- const punch=dl<0.8?`La Loire est à ${fmtD(dl)} : la balade du soir est toute trouvée.`:dl<4?`La Loire est à ${fmtD(dl)} : un petit tour à vélo et vous y êtes.`:`La Loire est à ${fmtD(dl)}. Ici, c'est plutôt ${c&&["Coullons","Cerdon","Isdes","Vannes-sur-Cosson","Viglain","Villemurlin","Saint-Florent-le-Jeune","Autry-le-Châtel","Cernoy-en-Berry"].includes(c.n)?"forêts et étangs de Sologne":c&&c.e==="B"?"bocage et canaux":"campagne et forêts"}.`;
+ const punch=!(dl<60)?"":dl<0.8?`La Loire est à ${fmtD(dl)} : la balade du soir est toute trouvée.`:dl<4?`La Loire est à ${fmtD(dl)} : un petit tour à vélo et vous y êtes.`:`La Loire est à ${fmtD(dl)}. Ici, c'est plutôt ${c&&["Coullons","Cerdon","Isdes","Vannes-sur-Cosson","Viglain","Villemurlin","Saint-Florent-le-Jeune","Autry-le-Châtel","Cernoy-en-Berry"].includes(c.n)?"forêts et étangs de Sologne":c&&c.e==="B"?"bocage et canaux":"campagne et forêts"}.`;
  const ec0=ecM[0];
  const phr=ec0?(ec0.d*1.3<=1.2?"L'école est à quelques minutes à pied.":ec0.d*1.3<=4?"L'école se rejoint vite à vélo ou en voiture.":"L'école la plus proche demande un trajet : pensez au car scolaire Rémi."):"";
  const opts=POLES_T().map((p,k)=>`<option value="${k}">${esc(p.t)}</option>`).join("");
@@ -897,7 +897,7 @@ function analyse(lat,lon,label){if(!map)ensureMap();const c=communeAt(lat,lon);d
  const dv=c&&c.dvf||[];
  $('#resultats').innerHTML=`<div class="res-tete" data-src="auto" data-lbl="Automatique : calculé sur les données publiques">
   <h3>${esc(label)}</h3><div class="ou">${c?`${esc(c.n)} · ${esc(EPCI[c.e].nom)} · ${fmtN(c.p)} habitants`:""}</div>
-  <div class="punch">${punch} ${phr}</div></div>
+  <div class="punch">${[punch,phr].filter(Boolean).join(' ')}</div></div>
   <div class="bref" aria-label="L'essentiel en un coup d'œil">
    ${tuile("enfants","🎒","École",ec0&&ec0.t,ec0&&best(ec0.d))}
    ${tuile("enfants","🏫","Collège de secteur",sc&&sc.t,sc&&best(sc.d))}

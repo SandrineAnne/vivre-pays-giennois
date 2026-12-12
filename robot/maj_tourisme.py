@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mise à jour nocturne des données touristiques (DATAtourisme) pour « Vivre dans le Pays Giennois ».
+"""Mise à jour nocturne des données touristiques (DATAtourisme) pour un site « Vivre dans… ».
 
 Usage :
     DATATOURISME_KEY=xxxx python3 maj_tourisme.py data.json tourisme.json
@@ -8,7 +8,7 @@ Produit un seul fichier tourisme.json avec :
   - ev  : les sorties et événements des 60 prochains jours ;
   - bal : les balades et itinéraires (à pied, à vélo, à cheval, en voiture ou moto) ;
   - poi : les lieux (hébergements, restaurants, sites culturels, loisirs, producteurs, aires de pique-nique…).
-Seuls les éléments situés dans les 50 communes du bassin sont gardés.
+Seuls les éléments situés dans les communes du territoire (data.json) sont gardés.
 
 - La clé reste dans une variable d'environnement du serveur, jamais dans le site.
 - En cas d'échec, l'ancien fichier est conservé : le site affiche la version de la veille.

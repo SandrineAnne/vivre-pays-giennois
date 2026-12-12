@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Mise à jour nocturne des données France Travail en libre-service pour « Vivre dans le Pays Giennois ».
+"""Mise à jour nocturne des données France Travail en libre-service pour un site « Vivre dans… ».
 
 Usage :
     FT_CLIENT_ID=xxx FT_CLIENT_SECRET=yyy python3 maj_francetravail.py data.json
 
 Met à jour la partie « ft » de data.json avec :
-  - les agences France Travail du Loiret (API Référentiel des agences) ;
+  - les agences France Travail du département (API Référentiel des agences) ;
   - les établissements du bassin qui recrutent le plus souvent, 10 salariés et plus (API La Bonne Boite v2) ;
-  - les événements emploi à venir dans le Loiret (API Mes événements emploi) ;
-  - le nombre d'offres sur 12 mois et la part de CDI du bassin d'emploi de Gien (API Marché du travail).
+  - les événements emploi à venir dans le département (API Mes événements emploi) ;
+  - le nombre d'offres sur 12 mois et la part de CDI du bassin d'emploi (API Marché du travail), si cfg.bassin est renseigné.
 Les offres d'emploi détaillées sont traitées à part (maj_emploi.py), une fois l'accès accordé.
 
 - Identifiants : application déclarée sur francetravail.io, abonnée aux 4 API ci-dessus.
@@ -38,6 +38,7 @@ API = "https://api.francetravail.io/partenaire/"
 BASSIN = ("BASBMO", "2420")          # bassin d'emploi de Gien (référentiel France Travail)
 CENTRES = [("45155", 25), ("45315", 20), ("45187", 15), ("45087", 15)]  # Gien, Sully, Lorris, Châtillon
 GRANDS_DOMAINES = "ABCDEFGHIJKLMN"
+DEP = "45"   # remplacé au lancement par data.json → cfg.dep
 
 
 def jeton(cid, secret, scope):
@@ -64,7 +65,7 @@ def agences(cid, sec):
     out = []
     for a in appel(tok, "referentielagences/v1/agences"):
         ad = a.get("adressePrincipale") or {}
-        if str(ad.get("communeImplantation", "")).startswith("45") and ad.get("gpsLat"):
+        if str(ad.get("communeImplantation", "")).startswith(DEP) and ad.get("gpsLat"):
             out.append([a.get("libelleEtendu"), ad["gpsLat"], ad["gpsLon"],
                         (ad.get("ligne4") or "").title() + ", " + (ad.get("ligne6") or "").title(),
                         ad["communeImplantation"]])
@@ -98,7 +99,7 @@ def entreprises(cid, sec, communes, centres=None):
 
 def evenements(cid, sec):
     tok = jeton(cid, sec, "api_evenementsv1 evenements")
-    r = appel(tok, "evenements/v1/mee/evenements?size=200", {"departements": ["45"]})
+    r = appel(tok, "evenements/v1/mee/evenements?size=200", {"departements": [DEP]})
     return [[e["dateEvenement"][:10], e["titre"][:110], e.get("ville") or "", e.get("codeInsee") or "",
              round(e["latitude"], 5), round(e["longitude"], 5), journal.lien(e.get("urlDetailEvenement")),
              e.get("type") or "", "à distance" in (e.get("modalites") or [])]
@@ -137,6 +138,8 @@ def main():
     erreurs = []
     # Réglages propres au territoire (data.json → "cfg"), sinon ceux du Pays Giennois
     cfg = D.get("cfg") or {}
+    global DEP
+    DEP = str(cfg.get("dep") or DEP)
     centres = [tuple(x) for x in cfg["centres"]] if cfg.get("centres") else None
     taches = [("ag", lambda: agences(cid, sec)), ("lbb", lambda: entreprises(cid, sec, communes, centres)),
               ("ev", lambda: evenements(cid, sec))]

@@ -92,11 +92,16 @@ jobs:
         if: ${{ always() }}
         run: python3 robot/bilan.py site "Vivre dans le Pays Giennois" "https://sandrineanne.github.io/vivre-pays-giennois/"
 
+      - name: Pages par commune et plan du site (si robot/publication.json existe)
+        run: |
+          if [ -f robot/publication.json ]; then python3 robot/pages_indexables.py --config robot/publication.json; fi
+
       - name: Enregistrer les données du jour
         run: |
           git config user.name "robot-donnees"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/*.json
+          if [ -f robot/publication.json ]; then git add site/communes site/sitemap.xml site/robots.txt site/sw.js site/manifest.webmanifest site/index.html; fi
           if git diff --cached --quiet; then
             echo "Aucune donnée nouvelle."
           else

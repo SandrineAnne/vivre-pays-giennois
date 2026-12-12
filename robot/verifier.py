@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Contrôle avant publication des sites « Vivre dans… » (Pays Giennois, Loges…).
+"""Contrôle avant publication des sites « Vivre dans… ».
+
+Les seuils viennent de data.json → cfg.controle (calculés par construire.py à 70 % de ce qui a été construit).
 
 Usage : python3 verifier.py site/
 
@@ -45,7 +47,7 @@ if D:
         if len(D.get(cle) or []) < n:
             problemes.append(f"data.json : « {cle} » incomplet ({len(D.get(cle) or [])} < {n})")
     L = D.get("L") or {}
-    if len(L.get("ps") or []) < 20 or len(L.get("finess") or []) < 5:
+    if len(L.get("ps") or []) < controle.get("ps", 20) or len(L.get("finess") or []) < controle.get("finess", 5):
         problemes.append("data.json : professionnels ou lieux de santé anormalement peu nombreux")
     ft = D.get("ft") or {}
     if ft.get("maj") and len(ft.get("ag") or []) < 3:  # pas encore branché : rien à contrôler
