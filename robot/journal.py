@@ -2,7 +2,7 @@
 """Bilan de la nuit : ce qui a été mis à jour, ce qui ne l'a pas été, et pourquoi.
 
 Les scripts du robot appellent noter() pour chaque source. Le bilan est écrit dans
-site/etat.json (aucune donnée personnelle), affiché dans l'onglet « Coulisses » du site,
+site/etat.json (aucune donnée personnelle), qui sert au site pour dater chaque bloc,
 et sert à prévenir les gestionnaires quand une source échoue plusieurs nuits de suite.
 
 En ligne de commande (utilisé par la tâche de nuit) :

@@ -52,7 +52,8 @@ print(texte)
 
 signature = ",".join(sorted(persistants))
 fiche = (f"Le robot de nuit du site **{nom}** n'arrive plus à mettre à jour certaines données. "
-         f"Le site continue d'afficher la dernière version valide, avec sa date (onglet « Coulisses » : {url}#coulisses).\n\n"
+         f"Le site ({url}) continue d'afficher la dernière version valide, avec sa date. "
+         f"Mode d'emploi : GUIDE-GESTIONNAIRE.md, à la racine du dépôt.\n\n"
          + texte.split("\n", 2)[2] +
          "\nCette fiche est tenue à jour chaque nuit par le robot et se ferme toute seule quand tout est revenu.\n"
          "Pour recevoir ces alertes par courriel : bouton **Watch** en haut de la page du dépôt → « All Activity » "

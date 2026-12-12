@@ -2,7 +2,7 @@ name: Mise à jour des données et publication
 
 # Chaque nuit : relit les sources ouvertes, enregistre les données du jour, publie le site.
 # Si une source ne répond pas, la version de la veille est gardée et le bilan de la nuit
-# l'indique dans l'onglet « Coulisses » du site. Si la panne dure deux nuits, le robot ouvre
+# l'indique dans le récapitulatif de la tâche (GUIDE-GESTIONNAIRE.md). Si la panne dure deux nuits, le robot ouvre
 # une fiche « Données non mises à jour » (onglet Issues) : les gestionnaires qui suivent le
 # dépôt (bouton Watch) la reçoivent par courriel. Elle se ferme seule quand tout est revenu.
 on:
