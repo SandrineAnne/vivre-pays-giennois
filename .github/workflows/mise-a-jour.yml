@@ -12,11 +12,8 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-  issues: write
+# Moindre privilège : aucun droit par défaut, chaque tâche reçoit seulement ce qu'il lui faut.
+permissions: {}
 
 concurrency:
   group: publication
@@ -25,12 +22,16 @@ concurrency:
 jobs:
   maj:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write     # enregistrer les données du jour
+      issues: write       # fiche « Données non mises à jour »
     outputs:
       alerte: ${{ steps.bilan.outputs.persistant }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1               # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0           # v7.1.0
         with:
           python-version: "3.12"
 
@@ -100,7 +101,14 @@ jobs:
             echo "Aucune donnée nouvelle."
           else
             git commit -m "Données du $(date +%F)"
-            git push
+            # Si quelqu'un a modifié le dépôt pendant la mise à jour : se remettre à jour, puis réessayer.
+            for essai in 1 2 3; do
+              git push && exit 0
+              git pull --rebase || { git rebase --abort; break; }
+              sleep $((essai * 5))
+            done
+            echo "Impossible d'enregistrer les données du jour : le dépôt a changé en même temps." >&2
+            exit 1
           fi
 
       - name: Prévenir les gestionnaires (fiche « Données non mises à jour »)
@@ -109,41 +117,49 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          PERSISTANT: ${{ steps.bilan.outputs.persistant }}
+          TOUT_OK: ${{ steps.bilan.outputs.tout_ok }}
+          SIGNATURE: ${{ steps.bilan.outputs.signature }}
         run: |
           num=$(gh issue list --label donnees-nuit --state open --json number --jq '.[0].number // empty')
-          if [ "${{ steps.bilan.outputs.persistant }}" = "oui" ]; then
+          if [ "$PERSISTANT" = "oui" ]; then
             gh label create donnees-nuit --color D93F0B --description "Données non mises à jour par le robot de nuit" 2>/dev/null || true
             if [ -z "$num" ]; then
               gh issue create --title "Données non mises à jour par le robot de nuit" --label donnees-nuit --body-file /tmp/fiche.md
             else
               avant=$(gh issue view "$num" --json body --jq .body | grep -o 'signature:[^ ]*' | head -1)
               gh issue edit "$num" --body-file /tmp/fiche.md
-              if [ "$avant" != "signature:${{ steps.bilan.outputs.signature }}" ]; then
+              if [ "$avant" != "signature:$SIGNATURE" ]; then
                 gh issue comment "$num" --body "La liste des données concernées a changé cette nuit : voir la description de la fiche."
               fi
             fi
-          elif [ "${{ steps.bilan.outputs.tout_ok }}" = "oui" ] && [ -n "$num" ]; then
+          elif [ "$TOUT_OK" = "oui" ] && [ -n "$num" ]; then
             gh issue close "$num" --comment "Toutes les données sont de nouveau à jour. Fiche fermée automatiquement."
           fi
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
           path: site
 
   publier:
     needs: maj
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - id: deploiement
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346           # v5.0.1
 
   alerte:
     needs: [maj, publier]
     if: ${{ always() && needs.maj.outputs.alerte == 'oui' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - run: |
           echo "Une source n'est plus mise à jour depuis au moins deux nuits : voir la fiche « Données non mises à jour » (onglet Issues)."

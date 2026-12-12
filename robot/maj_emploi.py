@@ -76,7 +76,7 @@ def main():
     global CHG
     if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    cid, secret = os.environ.get("FT_CLIENT_ID"), os.environ.get("FT_CLIENT_SECRET")
+    cid, secret = journal.secret("FT_CLIENT_ID"), journal.secret("FT_CLIENT_SECRET")
     if not cid or not secret:
         sys.exit("Identifiants FT_CLIENT_ID / FT_CLIENT_SECRET absents : rien n'est modifié.")
     data_path, out_path = sys.argv[1], sys.argv[2]
@@ -106,7 +106,7 @@ def main():
                 time.sleep(PAUSE)
             time.sleep(PAUSE)
     except (urllib.error.URLError, ValueError, KeyError, TimeoutError) as err:
-        sys.exit(f"Échec de l'appel France Travail ({err}) : les offres de la veille sont conservées.")
+        sys.exit(f"Échec de l'appel France Travail ({journal.propre(err)}) : les offres de la veille sont conservées.")
 
     if not offres:
         sys.exit("Aucune offre reçue : les offres de la veille sont conservées (à vérifier).")
@@ -117,8 +117,8 @@ def main():
     ancien = len(avant_of)
     if ancien >= 20 and len(offres) < 0.4 * ancien:
         sys.exit(f"Baisse anormale du nombre d'offres ({ancien} → {len(offres)}) : les offres de la veille sont conservées.")
-    out = {"maj": time.strftime("%Y-%m-%d"), "src": "France Travail, API Offres d'emploi",
-           "url": DETAIL, "of": sorted(offres.values(), key=lambda x: x[4], reverse=True)}
+    out = journal.assainir({"maj": time.strftime("%Y-%m-%d"), "src": "France Travail, API Offres d'emploi",
+           "url": DETAIL, "of": sorted(offres.values(), key=lambda x: x[4], reverse=True)})
     CHG = journal.compter(avant_of, out["of"], cle=lambda r: r[0])
     tmp = out_path + ".tmp"
     json.dump(out, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -137,6 +137,6 @@ if __name__ == "__main__":
             journal.noter(dossier, "offres", False, str(e.code))
         raise
     except Exception as e:
-        journal.noter(dossier, "offres", False, repr(e))
+        journal.noter(dossier, "offres", False, type(e).__name__ + " : " + str(e))
         raise
     journal.noter(dossier, "offres", True, chg=CHG)

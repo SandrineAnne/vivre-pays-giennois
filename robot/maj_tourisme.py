@@ -82,8 +82,8 @@ def lieu(o, communes):
 
 def site(o):
     for c in o.get("hasContact") or []:
-        u = texte(c.get("homepage"))
-        if u.startswith("http"):
+        u = journal.lien(texte(c.get("homepage")))
+        if u:
             return u[:200]
     return ""
 
@@ -95,7 +95,7 @@ def main():
     global CHG
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    key = os.environ.get("DATATOURISME_KEY")
+    key = journal.secret("DATATOURISME_KEY")
     if not key:
         sys.exit("Variable DATATOURISME_KEY absente : rien n'est modifié.")
     D = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -112,7 +112,7 @@ def main():
         bals = tout("tour", {"geo_bounding": bbox, "fields": champs}, key)
         pois = tout("placeOfInterest", {"geo_bounding": bbox, "fields": champs}, key)
     except (urllib.error.URLError, ValueError, KeyError, TimeoutError) as err:
-        sys.exit(f"Échec de l'appel DATAtourisme ({err}) : les données de la veille sont conservées.")
+        sys.exit(f"Échec de l'appel DATAtourisme ({journal.propre(err)}) : les données de la veille sont conservées.")
 
     ev = {}
     for o in evs:
@@ -154,10 +154,10 @@ def main():
         ancien = len(avant.get(cle) or [])
         if ancien >= 10 and len(nouveau) < seuil * ancien:
             sys.exit(f"Baisse anormale pour « {cle} » ({ancien} → {len(nouveau)}) : les données de la veille sont conservées.")
-    out = {"maj": debut, "src": "DATAtourisme (offices de tourisme et partenaires)",
+    out = journal.assainir({"maj": debut, "src": "DATAtourisme (offices de tourisme et partenaires)",
            "ev": sorted(ev.values(), key=lambda x: (x[2], x[1])),
            "bal": sorted(bal.values(), key=lambda x: x[1]),
-           "poi": sorted(poi.values(), key=lambda x: (x[2], x[1]))}
+           "poi": sorted(poi.values(), key=lambda x: (x[2], x[1]))})
     CHG = journal.additionner(*(journal.compter(avant.get(k), out[k], cle=lambda r: r[0]) for k in ("ev", "bal", "poi")))
     tmp = sys.argv[2] + ".tmp"
     json.dump(out, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -175,6 +175,6 @@ if __name__ == "__main__":
             journal.noter(dossier, "tourisme", False, str(e.code))
         raise
     except Exception as e:
-        journal.noter(dossier, "tourisme", False, repr(e))
+        journal.noter(dossier, "tourisme", False, type(e).__name__ + " : " + str(e))
         raise
     journal.noter(dossier, "tourisme", True, chg=CHG)

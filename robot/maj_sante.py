@@ -144,7 +144,7 @@ def main():
           sum(1 for f in nouveaux_f if anciens_f.get((norm(f[1]), f[5])) != f)
     CHG = journal.additionner(journal.compter(L.get("ps"), nouveaux, cle=lambda r: (norm(r[1]), r[6], r[0])),
                               journal.compter(L.get("finess"), nouveaux_f, cle=lambda r: (norm(r[1]), r[5])))
-    L["ps"], L["finess"] = nouveaux, nouveaux_f
+    L["ps"], L["finess"] = nouveaux, nouveaux_f = journal.assainir(nouveaux), journal.assainir(nouveaux_f)
     D.setdefault("majs", {})["sante"] = time.strftime("%Y-%m-%d")
     tmp = path + ".tmp"
     json.dump(D, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -181,6 +181,6 @@ if __name__ == "__main__":
             journal.noter(dossier, "sante", False, str(e.code))
         raise
     except Exception as e:
-        journal.noter(dossier, "sante", False, repr(e))
+        journal.noter(dossier, "sante", False, type(e).__name__ + " : " + str(e))
         raise
     journal.noter(dossier, "sante", True, chg=CHG)

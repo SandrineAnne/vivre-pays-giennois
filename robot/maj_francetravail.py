@@ -100,7 +100,7 @@ def evenements(cid, sec):
     tok = jeton(cid, sec, "api_evenementsv1 evenements")
     r = appel(tok, "evenements/v1/mee/evenements?size=200", {"departements": ["45"]})
     return [[e["dateEvenement"][:10], e["titre"][:110], e.get("ville") or "", e.get("codeInsee") or "",
-             round(e["latitude"], 5), round(e["longitude"], 5), e.get("urlDetailEvenement") or "",
+             round(e["latitude"], 5), round(e["longitude"], 5), journal.lien(e.get("urlDetailEvenement")),
              e.get("type") or "", "à distance" in (e.get("modalites") or [])]
             for e in r.get("content") or [] if e.get("latitude")]
 
@@ -123,7 +123,7 @@ def chiffres(cid, sec, bassin=BASSIN, libelle="bassin d'emploi de Gien"):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    cid, sec = os.environ.get("FT_CLIENT_ID"), os.environ.get("FT_CLIENT_SECRET")
+    cid, sec = journal.secret("FT_CLIENT_ID"), journal.secret("FT_CLIENT_SECRET")
     path = sys.argv[1]
     dossier = os.path.dirname(os.path.abspath(path))
     if not cid or not sec:
@@ -148,7 +148,7 @@ def main():
         n0 = len(erreurs)
         chg = None
         try:
-            res = fn()
+            res = journal.assainir(fn())
             ancien = len(ft.get(cle) or []) if isinstance(ft.get(cle), list) else 0
             if not res:
                 erreurs.append(f"{cle} : réponse vide, version de la veille gardée")
@@ -159,7 +159,7 @@ def main():
                 ft[cle] = res
                 ft.setdefault("majp", {})[cle] = time.strftime("%Y-%m-%d")
         except (urllib.error.URLError, ValueError, KeyError, StopIteration, TimeoutError) as err:
-            erreurs.append(f"{cle} : {err} ; version de la veille gardée")
+            erreurs.append(f"{cle} : {journal.propre(err)} ; version de la veille gardée")
         journal.noter(dossier, "ft_" + cle, len(erreurs) == n0, erreurs[-1] if len(erreurs) > n0 else None, chg=chg)
     ft["maj"] = time.strftime("%Y-%m-%d")
     D["ft"] = ft

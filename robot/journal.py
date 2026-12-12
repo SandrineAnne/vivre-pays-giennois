@@ -10,7 +10,61 @@ En ligne de commande (utilisé par la tâche de nuit) :
     python3 journal.py site/ noter CLE echec "raison"   # note une source
     python3 journal.py site/ noter CLE ok
 """
-import json, os, re, sys, time
+import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+
+SECRETS = ("DATATOURISME_KEY", "FT_CLIENT_ID", "FT_CLIENT_SECRET", "GITHUB_TOKEN", "GH_TOKEN")
+
+
+def secret(nom):
+    """Lit un secret dans l'environnement, sans espace ni retour à la ligne parasite (copier-coller)."""
+    return (os.environ.get(nom) or "").strip()
+
+
+def propre(texte):
+    """Retire d'un message tout secret et tout jeton avant de l'écrire : etat.json est public."""
+    t = str(texte or "")
+    for nom in SECRETS:
+        brut = os.environ.get(nom) or ""
+        for v in {brut, brut.strip()}:
+            if len(v) >= 6:
+                t = t.replace(v, "***").replace(urllib.parse.quote(v, safe=""), "***")
+    t = re.sub(r"(?i)(bearer\s+|x-api-key\W+|client_secret=|access_token\W+)[A-Za-z0-9._~+/=-]{8,}", r"\1***", t)
+    return t
+
+
+class _RedirectionSure(urllib.request.HTTPRedirectHandler):
+    """Une clé ou un jeton n'est jamais renvoyé vers un autre serveur, ni en clair (http)."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        avec_cle = any(k.lower() in ("authorization", "x-api-key") for k in list(req.headers) + list(req.unredirected_hdrs))
+        hote = lambda u: (urllib.parse.urlsplit(u).hostname or "").lower()
+        if not newurl.lower().startswith("https://") or (avec_cle and hote(newurl) != hote(req.full_url)):
+            raise urllib.error.HTTPError(req.full_url, code, "redirection refusée par sécurité", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+urllib.request.install_opener(urllib.request.build_opener(_RedirectionSure))
+
+_SCHEMA = re.compile(r"^(javascript:|vbscript:|data:[a-z0-9.+-]*[/;,]|file:/)", re.I)
+_CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u2028\u2029]")
+
+
+def assainir(v):
+    """Rend inoffensive toute donnée reçue d'une source extérieure avant de l'écrire dans le site :
+    pas de balise, pas de caractère de contrôle, pas d'adresse « javascript: »."""
+    if isinstance(v, dict):
+        return {k: assainir(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [assainir(x) for x in v]
+    if isinstance(v, str):
+        v = _CTRL.sub(" ", v).replace("<<", "«").replace(">>", "»").replace("<", "‹").replace(">", "›")
+        return "" if _SCHEMA.match(re.sub(r"[\t\n\r]", "", v).strip()) else v
+    return v
+
+
+def lien(u):
+    """Garde une adresse web seulement si elle commence par http:// ou https://."""
+    u = (u or "").strip() if isinstance(u, str) else ""
+    return u[:300] if re.match(r"(?i)^https?://[^\s\"'<>]+$", u) else ""
 
 LIBELLES = {
     "tourisme": "Sorties, balades et lieux (DATAtourisme)",
@@ -111,8 +165,9 @@ def noter(dossier, cle, ok, raison=None, chg=None):
         s["jour_echec"] = jour
         s["ok"] = False
         s["chg"] = None
+        raison = propre(raison)
         s["raison"], s["consigne"] = expliquer(raison)
-        s["detail"] = (raison or "")[:240]
+        s["detail"] = assainir(raison)[:240]
     ecrire(dossier, E)
 
 

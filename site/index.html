@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' blob:; media-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr; font-src 'self'; connect-src 'self' blob:; media-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" as="font" type="font/woff2" href="fonts/montserrat-latin-wght-normal.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="fonts/open-sans-latin-wght-normal.woff2" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -606,7 +606,7 @@ const EPCI={G:{nom:"CC Giennoises",c:"#16395e"},B:{nom:"CC Berry Loire Puisaye",
 const TXT={"Gien":"Ville-centre : commerces, hôpital, lycées, château-musée et faïencerie. On y vit très bien sans voiture.","Briare":"La ville du pont-canal et du port de plaisance : gare, collège, hôpital et ambiance bord de l'eau.","Sully-sur-Loire":"Le château aux douves, un collège, un hôpital et la route d'Orléans à portée de main.","Poilly-lez-Gien":"Juste en face de Gien, de l'autre côté du pont : résidentiel, avec son collège.","Châtillon-sur-Loire":"Petite ville de caractère entre Loire et canal, avec collège.","Saint-Benoît-sur-Loire":"Le village de l'abbaye, au bord de la Loire, avec un collège privé.","Ouzouer-sur-Loire":"Bourg bien équipé entre Sully et Gien, à deux pas de la centrale de Dampierre.","Coullons":"Porte de la Sologne : forêts, étangs et grands jardins.","Dampierre-en-Burly":"Grand pôle d'emploi de l'énergie… et un musée du cirque.","Bonny-sur-Loire":"Au sud du bassin, porte de la Puisaye.","Germigny-des-Prés":"Le village de la mosaïque carolingienne.","Nevoy":"Résidentiel et boisé, aux portes de Gien."};
 
 // ---------- démarrage ----------
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('tourisme.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('etat.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),fetch('corrections.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,t,n,k])=>{D=d;TOUR=t;NUIT=n;CORR=k;corriger();AG=t;D.communes.forEach(c=>COM[c.i]=c);prep();route();emploiVue();majFraicheur()}).catch(e=>{console.error(e);document.body.insertAdjacentHTML('afterbegin','<div class="panne-totale" role="alert"><b>Le service est momentanément indisponible.</b> Les données n\'ont pas pu être chargées : réessayez dans quelques minutes. Pour une question urgente, contactez votre mairie.</div>')});
+Promise.all([fetch('data.json').then(r=>r.json()).then(x=>sain(x)),fetch('tourisme.json').then(r=>r.ok?r.json():null).then(x=>sain(x)).catch(()=>null),fetch('etat.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>sain(x)).catch(()=>null),fetch('corrections.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(x=>sain(x)).catch(()=>null)]).then(([d,t,n,k])=>{D=d;TOUR=t;NUIT=n;CORR=k;corriger();AG=t;D.communes.forEach(c=>COM[c.i]=c);prep();route();emploiVue();majFraicheur()}).catch(e=>{console.error(e);document.body.insertAdjacentHTML('afterbegin','<div class="panne-totale" role="alert"><b>Le service est momentanément indisponible.</b> Les données n\'ont pas pu être chargées : réessayez dans quelques minutes. Pour une question urgente, contactez votre mairie.</div>')});
 
 /* ---------- fraîcheur des données : afficher honnêtement l'âge de chaque source ---------- */
 const AUJ=new Date().toISOString().slice(0,10);
@@ -656,7 +656,7 @@ function noteFraich(st,quoi){if(st.niv==="ok")return "";return `<p class="note-f
 let EMP=null;const CTR={CDI:"CDI",CDD:"CDD",MIS:"intérim",SAI:"saisonnier",LIB:"libéral",FRA:"franchise",CCE:"commerce",REP:"reprise",TTI:"travail temporaire",DDI:"CDD d'insertion",DIN:"CDI intérimaire"};
 const fdE=d=>d?d.slice(8,10)+"/"+d.slice(5,7):"";
 const lienOffre=o=>/^[A-Za-z0-9]+$/.test(o[0])?EMP.url+o[0]:null;
-function offreLi(o,d){const u=lienOffre(o);return `<li><span class="ic" style="background:#3949ab" aria-hidden="true">💼</span><span><small>${esc(CTR[o[3]]||o[3])} · ${esc((COM[o[7]]||{}).n||"")} · publiée le ${fdE(o[4])}${o[9]?' · <b style="display:inline;color:var(--brique)">adhérent MEPAG</b>':""}</small><b>${u?`<a href="${u}" target="_blank" rel="noopener">${esc(o[1])}</a>`:esc(o[1])}</b>${o[2]?`<small>${esc(o[2])}</small>`:""}</span><span class="km">${d!=null?fmtD(d):""}</span><span class="modes">${d!=null?`<button class="voir" data-ll="${o[5]},${o[6]}">voir</button>`:""}</span></li>`}
+function offreLi(o,d){const u=lienOffre(o);return `<li><span class="ic" style="background:#3949ab" aria-hidden="true">💼</span><span><small>${esc(CTR[o[3]]||o[3])} · ${esc((COM[o[7]]||{}).n||"")} · publiée le ${fdE(o[4])}${o[9]?' · <b style="display:inline;color:var(--brique)">adhérent MEPAG</b>':""}</small><b>${lienOK(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(o[1])}</a>`:esc(o[1])}</b>${o[2]?`<small>${esc(o[2])}</small>`:""}</span><span class="km">${d!=null?fmtD(d):""}</span><span class="modes">${d!=null?`<button class="voir" data-ll="${o[5]},${o[6]}">voir</button>`:""}</span></li>`}
 function emploiHTML(lat,lon){if(!EMP||!EMP.of||etat(EMP.maj,2,5).niv==="panne")return OFFRES_ATT;const L=EMP.of.map(o=>({o,d:km([lat,lon],[o[5],o[6]])})).filter(x=>x.d<=15);
  const cdi=L.filter(x=>x.o[3]==="CDI").length;
  return `<div class="bloc" data-src="auto" data-lbl="Automatique : France Travail"><h3 style="font-family:Montserrat;font-size:.95rem">Offres d'emploi à moins de 15 km</h3><p style="font-size:.88rem;margin:4px 0"><b>${fmtN(L.length)}</b> offre${L.length>1?"s":""} en ligne, dont ${fmtN(cdi)} en CDI.</p>${L.length?`<ul class="near">${L.sort((a,b)=>a.o[4]<b.o[4]?1:-1).slice(0,5).map(x=>offreLi(x.o,x.d)).join("")}</ul>`:""}<p class="fid" style="margin:6px 0 0">Offres publiées par France Travail et ses partenaires, mises à jour le ${fdE(EMP.maj)}. Pour postuler et voir toutes les offres : <a href="https://candidat.francetravail.fr/offres/recherche" target="_blank" rel="noopener">francetravail.fr</a>.</p></div>`}
@@ -671,11 +671,11 @@ function emploiVue(){const el=$('#offresT');if(!el)return;if(EMP&&etat(EMP.maj,2
  ${stL.niv==="panne"?`<p class="note-fraich panne">Liste momentanément indisponible (dernière mise à jour le ${dFr(stL.d)}).</p>`:noteFraich(stL,"Liste des entreprises")+`<ul class="near">${F.lbb.slice(0,10).map(x=>`<li><span class="ic" style="background:#5d4037" aria-hidden="true">🏭</span><span><small>${esc(x[2])} · ${x[3]} à ${x[4]} salariés · ${esc(nomC(x[7]))}</small><b>${esc(x[0])}</b></span><span></span><span></span></li>`).join("")}</ul>`}
  <p class="fid" style="margin:4px 0 12px">Source : La Bonne Boite (France Travail), qui repère les établissements ayant le plus de chances d'embaucher, d'après leurs recrutements passés. Ce ne sont pas des offres ouvertes : une candidature spontanée y a plus de chances d'aboutir.</p>
  <h3 style="font-family:Montserrat;font-size:.95rem;margin:10px 0 4px">Événements emploi à venir</h3>
- ${noteFraich(stE,"Événements emploi")}${evB.length+evL.length?"":`<p class="fid">Aucun événement emploi annoncé pour l'instant dans le Loiret.</p>`}<ul class="near">${evB.concat(evL).map(e=>`<li><span class="ic" style="background:#ad1457" aria-hidden="true">📅</span><span><small>${esc(e[7])} · le ${fd(e[0])} · ${esc(e[2])}</small><b><a href="${esc(e[6])}" target="_blank" rel="noopener">${esc(e[1])}</a></b></span><span></span><span></span></li>`).join("")}</ul>
+ ${noteFraich(stE,"Événements emploi")}${evB.length+evL.length?"":`<p class="fid">Aucun événement emploi annoncé pour l'instant dans le Loiret.</p>`}<ul class="near">${evB.concat(evL).map(e=>`<li><span class="ic" style="background:#ad1457" aria-hidden="true">📅</span><span><small>${esc(e[7])} · le ${fd(e[0])} · ${esc(e[2])}</small><b>${lienOK(e[6])?`<a href="${esc(e[6])}" target="_blank" rel="noopener">${esc(e[1])}</a>`:esc(e[1])}</b></span><span></span><span></span></li>`).join("")}</ul>
  <p class="fid" style="margin:4px 0 0">${evB.length} dans le bassin, les autres ailleurs dans le Loiret. Source : Mes événements emploi (France Travail), relevé du ${fd(F.maj)}.</p></div>`;return}
  const n=EMP.of.length,cdi=EMP.of.filter(o=>o[3]==="CDI").length,adh=EMP.of.filter(o=>o[9]);
  el.innerHTML=`<div class="bloc" data-src="auto" data-lbl="Automatique : France Travail"><h3 style="font-family:Montserrat;font-size:1rem;margin:0 0 4px">Les offres d'emploi du bassin</h3><p style="margin:4px 0"><b>${fmtN(n)}</b> offres en ligne dans les 50 communes, dont <b>${fmtN(cdi)}</b> en CDI${adh.length?` et <b>${fmtN(adh.length)}</b> chez des adhérents du MEPAG`:""}.</p><ul class="near">${(adh.length?adh:EMP.of).slice(0,8).map(o=>offreLi(o,null)).join("")}</ul><p class="fid" style="margin:6px 0 0">Source : France Travail, mise à jour le ${fdE(EMP.maj)}. Tapez votre adresse sur la carte pour voir les offres autour de chez vous.</p></div>`}
-fetch('emploi.json').then(r=>r.ok?r.json():null).then(a=>{EMP=a;emploiVue()}).catch(()=>{emploiVue()});
+fetch('emploi.json').then(r=>r.ok?r.json():null).then(x=>sain(x)).then(a=>{EMP=a;emploiVue()}).catch(()=>{emploiVue()});
 let AG=null,TOUR=null;
 function dehorsHTML(lat,lon,row){if(!TOUR)return "";const B=items("balades").map(x=>({...x,d:km([lat,lon],[x.lat,x.lon])})).filter(x=>x.d<=10).sort((a,b)=>a.d-b.d);
  const S=plusProches(items("sites"),lat,lon,2),T=plusProches(items("terroir"),lat,lon,1)[0],A=plusProches(items("actis"),lat,lon,1)[0];
@@ -690,8 +690,8 @@ function agendaHTML(lat,lon){if(!AG||!AG.ev)return "";const stA=etat(AG.maj,2,7)
  const fd=d=>d.slice(8,10)+"/"+d.slice(5,7);
  const L=AG.ev.filter(e=>e[3]>=auj&&e[2]<=lim).map(e=>({e,d:km([lat,lon],[e[4],e[5]])})).filter(x=>x.d<=15).sort((a,b)=>a.e[2]<b.e[2]?-1:a.e[2]>b.e[2]?1:a.d-b.d).slice(0,6);
  if(!L.length)return `<div class="bloc" data-src="auto" data-lbl="Automatique : DATAtourisme"><h3 style="font-family:Montserrat;font-size:.95rem">Sorties à venir</h3><p class="fid">Aucune sortie publiée par les offices de tourisme à moins de 15 km dans les 30 prochains jours.</p></div>`;
- return `<div class="bloc" data-src="auto" data-lbl="Automatique : DATAtourisme"><h3 style="font-family:Montserrat;font-size:.95rem">Sorties à venir, à moins de 15 km</h3><ul class="near">${L.map(({e,d})=>`<li><span class="ic" style="background:#c2185b" aria-hidden="true">★</span><span><small>${e[2]===e[3]?"le "+fd(e[2]):"du "+fd(e[2])+" au "+fd(e[3])} · ${esc((COM[e[6]]||{}).n||"")}</small><b>${/^https?:\/\//.test(e[7])?`<a href="${esc(e[7])}" target="_blank" rel="noopener">${esc(e[1])}</a>`:esc(e[1])}</b></span><span class="km">${fmtD(d)}</span><span class="modes"><button class="voir" data-ll="${e[4]},${e[5]}">voir</button></span></li>`).join("")}</ul><p class="fid" style="margin:6px 0 0">Agenda des offices de tourisme via DATAtourisme, mis à jour le ${fd(AG.maj)}.</p></div>`}
-function loadAdr(){if(!adrPromise)adrPromise=fetch('adresses.json').then(r=>r.json()).then(a=>{ADR=a;buildIndex();return a});return adrPromise}
+ return `<div class="bloc" data-src="auto" data-lbl="Automatique : DATAtourisme"><h3 style="font-family:Montserrat;font-size:.95rem">Sorties à venir, à moins de 15 km</h3><ul class="near">${L.map(({e,d})=>`<li><span class="ic" style="background:#c2185b" aria-hidden="true">★</span><span><small>${e[2]===e[3]?"le "+fd(e[2]):"du "+fd(e[2])+" au "+fd(e[3])} · ${esc((COM[e[6]]||{}).n||"")}</small><b>${lienOK(e[7])?`<a href="${esc(e[7])}" target="_blank" rel="noopener">${esc(e[1])}</a>`:esc(e[1])}</b></span><span class="km">${fmtD(d)}</span><span class="modes"><button class="voir" data-ll="${e[4]},${e[5]}">voir</button></span></li>`).join("")}</ul><p class="fid" style="margin:6px 0 0">Agenda des offices de tourisme via DATAtourisme, mis à jour le ${fd(AG.maj)}.</p></div>`}
+function loadAdr(){if(!adrPromise)adrPromise=fetch('adresses.json').then(r=>r.json()).then(x=>sain(x)).then(a=>{ADR=a;buildIndex();return a});return adrPromise}
 function prep(){
  const eq=D.equip;$('#kPop').textContent=fmtN(D.communes.reduce((a,c)=>a+c.p,0));$('#kCom').textContent=D.communes.length;$('#kEco').textContent=D.ecoles.length;$('#kArr').textContent=D.arrets.length;
  $('#mEq').textContent=fmtN(eq.length+D.ecoles.length+Object.values(D.L).reduce((a,v)=>a+v.length,0));$('#mArr').textContent=D.arrets.length;$('#cEq').textContent=fmtN(Math.floor((eq.length+D.ecoles.length+D.arrets.length+Object.values(D.L).reduce((a,v)=>a+v.length,0))/100)*100);
@@ -800,7 +800,19 @@ function attach(inp,ul,onPick){let res=[],sel=-1,tm;
  inp.addEventListener('blur',()=>setTimeout(close,150));
  function pick(r){inp.value=r.lbl+(r.com?"":", "+r.sub.split(" · ")[0]);close();onPick(r)}
  return{first:()=>{res=chercher(inp.value);if(res[0])pick(res[0])}};}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Sécurité : toute donnée chargée (sources publiques, robot de nuit) est rendue inoffensive avant usage.
+// Aucune balise, aucun guillemet droit, aucun caractère de contrôle, aucune adresse « javascript: ».
+function sain(v){
+ if(typeof v==="string"){if(!/[<>"\u0000-\u001f\u007f\u2028\u2029:]/.test(v))return v;
+  v=v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u2028\u2029]/g," ").replace(/<</g,"«").replace(/>>/g,"»").replace(/</g,"‹").replace(/>/g,"›");
+  let q=0;v=v.replace(/"/g,()=>q++%2?"”":"“");
+  return /^(javascript:|vbscript:|data:[a-z0-9.+-]*[\/;,]|file:\/)/i.test(v.replace(/[\t\n\r]/g,"").trim())?"":v}
+ if(Array.isArray(v)){for(let i=0;i<v.length;i++)v[i]=sain(v[i]);return v}
+ if(v&&typeof v==="object"){for(const k in v)v[k]=sain(v[k]);return v}
+ return v}
+const lienOK=u=>typeof u==="string"&&/^https?:\/\/[^\s"'<>`]+$/i.test(u)?u:"";
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-imprimer]'))window.print()});
 function onPicked(r){if(r.com)goMap(()=>showCommune(r.com,true));else goMap(()=>analyse(r.pt[0],r.pt[1],r.lbl+", "+r.sub.split(" · ")[0]))}
 const hero=attach($('#qHero'),$('#acHero'),onPicked);
 $('#goHero').addEventListener('click',()=>loadAdr().then(()=>hero.first()));
@@ -857,7 +869,7 @@ function ensureMap(){if(map){setTimeout(()=>map.invalidateSize(),60);return}
  L.control.layers({'🗺️ Plan':fondPlan,'🛰️ Vue aérienne':fondPhoto},null,{position:'topright',collapsed:false}).addTo(map);
  carteBonus(VUE);
  LAY.communes=L.geoJSON({type:"FeatureCollection",features:D.communes.map(c=>({type:"Feature",properties:{i:c.i},geometry:c.g}))},{style:f=>({color:EPCI[COM[f.properties.i].e].c,weight:1,dashArray:'4 3',fillColor:EPCI[COM[f.properties.i].e].c,fillOpacity:.03,opacity:.6})})
-  .bindTooltip(l=>{const c=COM[l.feature.properties.i];return `<b>${c.n}</b><br>${fmtN(c.p)} hab.`},{sticky:true}).addTo(map);
+  .bindTooltip(l=>{const c=COM[l.feature.properties.i];return `<b>${esc(c.n)}</b><br>${fmtN(c.p)} hab.`},{sticky:true}).addTo(map);
  LAY.communes.on('mouseover',e=>e.layer.setStyle({fillOpacity:.14,weight:2.5,dashArray:null,opacity:1})).on('mouseout',e=>LAY.communes.resetStyle(e.layer));
  const box=$('#couches');
  COUCHES.forEach(c=>{const its=items(c.k);const g=remplir(its.map(it=>c.k==="insolite"?L.marker([it.lat,it.lon],{icon:L.divIcon({className:"",html:`<div style="width:26px;height:26px;border-radius:50%;background:#d9476f;color:#fff;display:grid;place-items:center;font-size:14px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)">★</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).bindTooltip(`<b>${esc(it.t)}</b><br>${esc(it.s)}`).on('click',()=>{location.hash="insolite"})
@@ -944,7 +956,7 @@ function analyse(lat,lon,label){if(!map)ensureMap();const c=communeAt(lat,lon);d
  ligne(ecM[0],"#c4161c");ligne(sc||col,"#16395e");ligne(arr,"#0b6f6f");ligne(gare,"#222");ligne(medG,"#d0342c");ligne(sup,"#e08a00");
  const nomLigne=l=>(l.startsWith("TAD")?"Transport à la demande "+l.replace("TAD ",""):"Ligne "+l)+(D.lignes[l]&&!l.startsWith("TAD")?" : "+D.lignes[l]:"");
  const gareInfo=g=>{const k=/Gien/.test(g.t)?"Gien":/Briare/.test(g.t)?"Briare":null;const T=k&&D.trains[k+"_aller"];if(!T||!T.length)return "Ligne Paris-Bercy – Nevers";const dur=Math.round(T.reduce((a,x)=>a+x[2],0)/T.length);return `${T.length} trains directs par jour en semaine vers Paris-Bercy, ≈ ${fmtM(dur)} · départs ${T.map(x=>x[0].replace(":","h")).join(", ")}`};
- const row=(ic,bg,lib,x,extra)=>x?`<li><span class="ic" style="background:${bg}" aria-hidden="true">${ic}</span><span><small>${T(lib)}</small><b>${esc(x.t)}</b>${extra?`<small>${extra}</small>`:""}</span><span class="km">${fmtD(x.d)}</span><span class="modes">${modes(x.d).map(m=>`<span class="mode">${m}</span>`).join("")}<button class="voir" data-ll="${x.lat},${x.lon}">voir</button></span></li>`:"";
+ const row=(ic,bg,lib,x,extra)=>x?`<li><span class="ic" style="background:${bg}" aria-hidden="true">${ic}</span><span><small>${esc(T(lib))}</small><b>${esc(x.t)}</b>${extra?`<small>${esc(extra)}</small>`:""}</span><span class="km">${fmtD(x.d)}</span><span class="modes">${modes(x.d).map(m=>`<span class="mode">${m}</span>`).join("")}<button class="voir" data-ll="${x.lat},${x.lon}">voir</button></span></li>`:"";
  const punch=dl<0.8?`La Loire est à ${fmtD(dl)} : la balade du soir est toute trouvée.`:dl<4?`La Loire est à ${fmtD(dl)} : un petit tour à vélo et vous y êtes.`:`La Loire est à ${fmtD(dl)}. Ici, c'est plutôt ${c&&["Coullons","Cerdon","Isdes","Vannes-sur-Cosson","Viglain","Villemurlin","Saint-Florent-le-Jeune","Autry-le-Châtel","Cernoy-en-Berry"].includes(c.n)?"forêts et étangs de Sologne":c&&c.e==="B"?"bocage et canaux":"campagne et forêts"}.`;
  const ec0=ecM[0];
  const phr=ec0?(ec0.d*1.3<=1.2?"L'école est à quelques minutes à pied.":ec0.d*1.3<=4?"L'école se rejoint vite à vélo ou en voiture.":"L'école la plus proche demande un trajet : pensez au car scolaire Rémi."):"";
@@ -956,7 +968,7 @@ function analyse(lat,lon,label){if(!map)ensureMap();const c=communeAt(lat,lon);d
  const tuile=(id,ic,lib,val,sub)=>{const t=TH.find(x=>x[0]===id);return val?`<button data-go="th-${id}" style="--tc:${t[3]}"><span class="bi" aria-hidden="true">${ic}</span><small>${T(lib)}</small><b>${esc(val)}</b>${sub?`<span class="v">${sub}</span>`:""}</button>`:""};
  const dv=c&&c.dvf||[];
  $('#resultats').innerHTML=`<div class="res-tete" data-src="auto" data-lbl="Automatique : calculé sur les données publiques">
-  <h3>${esc(label)}</h3><div class="ou">${c?`${c.n} · ${EPCI[c.e].nom} · ${fmtN(c.p)} habitants`:""}</div>
+  <h3>${esc(label)}</h3><div class="ou">${c?`${esc(c.n)} · ${esc(EPCI[c.e].nom)} · ${fmtN(c.p)} habitants`:""}</div>
   <div class="punch">${punch} ${phr}</div></div>
   <div class="bref" aria-label="L'essentiel en un coup d'œil">
    ${tuile("enfants","🎒","École",ec0&&ec0.t,ec0&&best(ec0.d))}
@@ -1029,7 +1041,7 @@ function statsHTML(c){const ly=c.ly||[],d=c.dvf||[],li=[];
  if(c.dpe&&c.dpe[0]>=30)li.push(r("🌡","Performance énergétique des logements diagnostiqués",`${Math.round(c.dpe[2]/c.dpe[0]*100)} % classés A, B ou C · ${Math.round(c.dpe[1]/c.dpe[0]*100)} % classés F ou G`,`${fmtN(c.dpe[0])} DPE réalisés depuis juillet 2021 (ADEME) : les logements vendus ou loués, pas tout le parc`));
  if(c.fib!=null)li.push(r("📶","Fibre optique",`${c.fib} % des logements et locaux raccordables`,"Arcep, juin 2026"));
  if(c.eau)li.push(r("💧","Eau du robinet",c.eau[1]?"conforme au dernier contrôle sanitaire":"non conforme au dernier contrôle : voir le détail",`contrôle du ${c.eau[0].split("-").reverse().join("/")} · ${esc(c.eau[2])}`));
- if(c.rq&&c.rq.length)li.push(r("⚠","Risques recensés sur la commune",c.rq.join(", "),`Géorisques · à vérifier à l'adresse précise : <a href="https://www.georisques.gouv.fr/">georisques.gouv.fr</a>`));
+ if(c.rq&&c.rq.length)li.push(r("⚠","Risques recensés sur la commune",esc(c.rq.join(", ")),`Géorisques · à vérifier à l'adresse précise : <a href="https://www.georisques.gouv.fr/">georisques.gouv.fr</a>`));
  return `<div class="bloc" data-src="auto" data-lbl="Automatique : loyers, DVF, ADEME, Arcep, Hub'eau, Géorisques"><h3 style="font-family:Montserrat;font-size:.95rem">À ${esc(c.n)}</h3><ul class="near">${li.join("")}</ul></div>`}
 // ---------- fiche commune ----------
 function showCommune(c,zoom){if(!map)ensureMap();if(zoom)map.flyToBounds(L.geoJSON(c.g).getBounds().pad(.15),{duration:.8});
@@ -1319,7 +1331,7 @@ function ouvrirCmp(){const R=CMP.map(x=>({...x,v:calc(x.lat,x.lon)}));const best
   ["🤝 Associations à moins de 10 km",r=>r.v.assos+" associations",()=>"",r=>r.v.assos,0],
   ["🌊 La Loire",r=>"à "+fmtD(r.v.loire),()=>"",r=>r.v.loire,1]];
  const html=`<p class="fid">Les meilleures valeurs de chaque ligne sont surlignées en vert. Distances à vol d'oiseau majorées de 30 %, temps estimés.</p><div class="cmpwrap"><table class="cmp"><thead><tr><th></th>${R.map(r=>`<th>${esc(r.label)}<small>${r.v.c?esc(r.v.c.n):""}</small></th>`).join("")}</tr></thead><tbody>${lignes.map(([lib,a,b,val,min])=>{const B=best(val,min);return `<tr><th>${lib}</th>${R.map((r,i)=>`<td class="${B[i]?"top":""}"><b>${esc(a(r)||"—")}</b><small>${b(r)}</small></td>`).join("")}</tr>`}).join("")}</tbody></table></div>
- <p style="margin-top:12px"><button class="btn small" onclick="window.print()">Imprimer la comparaison</button></p>`;
+ <p style="margin-top:12px"><button class="btn small" type="button" data-imprimer>Imprimer la comparaison</button></p>`;
  const d=dialogue('cmpDlg',LANG==="en"?"Side-by-side comparison":"Comparer les adresses",html);d.classList.add('imprimable')}
 
 /* ---------- journée type ---------- */
@@ -1340,7 +1352,7 @@ function majJournee(){if(!dernier||!$('#jOut'))return;const v=calc(dernier.lat,d
  $('#jOut').innerHTML=L.map(x=>`<li><span class="ji">${x[0]}</span><b>${x[1]}</b><span>${esc(x[2])}</span></li>`).join("")}
 
 /* ---------- ici ou là-bas ---------- */
-let LOYFR=null;function chargeLoy(){return LOYFR?Promise.resolve(LOYFR):fetch('loyers_fr.json').then(r=>r.json()).then(d=>LOYFR=d.map(x=>({i:x[0],n:x[1],d:x[2],l:x[3],k:nrm(x[1])})))}
+let LOYFR=null;function chargeLoy(){return LOYFR?Promise.resolve(LOYFR):fetch('loyers_fr.json').then(r=>r.json()).then(x=>sain(x)).then(d=>LOYFR=d.map(x=>({i:x[0],n:x[1],d:x[2],l:x[3],k:nrm(x[1])})))}
 function ilbHTML(){return `<div class="bloc ilb"><h3>${T("Ici ou là-bas ?")}</h3><p class="fid" style="margin:0 0 6px">Comparez avec la commune où vous vivez aujourd'hui : loyer d'une maison, d'après la même carte des loyers de l'État pour toute la France.</p>
  <div class="ilbsearch"><input id="ilbQ" type="search" autocomplete="off" placeholder="Votre commune actuelle (ex. Créteil)" aria-label="Votre commune actuelle"><ul id="ilbL" class="ac" hidden></ul></div><div id="ilbR"></div></div>`}
 function ilbBranche(){const q=$('#ilbQ');if(!q)return;const ul=$('#ilbL');const o=LS.get('pg-orig',null);if(o){q.value=o.n;ilbCalc(o)}
@@ -1361,7 +1373,7 @@ function assosHTML(){if(!dernier||!D.assos)return "";const L=assosAutour(dernier
  <div class="achips">${Object.keys(ACAT).filter(k=>n[k]).map(k=>`<button data-ac="${k}">${ACAT[k][0]} ${ACAT[k][1]} <small>${n[k]}</small></button>`).join("")}</div><ul class="alist" id="aList"></ul>
  <p class="fid" style="margin:6px 0 0">Source : Répertoire national des associations (ministère de l'Intérieur), associations ayant fait une déclaration depuis 2016. Seuls le nom, le domaine et la commune sont affichés. Le plus simple pour s'inscrire : la mairie ou le forum des associations de la rentrée.</p></div>`}
 function assosBranche(){const box=$('.assos');if(!box)return;const L=assosAutour(dernier.lat,dernier.lon);const show=k=>{$$('.achips button').forEach(b=>b.classList.toggle('on',b.dataset.ac===k));
- $('#aList').innerHTML=L.filter(x=>x.a[1]===k).slice(0,12).map(x=>`<li><b>${x.a[5]?`<a href="${esc(x.a[5])}" target="_blank" rel="noopener">${esc(x.a[0])}</a>`:esc(x.a[0])}</b><small>${esc(x.a[2]?x.a[2]+" · ":"")}${esc(nomC(x.a[3]))}</small></li>`).join("")};
+ $('#aList').innerHTML=L.filter(x=>x.a[1]===k).slice(0,12).map(x=>`<li><b>${lienOK(x.a[5])?`<a href="${esc(x.a[5])}" target="_blank" rel="noopener">${esc(x.a[0])}</a>`:esc(x.a[0])}</b><small>${esc(x.a[2]?x.a[2]+" · ":"")}${esc(nomC(x.a[3]))}</small></li>`).join("")};
  $$('.achips button').forEach(b=>b.onclick=()=>show(b.dataset.ac));const f=$('.achips button');if(f)show(f.dataset.ac)}
 
 /* ---------- mode enfants ---------- */
