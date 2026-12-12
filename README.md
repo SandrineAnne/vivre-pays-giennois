@@ -4,7 +4,7 @@ Prototype de démonstration d'un portail d'accueil des nouveaux salariés du Pay
 
 Le visiteur tape sa future adresse : écoles et collège de secteur, santé, commerces, transports, temps de trajet, balades, sorties, entreprises qui recrutent et prix du logement s'affichent, chacun avec sa source.
 
-> **Gestionnaires** : le mode d'emploi complet (suivi de chaque nuit, ce qu'il faut tenir à jour, limites, coûts) est dans [GUIDE-GESTIONNAIRE.md](GUIDE-GESTIONNAIRE.md). Il n'est pas visible sur le site.
+> **Gestionnaires** : le mode d'emploi complet (suivi de chaque nuit, ce qu'il faut tenir à jour, limites, coûts) est dans [GUIDE-GESTIONNAIRE.md](GUIDE-GESTIONNAIRE.md). Pendant la phase de démonstration, l'onglet « Coulisses » du site le montre aussi, pour mesurer ce que permet l'outil et ce qu'il reste à faire au porteur ; il sera retiré à la mise en service (le site public ne garde alors que les mentions légales et les sources).
 
 ## Comment ça marche
 
