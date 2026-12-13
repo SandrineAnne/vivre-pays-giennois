@@ -74,6 +74,8 @@ LIBELLES = {
     "ft_off": "Chiffres de l'emploi du bassin (France Travail)",
     "offres": "Offres d'emploi détaillées (France Travail)",
     "sante": "Professionnels et lieux de santé (Assurance maladie, FINESS)",
+    "carbu": "Prix des carburants (prix-carburants.gouv.fr)",
+    "dae": "Défibrillateurs (Géo'DAE)",
     "controle": "Contrôle avant publication",
 }
 
