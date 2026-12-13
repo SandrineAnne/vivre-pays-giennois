@@ -8,9 +8,9 @@
    "maj": "2026-12-13",
    "suite": 0,
    "chg": {
-    "ajouts": 3,
-    "retraits": 12,
-    "modifs": 5
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
    }
   },
   "ft_ag": {
@@ -30,14 +30,14 @@
    "lib": "Entreprises qui recrutent (France Travail)",
    "essai": "2026-12-13",
    "vu": true,
-   "ok": false,
-   "maj": "2026-12-12",
-   "suite": 1,
-   "chg": null,
-   "jour_echec": "2026-12-13",
-   "raison": "La source a refusé : trop de demandes à la fois.",
-   "consigne": "Rien à faire : ça se règle seul la nuit suivante.",
-   "detail": "lbb : HTTP Error 429: Too Many Requests ; version de la veille gardée"
+   "ok": true,
+   "maj": "2026-12-13",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 2
+   }
   },
   "ft_ev": {
    "lib": "Événements emploi (France Travail)",
@@ -95,7 +95,7 @@
    "maj": "2026-12-13",
    "suite": 0,
    "chg": {
-    "ajouts": 25,
+    "ajouts": 0,
     "retraits": 0,
     "modifs": 0
    }
@@ -108,12 +108,12 @@
    "maj": "2026-12-13",
    "suite": 0,
    "chg": {
-    "ajouts": 82,
-    "retraits": 22,
+    "ajouts": 0,
+    "retraits": 0,
     "modifs": 0
    }
   }
  },
- "nuit": "2026-12-13T17:26Z",
+ "nuit": "2026-12-13T18:06Z",
  "corrections": []
 }
