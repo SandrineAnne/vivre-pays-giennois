@@ -2,23 +2,23 @@
  "sources": {
   "tourisme": {
    "lib": "Sorties, balades et lieux (DATAtourisme)",
-   "essai": "2026-12-12",
+   "essai": "2026-12-13",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-12",
+   "maj": "2026-12-13",
    "suite": 0,
    "chg": {
-    "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
+    "ajouts": 3,
+    "retraits": 12,
+    "modifs": 5
    }
   },
   "ft_ag": {
    "lib": "Agences France Travail",
-   "essai": "2026-12-12",
+   "essai": "2026-12-13",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-12",
+   "maj": "2026-12-13",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -28,23 +28,23 @@
   },
   "ft_lbb": {
    "lib": "Entreprises qui recrutent (France Travail)",
-   "essai": "2026-12-12",
+   "essai": "2026-12-13",
    "vu": true,
-   "ok": true,
+   "ok": false,
    "maj": "2026-12-12",
-   "suite": 0,
-   "chg": {
-    "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
-   }
+   "suite": 1,
+   "chg": null,
+   "jour_echec": "2026-12-13",
+   "raison": "La source a refusé : trop de demandes à la fois.",
+   "consigne": "Rien à faire : ça se règle seul la nuit suivante.",
+   "detail": "lbb : HTTP Error 429: Too Many Requests ; version de la veille gardée"
   },
   "ft_ev": {
    "lib": "Événements emploi (France Travail)",
-   "essai": "2026-12-12",
+   "essai": "2026-12-13",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-12",
+   "maj": "2026-12-13",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -54,10 +54,10 @@
   },
   "ft_off": {
    "lib": "Chiffres de l'emploi du bassin (France Travail)",
-   "essai": "2026-12-12",
+   "essai": "2026-12-13",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-12",
+   "maj": "2026-12-13",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -67,27 +67,53 @@
   },
   "controle": {
    "lib": "Contrôle avant publication",
-   "essai": "2026-12-12",
+   "essai": "2026-12-13",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-12",
+   "maj": "2026-12-13",
    "suite": 0,
    "chg": null
   },
   "sante": {
    "lib": "Professionnels et lieux de santé (Assurance maladie, FINESS)",
-   "essai": "2026-12-12",
+   "essai": "2026-12-13",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-12",
+   "maj": "2026-12-13",
    "suite": 0,
    "chg": {
     "ajouts": 0,
     "retraits": 0,
     "modifs": 0
    }
+  },
+  "carbu": {
+   "lib": "Prix des carburants (prix-carburants.gouv.fr)",
+   "essai": "2026-12-13",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-13",
+   "suite": 0,
+   "chg": {
+    "ajouts": 25,
+    "retraits": 0,
+    "modifs": 0
+   }
+  },
+  "dae": {
+   "lib": "Défibrillateurs (Géo'DAE)",
+   "essai": "2026-12-13",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-13",
+   "suite": 0,
+   "chg": {
+    "ajouts": 82,
+    "retraits": 22,
+    "modifs": 0
+   }
   }
  },
- "nuit": "2026-12-12T18:38Z",
+ "nuit": "2026-12-13T17:26Z",
  "corrections": []
 }
