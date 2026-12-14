@@ -2,23 +2,23 @@
  "sources": {
   "tourisme": {
    "lib": "Sorties, balades et lieux (DATAtourisme)",
-   "essai": "2026-12-13",
+   "essai": "2026-12-14",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-13",
+   "maj": "2026-12-14",
    "suite": 0,
    "chg": {
     "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
+    "retraits": 6,
+    "modifs": 2
    }
   },
   "ft_ag": {
    "lib": "Agences France Travail",
-   "essai": "2026-12-13",
+   "essai": "2026-12-14",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-13",
+   "maj": "2026-12-14",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -28,36 +28,36 @@
   },
   "ft_lbb": {
    "lib": "Entreprises qui recrutent (France Travail)",
-   "essai": "2026-12-13",
+   "essai": "2026-12-14",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-13",
+   "maj": "2026-12-14",
    "suite": 0,
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 2
+    "modifs": 1
    }
   },
   "ft_ev": {
    "lib": "Événements emploi (France Travail)",
-   "essai": "2026-12-13",
+   "essai": "2026-12-14",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-13",
+   "maj": "2026-12-14",
    "suite": 0,
    "chg": {
-    "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
+    "ajouts": 1,
+    "retraits": 5,
+    "modifs": 2
    }
   },
   "ft_off": {
    "lib": "Chiffres de l'emploi du bassin (France Travail)",
-   "essai": "2026-12-13",
+   "essai": "2026-12-14",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-13",
+   "maj": "2026-12-14",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -67,19 +67,19 @@
   },
   "controle": {
    "lib": "Contrôle avant publication",
-   "essai": "2026-12-13",
+   "essai": "2026-12-14",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-13",
+   "maj": "2026-12-14",
    "suite": 0,
    "chg": null
   },
   "sante": {
    "lib": "Professionnels et lieux de santé (Assurance maladie, FINESS)",
-   "essai": "2026-12-13",
+   "essai": "2026-12-14",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-13",
+   "maj": "2026-12-14",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -89,23 +89,23 @@
   },
   "carbu": {
    "lib": "Prix des carburants (prix-carburants.gouv.fr)",
-   "essai": "2026-12-13",
+   "essai": "2026-12-14",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-13",
+   "maj": "2026-12-14",
    "suite": 0,
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 0
+    "modifs": 8
    }
   },
   "dae": {
    "lib": "Défibrillateurs (Géo'DAE)",
-   "essai": "2026-12-13",
+   "essai": "2026-12-14",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-13",
+   "maj": "2026-12-14",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -114,6 +114,6 @@
    }
   }
  },
- "nuit": "2026-12-13T18:06Z",
+ "nuit": "2026-12-14T19:45Z",
  "corrections": []
 }
