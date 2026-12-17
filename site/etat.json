@@ -9,8 +9,8 @@
    "suite": 0,
    "chg": {
     "ajouts": 0,
-    "retraits": 2,
-    "modifs": 1
+    "retraits": 0,
+    "modifs": 0
    }
   },
   "ft_ag": {
@@ -30,14 +30,14 @@
    "lib": "Entreprises qui recrutent (France Travail)",
    "essai": "2026-12-17",
    "vu": true,
-   "ok": true,
+   "ok": false,
    "maj": "2026-12-17",
-   "suite": 0,
-   "chg": {
-    "ajouts": 0,
-    "retraits": 0,
-    "modifs": 15
-   }
+   "suite": 1,
+   "chg": null,
+   "jour_echec": "2026-12-17",
+   "raison": "La source a refusé : trop de demandes à la fois.",
+   "consigne": "Rien à faire : ça se règle seul la nuit suivante.",
+   "detail": "lbb : HTTP Error 429: Too Many Requests ; version de la veille gardée"
   },
   "ft_ev": {
    "lib": "Événements emploi (France Travail)",
@@ -47,8 +47,8 @@
    "maj": "2026-12-17",
    "suite": 0,
    "chg": {
-    "ajouts": 1,
-    "retraits": 2,
+    "ajouts": 0,
+    "retraits": 0,
     "modifs": 0
    }
   },
@@ -95,9 +95,9 @@
    "maj": "2026-12-17",
    "suite": 0,
    "chg": {
-    "ajouts": 6,
+    "ajouts": 0,
     "retraits": 0,
-    "modifs": 15
+    "modifs": 0
    }
   },
   "dae": {
@@ -112,8 +112,21 @@
     "retraits": 0,
     "modifs": 0
    }
+  },
+  "entr": {
+   "lib": "Entreprises du territoire (SIRENE, Insee)",
+   "essai": "2026-12-17",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-17",
+   "suite": 0,
+   "chg": {
+    "ajouts": 3110,
+    "retraits": 0,
+    "modifs": 0
+   }
   }
  },
- "nuit": "2026-12-17T10:12Z",
+ "nuit": "2026-12-17T10:21Z",
  "corrections": []
 }
