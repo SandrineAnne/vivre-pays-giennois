@@ -76,6 +76,7 @@ LIBELLES = {
     "sante": "Professionnels et lieux de santé (Assurance maladie, FINESS)",
     "carbu": "Prix des carburants (prix-carburants.gouv.fr)",
     "dae": "Défibrillateurs (Géo'DAE)",
+    "entr": "Entreprises du territoire (SIRENE, Insee)",
     "controle": "Contrôle avant publication",
 }
 

@@ -66,6 +66,11 @@ jobs:
         continue-on-error: true
         run: python3 robot/maj_pratique.py site/data.json
 
+      - name: Entreprises du territoire (répertoire SIRENE)
+        id: entreprises
+        continue-on-error: true
+        run: python3 robot/maj_entreprises.py site/data.json site/entreprises.json
+
       - name: Offres d'emploi détaillées (quand France Travail aura accordé l'accès)
         id: offres
         if: ${{ vars.FT_OFFRES == 'oui' }}
