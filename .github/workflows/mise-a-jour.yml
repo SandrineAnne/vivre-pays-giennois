@@ -126,7 +126,7 @@ jobs:
             # Si quelqu'un a modifié le dépôt pendant la mise à jour : se remettre à jour, puis réessayer.
             for essai in 1 2 3; do
               git push && exit 0
-              git pull --rebase || { git rebase --abort; break; }
+              git pull --rebase -X theirs || { git rebase --abort; break; }   # en cas de collision, garder les données de ce passage (les plus récentes)
               sleep $((essai * 5))
             done
             echo "Impossible d'enregistrer les données du jour : le dépôt a changé en même temps." >&2

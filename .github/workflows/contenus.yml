@@ -82,7 +82,7 @@ jobs:
           fi
           for essai in 1 2 3; do
             git push && exit 0
-            git pull --rebase || { git rebase --abort; break; }
+            git pull --rebase -X theirs || { git rebase --abort; break; }   # en cas de collision, garder les données de ce passage (les plus récentes)
             sleep $((essai * 5))
           done
           echo "Impossible d'enregistrer : le dépôt a changé en même temps." >&2
