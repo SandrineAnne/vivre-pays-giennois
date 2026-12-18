@@ -13,6 +13,9 @@ dans le document Grist « Vivre dans le Pays Giennois — contenus du site » : 
 - **Dans Grist, on écrit ; le robot publie.** Chaque heure, il relit le document, contrôle chaque valeur
   et met le site à jour (moins d'une heure). Pour publier tout de suite : onglet **Actions** du dépôt →
   « Contenus (Grist) et publication » → **Run workflow**.
+- **La colonne « Contrôle »** dit, dès la saisie, ce que le robot fera de la ligne : ✔ conforme (en ligne
+  dans l'heure), ⚠ à vérifier (anglais manquant, lien refusé…), ⛔ refusé (mise en forme, texte trop long,
+  position manquante). Pas besoin d'aller sur GitHub pour savoir si une modification passera.
 - **On ne peut pas casser le site depuis Grist.** Un texte refusé (mise en forme, lien qui ne commence pas
   par https://, texte trop long) est écarté et signalé dans le récapitulatif ; le texte déjà en ligne reste.
 - **Ce qui est verrouillé** : la colonne « Emplacement » des textes et le nom des communes (ils relient la

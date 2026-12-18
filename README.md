@@ -12,6 +12,10 @@ Le visiteur tape sa future adresse : écoles et collège de secteur, santé, com
 - `robot/` : trois scripts Python (bibliothèque standard seulement) qui relisent chaque nuit les sources ouvertes.
 - `.github/workflows/mise-a-jour.yml` : chaque nuit, GitHub lance les scripts, enregistre les données du jour et publie le site sur GitHub Pages. Si une source ne répond pas, la version de la veille est gardée et le bilan de la nuit (`site/etat.json`) l'indique dans le récapitulatif de la nuit (onglet **Actions**).
 
+## Modifier les textes sans code
+
+Textes du site, phrases des communes, dates des rencontres, contacts et histoires insolites se modifient dans [le document Grist des contenus](https://docs.getgrist.com/o1oXaWghdywr/Vivre-dans-le-Pays-Giennois-contenus-du-site), comme dans un tableur. La colonne « Contrôle » dit tout de suite si la saisie sera publiée ; le site est mis à jour dans l'heure (onglet Actions → « Contenus (Grist) et publication » → Run workflow pour publier tout de suite). Une saisie refusée ne casse jamais le site. Détail dans [GUIDE-GESTIONNAIRE.md](GUIDE-GESTIONNAIRE.md).
+
 ## Être prévenu quand des données ne sont plus mises à jour
 
 Chaque nuit, le robot écrit un bilan source par source (mise à jour ou non, pourquoi, que faire), visible dans l'onglet **Actions** du dépôt (récapitulatif de chaque nuit). Si une même source échoue **deux nuits de suite**, il ouvre une fiche « Données non mises à jour » dans l'onglet **Issues**, la tient à jour, puis la ferme seule quand tout est revenu.
