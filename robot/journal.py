@@ -12,7 +12,7 @@ En ligne de commande (utilisé par la tâche de nuit) :
 """
 import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
-SECRETS = ("DATATOURISME_KEY", "FT_CLIENT_ID", "FT_CLIENT_SECRET", "GITHUB_TOKEN", "GH_TOKEN")
+SECRETS = ("DATATOURISME_KEY", "FT_CLIENT_ID", "FT_CLIENT_SECRET", "GRIST_KEY", "GITHUB_TOKEN", "GH_TOKEN")
 
 
 def secret(nom):
@@ -77,6 +77,7 @@ LIBELLES = {
     "carbu": "Prix des carburants (prix-carburants.gouv.fr)",
     "dae": "Défibrillateurs (Géo'DAE)",
     "entr": "Entreprises du territoire (SIRENE, Insee)",
+    "contenus": "Textes, rencontres et contacts (Grist)",
     "controle": "Contrôle avant publication",
 }
 
@@ -84,6 +85,9 @@ LIBELLES = {
 def expliquer(texte):
     """Traduit un message technique en raison compréhensible + consigne pour le gestionnaire."""
     t = (texte or "").lower()
+    if "grist" in t and ("401" in t or "403" in t or "404" in t):
+        return ("Le document Grist des contenus n'est plus lisible par le robot (partage public retiré, document déplacé ou supprimé).",
+                "Dans Grist : Partager → « Accès public » en lecture ; ou corriger l'identifiant du document dans contenus-grist.json.")
     if "429" in t or "too many" in t:
         return ("La source a refusé : trop de demandes à la fois.",
                 "Rien à faire : ça se règle seul la nuit suivante.")
@@ -148,7 +152,7 @@ def additionner(*cs):
     return {k: sum(c.get(k, 0) for c in cs if c) for k in ("ajouts", "retraits", "modifs")}
 
 
-def noter(dossier, cle, ok, raison=None, chg=None):
+def noter(dossier, cle, ok, raison=None, chg=None, avert=None):
     E = lire(dossier)
     jour = time.strftime("%Y-%m-%d")
     s = E.setdefault("sources", {}).setdefault(cle, {})
@@ -161,6 +165,10 @@ def noter(dossier, cle, ok, raison=None, chg=None):
             s["chg"] = chg
         for k in ("raison", "consigne", "detail", "jour_echec"):
             s.pop(k, None)
+        if avert:
+            s["avert"] = [assainir(str(a))[:200] for a in avert][:12]
+        else:
+            s.pop("avert", None)
     else:
         # une seule nuit comptée même si la tâche est relancée plusieurs fois le même jour
         if s.get("jour_echec") != jour:

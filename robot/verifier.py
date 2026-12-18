@@ -65,11 +65,11 @@ def verifier_page(nom="index.html"):
     for n, (debut, code) in enumerate(scripts, 1):
         attrs = re.match(r"<script(\s[^>]*)?>", html[debut:]).group(1) or ""
         ligne0 = html.count("\n", 0, debut) + 1
-        if "ld+json" in attrs:
+        if "json" in attrs:
             try:
                 json.loads(code)
             except ValueError as err:
-                problemes.append(f"{nom}, ligne {ligne0} : bloc de description (JSON) abîmé ({err})")
+                problemes.append(f"{nom}, ligne {ligne0} : bloc de données (JSON) abîmé ({err})")
             continue
         if node is None or not code.strip():
             continue

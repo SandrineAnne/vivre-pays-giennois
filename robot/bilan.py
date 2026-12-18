@@ -35,7 +35,8 @@ lignes = [f"## {nom} — bilan de la nuit du {dfr(E.get('nuit', '')[:10])}", "",
           "|---|---|---|---|---|---|---|"]
 for k, v in sorted(S.items(), key=lambda kv: kv[1].get("ok", False)):
     if v.get("ok"):
-        lignes.append(f"| {v['lib']} | ✔ à jour | {chg_txt(v.get('chg'))} | {dfr(v.get('maj'))} | | | |")
+        av = v.get("avert") or []
+        lignes.append(f"| {v['lib']} | ✔ à jour | {chg_txt(v.get('chg'))} | {dfr(v.get('maj'))} | | {('⚠ ' + ' ; '.join(av)).replace('|', '/') if av else ''} | {'Corriger dans Grist : la correction passera dans l’heure.' if av else ''} |")
     else:
         n = v.get("suite", 1)
         lignes.append(f"| {v['lib']} | ⚠ non mise à jour | | {dfr(v.get('maj'))} | {n} nuit{'s' if n > 1 else ''} "

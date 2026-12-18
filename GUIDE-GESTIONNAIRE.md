@@ -5,6 +5,32 @@ site : les visiteurs n'y voient que les mentions légales et les sources (lien e
 
 Site : https://sandrineanne.github.io/vivre-pays-giennois/
 
+## Modifier les textes sans code (Grist)
+
+Textes du site, phrases des communes, dates des rencontres, contacts et histoires insolites se modifient
+dans le document Grist « Vivre dans le Pays Giennois — contenus du site » : https://docs.getgrist.com/o1oXaWghdywr/Vivre-dans-le-Pays-Giennois-contenus-du-site
+
+- **Dans Grist, on écrit ; le robot publie.** Chaque heure, il relit le document, contrôle chaque valeur
+  et met le site à jour (moins d'une heure). Pour publier tout de suite : onglet **Actions** du dépôt →
+  « Contenus (Grist) et publication » → **Run workflow**.
+- **On ne peut pas casser le site depuis Grist.** Un texte refusé (mise en forme, lien qui ne commence pas
+  par https://, texte trop long) est écarté et signalé dans le récapitulatif ; le texte déjà en ligne reste.
+- **Ce qui est verrouillé** : la colonne « Emplacement » des textes et le nom des communes (ils relient la
+  ligne au site) ; on ne supprime pas de ligne dans ces deux tables. Pour enlever une pastille, vider le texte.
+- **Anglais** : chaque table a sa colonne. Vide, la version anglaise affiche le français.
+- **Rencontres** : une ligne par date ; elle disparaît du site le lendemain.
+- **Contacts** : fonctions et adresses de service seulement, jamais un nom ni une adresse personnelle. Le
+  premier contact coché « Reçoit les messages du site » reçoit le formulaire et les signalements d'erreur.
+- **Accès** : le MEPAG invite les éditeurs par courriel (Partager → rôle Éditeur). Le document reste en
+  lecture publique pour que le robot le lise : il ne contient que ce qui est déjà sur le site.
+- **Gratuit, avec des limites largement suffisantes** (offre gratuite de Grist en ligne, décembre 2026) :
+  5 000 lignes par document (le nôtre en a une centaine), 5 000 appels par jour (le robot en fait environ 125),
+  historique de 30 jours. **Deux éditeurs invités gratuits par document** : au-delà, espace d'équipe ou offre
+  payante. L'offre peut changer : le site ne dépend jamais de Grist pour s'afficher, et le document se
+  déménage (menu ⋯ → Télécharger → .grist, import dans une autre instance, puis changer `serveur` et `doc`
+  dans `contenus-grist.json`).
+- **Historique** : Grist garde chaque version (menu ⋯ → Historique du document) ; GitHub aussi.
+
 ## Suivre le site au quotidien
 
 - **Bilan de chaque nuit** : onglet **Actions** du dépôt → dernière exécution « Mise à jour des données

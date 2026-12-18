@@ -71,6 +71,13 @@ jobs:
         continue-on-error: true
         run: python3 robot/maj_entreprises.py site/data.json site/entreprises.json
 
+      - name: Textes, rencontres et contacts tenus dans Grist (si contenus-grist.json est rempli)
+        id: contenus
+        continue-on-error: true
+        env:
+          GRIST_KEY: ${{ secrets.GRIST_KEY }}
+        run: python3 robot/maj_contenus.py site
+
       - name: Offres d'emploi détaillées (quand France Travail aura accordé l'accès)
         id: offres
         if: ${{ vars.FT_OFFRES == 'oui' }}
@@ -110,7 +117,7 @@ jobs:
         run: |
           git config user.name "robot-donnees"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/*.json
+          git add site/*.json site/index.html
           if [ -f robot/publication.json ]; then git add site/communes site/sitemap.xml site/robots.txt site/sw.js site/manifest.webmanifest site/index.html; fi
           if git diff --cached --quiet; then
             echo "Aucune donnée nouvelle."
