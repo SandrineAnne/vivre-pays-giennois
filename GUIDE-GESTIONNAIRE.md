@@ -7,6 +7,9 @@ Site : https://sandrineanne.github.io/vivre-pays-giennois/
 
 ## Modifier les textes sans code (Grist)
 
+👉 **Pas à pas illustré, sans jargon** (modifier un texte, annoncer une rencontre, lire la colonne Contrôle) :
+https://github.com/SandrineAnne/vivre-dans-un-territoire/blob/main/PAS-A-PAS-GRIST.md
+
 Textes du site, phrases des communes, dates des rencontres, contacts et histoires insolites se modifient
 dans le document Grist « Vivre dans le Pays Giennois — contenus du site » : https://docs.getgrist.com/o1oXaWghdywr/Vivre-dans-le-Pays-Giennois-contenus-du-site
 

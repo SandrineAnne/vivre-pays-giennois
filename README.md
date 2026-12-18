@@ -14,7 +14,7 @@ Le visiteur tape sa future adresse : écoles et collège de secteur, santé, com
 
 ## Modifier les textes sans code
 
-Textes du site, phrases des communes, dates des rencontres, contacts et histoires insolites se modifient dans [le document Grist des contenus](https://docs.getgrist.com/o1oXaWghdywr/Vivre-dans-le-Pays-Giennois-contenus-du-site), comme dans un tableur. La colonne « Contrôle » dit tout de suite si la saisie sera publiée ; le site est mis à jour dans l'heure (onglet Actions → « Contenus (Grist) et publication » → Run workflow pour publier tout de suite). Une saisie refusée ne casse jamais le site. Détail dans [GUIDE-GESTIONNAIRE.md](GUIDE-GESTIONNAIRE.md).
+Textes du site, phrases des communes, dates des rencontres, contacts et histoires insolites se modifient dans [le document Grist des contenus](https://docs.getgrist.com/o1oXaWghdywr/Vivre-dans-le-Pays-Giennois-contenus-du-site), comme dans un tableur. La colonne « Contrôle » dit tout de suite si la saisie sera publiée ; le site est mis à jour dans l'heure (onglet Actions → « Contenus (Grist) et publication » → Run workflow pour publier tout de suite). Une saisie refusée ne casse jamais le site. Détail dans [GUIDE-GESTIONNAIRE.md](GUIDE-GESTIONNAIRE.md) et dans le [pas à pas illustré](https://github.com/SandrineAnne/vivre-dans-un-territoire/blob/main/PAS-A-PAS-GRIST.md).
 
 ## Être prévenu quand des données ne sont plus mises à jour
 
