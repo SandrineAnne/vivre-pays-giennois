@@ -5,12 +5,14 @@ Les seuils viennent de data.json → cfg.controle (calculés par construire.py �
 
 Usage : python3 verifier.py site/
 
-Vérifie que les fichiers de données sont lisibles et complets. Si un fichier est abîmé
+Vérifie que les fichiers de données sont lisibles et complets, et que la page elle-même
+fonctionne encore après une modification faite à la main (crayon de GitHub) : scripts sans
+erreur de syntaxe, éléments indispensables présents. Si quelque chose est abîmé
 ou anormalement vide, le script sort en erreur : la tâche de nuit remet alors la version
 précédente (déjà publiée) et prévient le propriétaire du dépôt. Le site ne publie donc
 jamais de données cassées.
 """
-import json, os, re, sys
+import json, os, re, shutil, subprocess, sys, tempfile
 
 DANGER = re.compile(r"<[a-zA-Z/!?]|^\s*(javascript:|vbscript:|data:[a-z0-9.+-]*[/;,]|file:/)", re.I)   # « << Nom >> » reste permis
 
@@ -37,6 +39,54 @@ def lire(nom):
     except (OSError, ValueError) as err:
         problemes.append(f"{nom} illisible ({err})")
         return None
+
+
+def verifier_page(nom="index.html"):
+    """Filet de sécurité des modifications à la main : la page doit toujours fonctionner.
+
+    Une virgule ou un guillemet de travers dans un texte suffit à bloquer tout le script de la
+    page (page blanche). On relit donc chaque script de la page avec Node.js (présent sur les
+    machines de GitHub) ; en cas d'erreur, rien n'est publié et le message dit où regarder.
+    """
+    chemin = os.path.join(dossier, nom)
+    try:
+        html = open(chemin, encoding="utf-8").read()
+    except OSError as err:
+        problemes.append(f"{nom} illisible ({err})")
+        return
+    if "</html>" not in html.lower()[-400:]:
+        problemes.append(f"{nom} : la fin de la page manque (fichier coupé ?)")
+    for marque, quoi in (('id="qHero"', "la recherche d'adresse de l'accueil"), ('class="onglets"', "le menu")):
+        if marque not in html:
+            problemes.append(f"{nom} : {quoi} a disparu ({marque} introuvable)")
+    node = shutil.which("node")
+    scripts = [(m.start(), m.group(2)) for m in re.finditer(r"<script(\s[^>]*)?>(.*?)</script>", html, re.S | re.I)
+               if not re.search(r"\bsrc=", m.group(1) or "")]
+    for n, (debut, code) in enumerate(scripts, 1):
+        attrs = re.match(r"<script(\s[^>]*)?>", html[debut:]).group(1) or ""
+        ligne0 = html.count("\n", 0, debut) + 1
+        if "ld+json" in attrs:
+            try:
+                json.loads(code)
+            except ValueError as err:
+                problemes.append(f"{nom}, ligne {ligne0} : bloc de description (JSON) abîmé ({err})")
+            continue
+        if node is None or not code.strip():
+            continue
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+            f.write(code)
+        r = subprocess.run([node, "--check", f.name], capture_output=True, text=True)
+        os.unlink(f.name)
+        if r.returncode:
+            m = re.search(r":(\d+)\n", r.stderr)
+            ligne = ligne0 + int(m.group(1)) - 1 if m else ligne0
+            extrait = html.splitlines()[ligne - 1].strip()[:90] if ligne <= html.count("\n") + 1 else ""
+            cause = next((l for l in r.stderr.splitlines() if "Error" in l), "erreur de syntaxe")
+            problemes.append(f"{nom}, ligne {ligne} : le script de la page est cassé ({cause.strip()}). "
+                             f"Près de : « {extrait} ». Souvent un guillemet ou une virgule en trop ou en moins "
+                             f"dans un texte modifié.")
+    if node is None:
+        print("(Node.js absent : la syntaxe des scripts de la page n'a pas été vérifiée.)")
 
 
 D = lire("data.json")
@@ -66,9 +116,13 @@ if os.path.exists(os.path.join(dossier, "emploi.json")):
     if E is not None and not E.get("of"):
         problemes.append("emploi.json : aucune offre")
 
+verifier_page()
+
 if problemes:
-    print("Contrôle échoué :")
+    print("Contrôle échoué : rien n'a été publié, le site en ligne reste tel qu'il était.")
     for p in problemes:
         print(" -", p)
+    print("Que faire : corriger la ligne indiquée, ou annuler la dernière modification "
+          "(onglet Code → Commits → la modification → « Revert »).")
     sys.exit(1)
-print("Contrôle réussi : toutes les données sont lisibles et complètes.")
+print("Contrôle réussi : la page fonctionne et toutes les données sont lisibles et complètes.")

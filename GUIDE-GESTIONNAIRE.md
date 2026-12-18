@@ -16,6 +16,11 @@ Site : https://sandrineanne.github.io/vivre-pays-giennois/
 - **Corrections locales** (lieu déplacé ou fermé, pas encore corrigé à la source) : fichier
   `site/corrections.json` (bouton ✏️ sur GitHub). Le bilan de la nuit indique quand une correction peut
   être retirée parce que la source officielle est à jour.
+- **Filet de sécurité des modifications** : un texte modifié à la main (crayon ✏️ de GitHub) est
+  contrôlé avant publication. Si la page ne fonctionne plus (guillemet ou virgule de travers, fichier
+  coupé), rien n'est publié : le site en ligne reste tel qu'il était, la tâche apparaît en rouge dans
+  l'onglet **Actions** avec la ligne à corriger, et GitHub prévient par courriel l'auteur de la
+  modification. Pour revenir en arrière : onglet **Code** → **Commits** → la modification → « Revert ».
 - **Mises à jour de sécurité** : une fois par mois au plus, GitHub propose une mise à jour des actions du
   robot (onglet **Pull requests**). Cliquer sur « Merge », puis vérifier que la nuit suivante est verte.
 
