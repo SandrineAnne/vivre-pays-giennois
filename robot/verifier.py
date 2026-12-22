@@ -111,6 +111,13 @@ lire("adresses.json")
 for facultatif in ("corrections.json", "etat.json", "loyers_fr.json"):
     if os.path.exists(os.path.join(dossier, facultatif)):
         lire(facultatif)
+if os.path.exists(os.path.join(dossier, "vie.json")):     # comparaison « avant / après » et « votre future nuit »
+    Vie = lire("vie.json")
+    if Vie is not None and not (((Vie.get("nuit") or {}).get("c")) and (Vie.get("arr") or {}).get("tot") and (Vie.get("bmo") or {}).get("bassins")):
+        problemes.append("vie.json : comparaison incomplète (relancer construire_vie.py)")
+    for f in ("lib/vie.js", "lib/vie.css"):
+        if not os.path.exists(os.path.join(dossier, f)):
+            problemes.append(f"{f} manque : la comparaison de l'accueil ne s'afficherait pas")
 if os.path.exists(os.path.join(dossier, "emploi.json")):
     E = lire("emploi.json")
     if E is not None and not E.get("of"):

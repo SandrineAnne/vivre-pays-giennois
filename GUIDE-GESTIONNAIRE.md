@@ -80,6 +80,8 @@ Référents, ambassadeurs, dates des rencontres, témoignages, quelques textes. 
 
 **Si une source tombe en panne** — Le site garde la dernière version valide et l'indique dans le bilan de la nuit (voir plus bas). Si la panne dure deux nuits, les gestionnaires du MEPAG reçoivent un courriel automatique.
 
+**Une fois par an** — Les données de la comparaison de l'accueil (loyers, lumière la nuit, garde d'enfants, métiers recherchés, nouveaux arrivants) sont refaites en une commande par la personne qui suit la partie technique : `construire_vie.py`, dans la skill. Sans cela, le site continue de fonctionner avec les chiffres de l'année affichée.
+
 **Peu de choses à tenir à la main** — Une dizaine de rubriques (référents, rencontres, témoignages, textes), à relire une fois par an.
 
 | Rubrique | Source publique | Mise à jour par la source | État |
