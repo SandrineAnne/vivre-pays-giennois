@@ -219,7 +219,7 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
        <fieldset><legend>Vous viendriez</legend><div class="vq-r"><label><input type="radio" name="vf" value="seul"><span>Seul(e)</span></label><label><input type="radio" name="vf" value="couple"><span>À deux</span></label><label><input type="radio" name="vf" value="famille"><span>En famille</span></label></div></fieldset>
       </div>
       <p class="vq-err" id="vqE" role="alert" hidden></p>
-      <div class="vq-go"><button class="btn" type="submit">Voir ce qui change</button><small>Loyer, nuits, emploi du conjoint, garde d'enfants. Vos réponses restent dans votre navigateur.</small></div>
+      <div class="vq-go"><button class="btn" type="submit">Voir ce qui change</button><button class="vq-nuit" type="button" data-nuit><span aria-hidden="true">🌙</span><span>Votre future nuit</span></button><small>Loyer, nuits, emploi du conjoint, garde d'enfants. Vos réponses restent dans votre navigateur.</small></div>
     </form>
     <p class="h-sec"><span class="h-dj">Vous avez déjà une adresse en tête ?</span> <span class="h-plus" data-c="accueil.accroche_suite">Tapez une adresse : écoles, collège de secteur, santé, commerces et temps de trajet s'affichent, chacun avec sa source.</span></p>
     <div class="hsearch" role="search">
@@ -239,6 +239,7 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
   </div>
 </section>
 <section id="vie" aria-labelledby="vieT" hidden></section>
+<section class="nuit" id="nuit" aria-labelledby="nuitT" data-src="auto" data-lbl="Automatique : satellite (Cerema)"><canvas id="ciel" aria-hidden="true"></canvas><div class="wrap" id="nuitC"></div><div class="n-sp" aria-hidden="true"></div><div class="n-fid"><div class="wrap"><p id="nuitF"></p></div></div></section>
 <section class="portes" aria-labelledby="portesT"><div class="wrap"><h2 id="portesT" data-c="accueil.parcours_titre">Par où commencer ?</h2><div class="portes-g">
  <button class="porte" type="button" id="porteDou"><span class="pn">1</span><b>Comparer avec chez vous</b><span>Votre loyer, vos nuits, l'emploi de votre moitié : ce qui change, chiffres publics à l'appui.</span><em>Comparer · 30 s →</em></button>
  <a class="porte" href="#ma-carte"><span class="pn">2</span><b>Choisir où vivre</b><span>Une adresse ou une commune : écoles, santé, commerces et trajets, sur la carte.</span><em>Explorer la carte →</em></a>
@@ -295,7 +296,6 @@ h1,h2{text-wrap:balance}p{text-wrap:pretty}
 .rappel{margin-top:30px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--sable);border-radius:18px;padding:20px 24px}.rappel b{display:block;font-family:Montserrat,sans-serif;color:var(--faience);font-size:1.1rem}.rappel span{color:var(--gris);font-size:.92rem}
 @media (prefers-color-scheme:dark){#composer,.cgo:not(.ghost),.rappel .btn{color:#0d1726}}@keyframes monte{from{opacity:0;transform:translateY(12px)}}@media (prefers-reduced-motion:reduce){.perso,.coeur{animation:none}}
 </style>
-<section class="nuit" id="nuit" aria-labelledby="nuitT" data-src="auto" data-lbl="Automatique : satellite (Cerema)"><canvas id="ciel" aria-hidden="true"></canvas><div class="wrap" id="nuitC"></div><div class="n-sp" aria-hidden="true"></div><div class="n-fid"><div class="wrap"><p id="nuitF"></p></div></div></section>
 <section class="pad" id="guide"><div class="wrap">
   <h2 data-c="accueil.questions_titre">Votre arrivée, en 5 questions</h2>
   <p class="lead" data-c="accueil.questions_intro">Deux minutes, pas de formulaire à rallonge : on vous prépare votre Pays Giennois sur mesure : trois communes qui correspondent à vos réponses (une première piste, à confirmer sur place) et une feuille de route d'installation. Rien n'est enregistré.</p>

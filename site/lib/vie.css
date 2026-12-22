@@ -83,3 +83,10 @@ html.nuit-on header.top,html.nuit-on .tabbar{--email:#070d22;--carte:#0a1230;--e
 html.nuit-on header.top nav.onglets a[aria-current="page"]{color:#0a1230}
 @media (prefers-reduced-motion:reduce){.v-bar i{animation:none}header.top,.tabbar{transition:none}}
 @media print{.nuit,.vq,.v-act,.v-ch,.v-a>div:last-child{display:none!important}.v-k{break-inside:avoid}}
+
+/* --- accès à la nuit : bouton de l'accueil et carte de la comparaison --- */
+.vq-nuit,.v-nb{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border-radius:999px;border:1.5px solid #ffd37a;color:#ffe2a8;font-weight:700;font-size:1rem;background:radial-gradient(circle at 18% 30%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 78% 24%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 62% 74%,#cfe0ff 0 1px,transparent 1.6px),radial-gradient(circle at 36% 80%,#fff 0 .8px,transparent 1.4px),linear-gradient(180deg,#070d22,#1b2555)}
+.vq-nuit:hover,.v-nb:hover{filter:brightness(1.3)}.vq-nuit:focus-visible,.v-nb:focus-visible{outline:3px solid #ffd37a;outline-offset:3px}
+.v-k.v-nu{border-color:#2a3670;background:radial-gradient(circle at 12% 18%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 88% 14%,#fff 0 1.4px,transparent 2px),radial-gradient(circle at 70% 34%,#cfe0ff 0 1px,transparent 1.6px),radial-gradient(circle at 94% 62%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 80% 84%,#ffe6c0 0 1.2px,transparent 1.8px),radial-gradient(circle at 56% 90%,#fff 0 1px,transparent 1.6px),linear-gradient(180deg,#060b1d,#1a2454);color:#eef2ff}
+.v-nu h3{color:#b9c8ff}.v-nu .v-n{color:#ffe2a8}.v-nu .v-n small{color:#eef2ff}.v-nb{margin-top:auto;align-self:flex-start}
+@media (max-width:560px){.vq-nuit{width:100%;justify-content:center}}

@@ -13,7 +13,7 @@ const REG={"Île-de-France":"75 77 78 91 92 93 94 95","Centre-Val de Loire":"18 
 const DE={"Île-de-France":"d'Île-de-France","Centre-Val de Loire":"du Centre-Val de Loire","Bourgogne-Franche-Comté":"de Bourgogne-Franche-Comté","Normandie":"de Normandie","Hauts-de-France":"des Hauts-de-France","Grand Est":"du Grand Est","Pays de la Loire":"des Pays de la Loire","Bretagne":"de Bretagne","Nouvelle-Aquitaine":"de Nouvelle-Aquitaine","Occitanie":"d'Occitanie","Auvergne-Rhône-Alpes":"d'Auvergne-Rhône-Alpes","Provence-Alpes-Côte d'Azur":"de Provence-Alpes-Côte d'Azur","Corse":"de Corse"};
 const region=code=>{const d=/^2[AB]/.test(code)?code.slice(0,2):code.slice(0,2);return Object.keys(REG).find(r=>REG[r].split(" ").includes(d))};
 const a_=n=>/^Le /.test(n)?"au "+n.slice(3):/^Les /.test(n)?"aux "+n.slice(4):"à "+n,de_=n=>/^Le /.test(n)?"du "+n.slice(3):/^Les /.test(n)?"des "+n.slice(4):/^[AEIOUYÉÈÊÎÔH]/i.test(n)?"d'"+n:"de "+n;
-if(typeof EN==='object')Object.assign(EN,{"Vous vivez à":"You live in","Votre poste serait à":"Your job would be in","Vous viendriez":"You would come","Seul(e)":"Alone","À deux":"As a couple","En famille":"With family","Voir ce qui change":"See what changes",
+if(typeof EN==='object')Object.assign(EN,{"Vous vivez à":"You live in","Votre poste serait à":"Your job would be in","Vous viendriez":"You would come","Seul(e)":"Alone","À deux":"As a couple","En famille":"With family","Voir ce qui change":"See what changes","Votre future nuit":"Your future nights",
 "Loyer, nuits, emploi du conjoint, garde d'enfants. Vos réponses restent dans votre navigateur.":"Rent, nights, partner's job, childcare. Your answers stay in your browser.","Vous avez déjà une adresse en tête ?":"Already have an address in mind?",
 "Votre loyer, vos nuits, l'emploi de votre moitié : ce qui change, chiffres publics à l'appui.":"Your rent, your nights, your partner's job: what changes, backed by public figures."});
 let V=null,FR=null,P=Object.assign({o:null,p:null,ici:null,a:null,f:null},LS.get(PREF+'projet',{})||{}),metier=null,nuitR=null;
@@ -73,6 +73,8 @@ function carteChemin(o){const A=V.arr,dep=o.i.slice(0,2),rg=region(o.i),dedans=!
  <div class="v-pts" aria-hidden="true">${Array.from({length:pts},(_,k)=>`<i${k<on?' class="on"':''}></i>`).join("")}</div>
  <p class="v-leg">${n?`<i aria-hidden="true"></i>${tr(`Un point = 10 personnes ; ≈ ${nb(A.tot)} arrivées en tout`,`One dot = 10 people; ≈ ${nb(A.tot)} arrivals in all`)}`:tr("Un point = 10 personnes","One dot = 10 people")}</p>
  <p class="v-fid">${tr(`Estimation du recensement ${esc(A.an)} (Insee) : personnes qui vivaient ailleurs un an plus tôt.`,`${esc(A.an)} census estimate (Insee): people who lived elsewhere one year earlier.`)}</p></article>`}
+function carteNuit(o,i){if(o.nuit==null||i.nuit==null)return "";const k=o.nuit/Math.max(i.nuit,.05);
+ return `<article class="v-k l5 v-nu"><h3>${tr("Votre future nuit","Your future nights")}</h3><p class="v-n">${k>=1.3?foisMoins(o.nuit,i.nuit):k>=.77?tr("Aussi sombre","Just as dark"):tr("Un peu plus claire","A little brighter")}<small>${k>=1.3?tr(`de lumière qu'à ${esc(o.n)}, mesurée par satellite`,`light than in ${esc(o.n)}, measured by satellite`):tr(`que chez vous, à ${esc(o.n)}`,`compared with ${esc(o.n)}`)}</small></p><button type="button" class="v-nb" data-nuit>🌙 ${tr("Voir le ciel d'ici","See the sky here")}</button></article>`}
 function carteMetier(){const B=V.bmo.bassins,T1=B.reduce((s,b)=>s+b.tot,0),noms=B.map(b=>b.n).join(tr(" et "," and "));
  const vuF=new Set(),top=[...B[0].m].sort((a,b)=>b[2]-a[2]).filter(x=>x[2]>=5&&x[3]<x[1]*.4&&x[0].length<46&&!vuF.has(x[4])&&vuF.add(x[4])).slice(0,5);
  return `<article class="v-k l7"><h3>${P.f==="seul"?tr("Et si vous changez de métier ?","What if you change jobs?"):tr("Et l'emploi de votre conjoint(e) ?","And your partner's job?")}</h3>
@@ -108,7 +110,7 @@ function rendre(aller){if(!V||!FR||!P.o)return;const o=fiche(P.o);if(!o)return;c
  S.innerHTML=`<div class="wrap" data-src="mixte" data-lbl="Mixte : vos réponses + données publiques"><p class="v-sur">${tr("Votre comparaison","Your comparison")}</p>
  <h2 id="vieT" tabindex="-1">${esc(o.n)} <span class="v-fl" aria-hidden="true">→</span><span class="sr"> ${tr("vers","to")} </span> ${esc(i.n)}</h2>
  <div class="v-ch"><p>${P.p&&COM[P.p]?tr(`Vivre à moins de 20 minutes de votre poste ${esc(a_(COM[P.p].n))} : changez de commune, tout se recalcule.`,`Living within 20 minutes of your job in ${esc(COM[P.p].n)}: switch town, everything updates.`):tr("Changez de commune, tout se recalcule.","Switch town, everything updates.")}</p><div role="group" aria-label="${tr("Commune où vivre","Town to live in")}">${(dejaIci?A:[{c:COM[P.ici],t:null},...A]).map(({c,t})=>`<button type="button" class="v-c" data-i="${esc(c.i)}" aria-pressed="${c.i===P.ici}"><b>${esc(c.n)}</b><small>${[t===0?tr("sur place","in town"):t!=null?"≈ "+t+" min":null,c.ly&&c.ly[1]?tr(`loyer ≈ ${nb(r10(c.ly[1]*100))} €`,`rent ≈ €${nb(r10(c.ly[1]*100))}`):null].filter(Boolean).join(" · ")}</small></button>`).join("")}</div></div>
- <div class="v-g">${carteLoyer(o,i,a)}${carteChemin(o)}${fam?carteGarde(o,i)+carteMetier():carteMetier()+carteSavoir(i,"l5")}${fam?carteSavoir(i,"l12"):""}${carteAutre(o,i,a)}</div>
+ <div class="v-g">${carteLoyer(o,i,a)}${carteNuit(o,i)}${carteChemin(o)}${carteMetier()}${fam?carteGarde(o,i)+carteSavoir(i,"l7"):carteSavoir(i,"l12")}${carteAutre(o,i,a)}</div>
  <div class="v-act"><button type="button" class="btn" id="vCarte">${tr(`Voir ${esc(i.n)} sur la carte`,`See ${esc(i.n)} on the map`)} →</button><button type="button" class="btn ghost" id="vEnv">${tr("Envoyer cette comparaison","Send this comparison")}</button><button type="button" class="v-b" id="vMod">${tr("Modifier mes réponses","Change my answers")}</button></div></div>`;
  S.querySelector('.v-ch').addEventListener('click',e=>{const b=e.target.closest('.v-c');if(!b)return;P.ici=b.dataset.i;garder();rendre();const n=q(`.v-c[data-i="${P.ici}"]`);n&&n.focus({preventScroll:true})});
  metierBranche();champ(q('#vA'),q('#vAL'),x=>{if(!x)return;P.a=x.i;garder();rendre();const t=q('.v-t');t&&t.scrollIntoView({behavior:calme?'auto':'smooth',block:'center'})});
@@ -181,12 +183,16 @@ const ciel=(()=>{const C=q('#ciel');let x=null,W=0,H=0,Z=0,s=1,sc=1,t=0,tc=0,vue
    new IntersectionObserver(e=>{const on=e[0].isIntersecting;document.documentElement.classList.toggle('nuit-on',on);if(on&&!W0)W0=performance.now()},{rootMargin:'-42% 0px -42% 0px'}).observe(q('#nuit'));
    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&vue&&!calme&&!af)af=requestAnimationFrame(boucle)})}};return o})();
 
+/* ---------- aller droit à la nuit : bouton de l'accueil, carte de la comparaison, adresse « #nuit » ---------- */
+function versNuit(){const N=q('#nuit');if(!N)return;N.scrollIntoView({behavior:calme?'auto':'smooth',block:'start'});setTimeout(()=>{const h=q('#nuitT');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}},calme?0:900)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-nuit]')){e.preventDefault();versNuit()}});
 /* ---------- lien reçu, langue, démarrage ---------- */
 function lireLien(){const h=location.hash.slice(1);if(!h.startsWith("accueil?"))return false;const u=new URLSearchParams(h.split("?")[1]||""),ok=v=>/^\d[\dAB]\d{3}$/.test(v||"")?v:null;if(!ok(u.get("o")))return false;
  P={o:ok(u.get("o")),p:COM[u.get("p")]?u.get("p"):null,ici:COM[u.get("ici")]?u.get("ici"):null,a:ok(u.get("a")),f:["seul","couple","famille"].includes(u.get("f"))?u.get("f"):null};return true}
 function demarrer(){const h2=q('#portesT');if(h2)document.documentElement.style.setProperty('--vt',getComputedStyle(h2).fontFamily);const recu=lireLien();formulaire();enfantsVue();ciel.partir();nuit(null,null);parcours();
  if(P.o)natio().then(()=>{if(!FR[P.o]){P.o=null;return}const inp=q('#douQ');if(inp)inp.value=fiche(P.o).n;guider();rendre(recu)});
- addEventListener('hashchange',()=>{document.documentElement.classList.remove('nuit-on');if(location.hash.startsWith("#ma-carte"))LS.set(PREF+'vuCarte',1);if(lireLien())natio().then(()=>{formulaire();rendre(true)});parcours()});
+ if(location.hash==='#nuit')setTimeout(versNuit,600);
+ addEventListener('hashchange',()=>{if(location.hash==='#nuit')setTimeout(versNuit,300);document.documentElement.classList.remove('nuit-on');if(location.hash.startsWith("#ma-carte"))LS.set(PREF+'vuCarte',1);if(lireLien())natio().then(()=>{formulaire();rendre(true)});parcours()});
  const F=q('.q .chips[data-q="foyer"]');F&&F.addEventListener('click',()=>setTimeout(enfantsVue,0));
  const cp=q('#composer');cp&&cp.addEventListener('click',()=>{LS.set(PREF+'vuGuide',1);setTimeout(parcours,50)});
  const pd=q('#porteDou');if(pd){pd.dataset.ok=1;pd.onclick=()=>{const S=q('#vie');(S.hidden?q('#dou'):S).scrollIntoView({behavior:calme?'auto':'smooth',block:S.hidden?'center':'start'});if(S.hidden)setTimeout(()=>q('#douQ').focus({preventScroll:true}),400)}}
