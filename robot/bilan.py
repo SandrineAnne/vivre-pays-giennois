@@ -11,9 +11,11 @@ Usage : python3 bilan.py site/ "Nom du site" URL_DU_SITE
     signature=...   la liste des sources en échec (pour ne relancer un courriel que si elle change)
 """
 import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import journal
 
 dossier, nom, url = sys.argv[1], sys.argv[2], sys.argv[3]
-E = json.load(open(os.path.join(dossier, "etat.json"), encoding="utf-8"))
+E = journal.historiser(dossier)
 S = {k: v for k, v in E.get("sources", {}).items() if v.get("vu")}
 def chg_txt(c):
     if not c:
@@ -36,7 +38,7 @@ lignes = [f"## {nom} — bilan de la nuit du {dfr(E.get('nuit', '')[:10])}", "",
 for k, v in sorted(S.items(), key=lambda kv: kv[1].get("ok", False)):
     if v.get("ok"):
         av = v.get("avert") or []
-        lignes.append(f"| {v['lib']} | ✔ à jour | {chg_txt(v.get('chg'))} | {dfr(v.get('maj'))} | | {('⚠ ' + ' ; '.join(av)).replace('|', '/') if av else ''} | {'Corriger dans Grist : la correction passera dans l’heure.' if av else ''} |")
+        lignes.append(f"| {v['lib']} | ✔ à jour | {chg_txt(v.get('chg'))} | {dfr(v.get('maj'))} | | {('⚠ ' + ' ; '.join(av)).replace('|', '/') if av else ''} | {'Corriger dans Grist : la correction passera dans la journée.' if av else ''} |")
     else:
         n = v.get("suite", 1)
         lignes.append(f"| {v['lib']} | ⚠ non mise à jour | | {dfr(v.get('maj'))} | {n} nuit{'s' if n > 1 else ''} "
@@ -45,6 +47,13 @@ a_retirer = [c for c in E.get("corrections", []) if c.get("retirer")]
 if a_retirer:
     lignes += ["", "**Corrections locales à retirer** (la source officielle est maintenant à jour) : "
                + ", ".join(c["nom"] for c in a_retirer) + ". Supprimer ces lignes de `site/corrections.json`."]
+H = E.get("hist", [])[-30:]
+if len(H) > 1:
+    parfaits = sum(1 for h in H if not h["ko"])
+    lignes += ["", f"**Fiabilité sur {len(H)} jours suivis** : {parfaits} jour{'s' if parfaits > 1 else ''} sans aucune source en échec."]
+ED = [e for e in E.get("editions", []) if e.get("nouvelle")]
+if ED:
+    lignes += ["", "**Nouvelles éditions disponibles**, à reprendre à la main : " + " ; ".join(f"{e['lib']} ({e['nouvelle']})" for e in ED) + "."]
 texte = "\n".join(lignes) + "\n"
 
 if os.environ.get("GITHUB_STEP_SUMMARY"):

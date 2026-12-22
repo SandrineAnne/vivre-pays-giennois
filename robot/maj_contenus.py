@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Contenus tenus dans Grist : textes, phrases des communes, rencontres, contacts, histoires insolites.
 
-Les agents modifient un document Grist (sans jamais voir de code). Ce script, lancé chaque heure
+Les agents modifient un document Grist (sans jamais voir de code). Ce script, lancé plusieurs fois par jour
 et chaque nuit par GitHub, le relit, contrôle chaque valeur, puis réécrit :
   - le texte des blocs marqués data-c="…" dans site/index.html (plein texte, échappé) ;
   - le bloc <script type="application/json" id="contenus"> (lu par la page : communes, insolite,

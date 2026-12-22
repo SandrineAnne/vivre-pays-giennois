@@ -1,12 +1,14 @@
 name: Contenus (Grist) et publication
 
-# Chaque heure : relit le document Grist des contenus (textes, rencontres, contacts, insolite),
+# Plusieurs fois par jour : relit le document Grist des contenus (textes, rencontres, contacts, insolite),
 # contrôle chaque valeur et republie le site si quelque chose a changé. Une valeur refusée est
 # écartée (le texte déjà en ligne reste) et signalée dans le récapitulatif. Si la page ne passe pas
 # le contrôle, rien n'est publié. Bouton « Run workflow » pour publier tout de suite.
+# Demandée deux fois par heure ; GitHub en saute beaucoup : en pratique, un passage toutes les 4 à 7 heures.
+# Cette tâche surveille aussi le robot de mise à jour : s'il se tait 36 heures, une fiche prévient les gestionnaires.
 on:
   schedule:
-    - cron: "38 * * * *"
+    - cron: "8,38 * * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -21,10 +23,32 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      issues: write       # fiche « Le robot ne passe plus »
     outputs:
       change: ${{ steps.enreg.outputs.change }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1               # v7.0.1
+
+      - name: Le robot de mise à jour est-il passé depuis moins de 36 heures ?
+        id: garde
+        continue-on-error: true
+        run: python3 robot/cadence.py site garde
+
+      - name: Prévenir les gestionnaires si le robot se tait (fiche fermée toute seule ensuite)
+        if: ${{ steps.garde.outputs.alerte != '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ALERTE: ${{ steps.garde.outputs.alerte }}
+        run: |
+          num=$(gh issue list --label robot-silencieux --state open --json number --jq '.[0].number // empty')
+          if [ "$ALERTE" = "oui" ] && [ -z "$num" ]; then
+            gh label create robot-silencieux --color B60205 --description "Le robot de mise à jour ne passe plus" 2>/dev/null || true
+            gh issue create --title "Le robot de mise à jour ne passe plus" --label robot-silencieux --body-file /tmp/garde.md
+          elif [ "$ALERTE" = "non" ] && [ -n "$num" ]; then
+            gh issue close "$num" --comment "Le robot est repassé. Fiche fermée automatiquement."
+          fi
 
       - name: Rien à faire si aucun document Grist n'est branché
         id: branche

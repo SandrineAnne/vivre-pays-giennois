@@ -1,13 +1,18 @@
 name: Mise à jour des données et publication
 
-# Chaque nuit : relit les sources ouvertes, enregistre les données du jour, publie le site.
+# Chaque jour : relit les sources ouvertes, enregistre les données du jour, publie le site.
+# GitHub ne garantit ni l'heure ni le passage d'une tâche planifiée : elle est donc programmée plusieurs fois.
+# La première qui passe fait le travail ; les suivantes s'arrêtent aussitôt, ou retentent les sources en panne.
 # Si une source ne répond pas, la version de la veille est gardée et le bilan de la nuit
 # l'indique dans le récapitulatif de la tâche (GUIDE-GESTIONNAIRE.md). Si la panne dure deux nuits, le robot ouvre
 # une fiche « Données non mises à jour » (onglet Issues) : les gestionnaires qui suivent le
 # dépôt (bouton Watch) la reçoivent par courriel. Elle se ferme seule quand tout est revenu.
 on:
   schedule:
+    - cron: "23 0 * * *"
     - cron: "23 3 * * *"
+    - cron: "23 6 * * *"
+    - cron: "23 11 * * *"
   workflow_dispatch:        # bouton « Run workflow » pour lancer à la main
   push:
     branches: [main]
@@ -20,7 +25,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  cadence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      faire: ${{ steps.c.outputs.faire }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1               # v7.0.1
+      - id: c
+        name: Faut-il mettre à jour ? (non si tout est déjà à jour aujourd'hui)
+        run: python3 robot/cadence.py site jour
+
   maj:
+    needs: cadence
+    if: ${{ needs.cadence.outputs.faire == 'oui' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -176,6 +196,18 @@ jobs:
     steps:
       - id: deploiement
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346           # v5.0.1
+
+  verifier-en-ligne:       # la page que voient les visiteurs est-elle bien celle du jour ?
+    needs: publier
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1               # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+      - run: python3 robot/cadence.py site enligne "https://sandrineanne.github.io/vivre-pays-giennois/"
 
   alerte:
     needs: [maj, publier]

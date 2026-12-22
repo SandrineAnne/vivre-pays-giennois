@@ -1,0 +1,85 @@
+name: Contrôle du mois et bilan
+
+# Une fois par mois : reprend les données annuelles de la comparaison (nuit, garde d'enfants, métiers), cherche les
+# nouvelles éditions des autres sources, puis envoie le bilan du mois (fiche dans l'onglet Issues, reçue par courriel).
+# Programmée quatre jours de suite : la première qui passe fait le travail.
+on:
+  schedule:
+    - cron: "23 6 2-5 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publication
+  cancel-in-progress: false
+
+jobs:
+  mois:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1               # v7.0.1
+
+      - name: Le contrôle de ce mois est-il déjà fait ?
+        id: c
+        run: python3 robot/cadence.py site mois
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0           # v7.1.0
+        if: ${{ steps.c.outputs.faire == 'oui' }}
+        with:
+          python-version: "3.12"
+
+      - name: Données annuelles de la comparaison et recherche de nouvelles éditions
+        if: ${{ steps.c.outputs.faire == 'oui' }}
+        continue-on-error: true
+        run: python3 outils/construire_vie.py site outils/vie.config.json --auto
+
+      - name: Contrôle avant enregistrement
+        id: controle
+        if: ${{ steps.c.outputs.faire == 'oui' }}
+        continue-on-error: true
+        run: python3 robot/verifier.py site
+
+      - name: Si le contrôle échoue, garder les données du mois dernier
+        if: ${{ steps.controle.outcome == 'failure' }}
+        run: |
+          cp site/etat.json /tmp/etat.json
+          git checkout -- site/
+          cp /tmp/etat.json site/etat.json
+          python3 robot/journal.py site noter vie echec "Contrôle échoué : données du mois rejetées"
+
+      - name: Bilan du mois
+        id: bilan
+        if: ${{ steps.c.outputs.faire == 'oui' }}
+        run: python3 robot/bilan_mensuel.py site "Vivre dans le Pays Giennois" "https://sandrineanne.github.io/vivre-pays-giennois/"
+
+      - name: Enregistrer (publié au passage suivant du robot)
+        if: ${{ steps.c.outputs.faire == 'oui' }}
+        run: |
+          git config user.name "robot-donnees"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/*.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Contrôle du mois : données annuelles et éditions"
+          for essai in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -X theirs || { git rebase --abort; break; }
+            sleep $((essai * 5))
+          done
+          echo "Impossible d'enregistrer : le dépôt a changé en même temps." >&2
+          exit 1
+
+      - name: Envoyer le bilan (fiche ouverte puis fermée, reste consultable)
+        if: ${{ steps.c.outputs.faire == 'oui' && steps.bilan.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MOIS: ${{ steps.bilan.outputs.mois }}
+        run: |
+          gh label create bilan-mensuel --color 0E8A16 --description "Bilan mensuel du robot" 2>/dev/null || true
+          u=$(gh issue create --title "Bilan des données, $MOIS" --label bilan-mensuel --body-file /tmp/mois.md)
+          gh issue close "$u"

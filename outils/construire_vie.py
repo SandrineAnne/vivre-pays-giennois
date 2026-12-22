@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Données de la comparaison « avant / après » et de « votre future nuit » (une fois par an).
 
-    python3 construire_vie.py DOSSIER_DU_SITE vie.config.json [--cache DOSSIER]
+    python3 construire_vie.py DOSSIER_DU_SITE vie.config.json [--cache DOSSIER] [--auto]
+
+--auto (robot, une fois par mois) : cherche la dernière édition de chaque source, refuse un résultat anormal,
+n'écrit que si quelque chose a changé, et note les éditions à reprendre à la main dans site/etat.json.
 
 Lit   : site/data.json (communes du territoire), site/loyers_fr.json (loyers de toute la France)
 Écrit : site/loyers_fr.json   chaque ligne devient [code, nom, dép., loyer, nuit, garde]
@@ -27,6 +30,7 @@ SRC = {
     "garde_com": ("https://data.caf.fr/api/explore/v2.1/catalog/datasets/txcouv_pe_com/exports/json?where=annee%3D2024", 2024),
     "garde_nat": ("https://data.caf.fr/api/explore/v2.1/catalog/datasets/txcouv_pe_nat/records?limit=20", 2024),
 }
+JEU = {"nuit": "683ef7d1be0f78757411a7fd", "bmo": "561fa564c751df4f2acdbb48"}   # jeux data.gouv suivis d'une édition à l'autre
 SEUIL = 50        # en dessous, l'effectif d'une région n'est pas publié (estimation trop fragile)
 GRAND_PARIS = "200054781"   # métropole trop vaste pour être parlante : on prend la commune
 REGIONS = {
@@ -79,10 +83,75 @@ def js(u):
     return {}
 
 
+def dernieres_editions():
+    """Remplace dans SRC l'adresse et l'année par celles de la dernière édition publiée. En cas de doute, garde l'existant."""
+    for cle, motif, ext in (("nuit", r"(20\d\d)", ".gpkg"), ("bmo", r"BMO\D*(20\d\d)", ".xlsx")):
+        L = []
+        for r in (js(f"https://www.data.gouv.fr/api/1/datasets/{JEU[cle]}/").get("resources") or []):
+            m = re.search(motif, r.get("title") or "")
+            if m and (r.get("url") or "").lower().endswith(ext) and r["url"].startswith("https://"):
+                L.append((int(m.group(1)), r["url"]))
+        if L:
+            an, url = max(L)
+            SRC[cle] = (url, an if cle == "bmo" else SRC["nuit"][1])   # l'année de la nuit est relue dans le fichier
+    r = js("https://data.caf.fr/api/explore/v2.1/catalog/datasets/txcouv_pe_epci/records?select=max(annee)%20as%20a&limit=1").get("results") or [{}]
+    an = r[0].get("a")
+    if an and int(an) >= SRC["garde_epci"][1]:
+        for cle in ("garde_epci", "garde_com"):
+            SRC[cle] = (re.sub(r"annee%3D\d{4}", f"annee%3D{int(an)}", SRC[cle][0]), int(an))
+        SRC["garde_nat"] = (SRC["garde_nat"][0], int(an))
+
+
+def editions(site):
+    """Sources annuelles dont l'adresse change à chaque édition : on signale, une personne reprend."""
+    out, an = [], time.gmtime().tm_year
+    fige = (json.load(open(os.path.join(site, "data.json"), encoding="utf-8")).get("fige") or "")
+    r = js("https://www.data.gouv.fr/api/1/datasets/685d96280b33ade4e263425f/").get("resources") or []
+    vus = [int(m.group(1)) for x in r for m in [re.search(r"_(20\d\d)_CSV", x.get("url") or "")] if m]
+    out.append({"lib": "Nouveaux habitants (Insee)", "utilise": str(SRC["migrations"][1]),
+                "nouvelle": str(max(vus)) if vus and max(vus) > SRC["migrations"][1] else ""})
+    loyers = 2025
+    d = js("https://www.data.gouv.fr/api/1/datasets/?q=" + urllib.parse.quote("carte des loyers indicateurs de loyers d'annonce par commune") + "&page_size=20").get("data") or []
+    vus = [int(m.group(1)) for x in d if "loyer" in (x.get("title") or "").lower() for m in [re.search(r"en (20\d\d)", x["title"])] if m]
+    out.append({"lib": "Carte des loyers", "utilise": str(loyers), "nouvelle": str(max(vus)) if vus and max(vus) > loyers else ""})
+    try:
+        age = (time.time() - time.mktime(time.strptime(fige, "%Y-%m-%d"))) / 86400
+    except ValueError:
+        age = 0
+    out.append({"lib": "Photographie des données de référence (écoles, commerces, horaires des mairies, transports…)", "utilise": fige,
+                "nouvelle": f"plus de {int(age // 30)} mois : à refaire" if age > 183 else ""})
+    return out
+
+
+def lire_xlsx(p):
+    """Lecture d'un tableur avec la bibliothèque standard seulement (rien à installer sur le robot)."""
+    import xml.etree.ElementTree as X
+    N = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    z = zipfile.ZipFile(p)
+    com = ["".join(t.text or "" for t in si.iter(N + "t")) for si in X.parse(z.open("xl/sharedStrings.xml")).getroot()] if "xl/sharedStrings.xml" in z.namelist() else []
+    feuille = max((n for n in z.namelist() if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)), key=lambda n: z.getinfo(n).file_size)
+    for _, e in X.iterparse(z.open(feuille)):
+        if e.tag != N + "row":
+            continue
+        L = []
+        for c in e:
+            col = 0
+            for ch in re.match(r"[A-Z]+", c.get("r") or "A").group(0):
+                col = col * 26 + ord(ch) - 64
+            while len(L) < col - 1:
+                L.append(None)
+            v, t = c.find(N + "v"), c.get("t")
+            L.append(com[int(v.text)] if t == "s" and v is not None else "".join(x.text or "" for x in c.iter(N + "t")) if t == "inlineStr" else v.text if v is not None else None)
+        yield L
+        e.clear()
+
+
 def lumiere(p):
-    """Moyenne 2025 de la lumière mesurée par satellite au-dessus de chaque commune (nW/cm²/sr)."""
-    an = SRC["nuit"][1]
+    """Moyenne annuelle de la lumière mesurée par satellite au-dessus de chaque commune (nW/cm²/sr)."""
     c = sqlite3.connect(p)
+    mois = [x[1] for x in c.execute("pragma table_info(vecteur_extinction_communes)") if re.fullmatch(r"20\d\d-\d\d", x[1])]
+    an = max(int(a) for a in {m[:4] for m in mois} if sum(m[:4] == a for m in mois) == 12)
+    SRC["nuit"] = (SRC["nuit"][0], an)
     cols = ",".join(f'"{an}-{m:02d}"' for m in range(1, 13))
     out = {}
     for r in c.execute(f"select code_insee,{cols} from vecteur_extinction_communes"):
@@ -133,15 +202,14 @@ def arrivees(p, ici):
 
 
 def metiers(p, bassins):
-    import openpyxl
-    s = openpyxl.load_workbook(p, read_only=True)[f"BMO_{SRC['bmo'][1]}_open_data"]
-    it = s.iter_rows(values_only=True)
-    h = list(next(it))
+    it = lire_xlsx(p)
+    h = next(x for x in it if "Nom métier BMO" in x)
     ix = {k: h.index(k) for k in ("Nom métier BMO", "met", "xmet", "smet", "Famille_met")}
     ib = next(k for k, x in enumerate(h) if re.fullmatch(r"BE\d\d", str(x)))
     n = lambda x: int(float(x)) if re.fullmatch(r"\d+(\.\d+)?", str(x)) else 0
     L = collections.defaultdict(list)
     for r in it:
+        r += [None] * (len(h) - len(r))
         if str(r[ib]) in bassins:
             L[str(r[ib])].append([r[ix["Nom métier BMO"]], n(r[ix["met"]]), n(r[ix["xmet"]]), n(r[ix["smet"]]), str(r[ix["Famille_met"]])])
     out = []
@@ -169,9 +237,49 @@ def voisins(communes):
     return out
 
 
+def anormal(avant, V):
+    """Un résultat très différent du précédent n'est pas publié : quelqu'un doit regarder."""
+    pb = []
+    a, b = avant.get("nuit", {}).get("c") or {}, V["nuit"]["c"]
+    if len(b) < len(a) * .9:
+        pb.append("communes sans mesure de nuit")
+    if a and sum(b.values()) > 3 * sum(a.values()) + 1:
+        pb.append("lumière trois fois plus forte")
+    x, y = sum(z["tot"] for z in avant.get("bmo", {}).get("bassins", [])), sum(z["tot"] for z in V["bmo"]["bassins"])
+    if x and not .4 < y / x < 2.5:
+        pb.append(f"projets d'embauche passés de {x} à {y}")
+    if not 20 <= V["garde"]["fr"] <= 100:
+        pb.append("moyenne française de garde invraisemblable")
+    return pb
+
+
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
+    if "--auto" not in sys.argv:
+        return fabriquer()
+    ici = os.path.dirname(os.path.abspath(__file__))
+    for d in (os.path.join(ici, "..", "robot"), os.path.join(ici, "robot")):
+        if os.path.exists(os.path.join(d, "journal.py")):
+            sys.path.insert(0, d)
+    import journal
+    site = sys.argv[1]
+    try:
+        dernieres_editions()
+        chg = fabriquer()
+        journal.noter(site, "vie", True, chg={"ajouts": 0, "retraits": 0, "modifs": chg})
+    except (SystemExit, Exception) as e:
+        print("· ⚠", e)
+        journal.noter(site, "vie", False, str(e))
+    E = journal.lire(site)
+    ed = editions(site)
+    E["editions"] = ed
+    E["mensuel"] = time.strftime("%Y-%m", time.gmtime())
+    journal.ecrire(site, E)
+    print("· éditions :", ed)
+
+
+def fabriquer():
     site, cfg = sys.argv[1], json.load(open(sys.argv[2], encoding="utf-8"))
     cache = sys.argv[sys.argv.index("--cache") + 1] if "--cache" in sys.argv else os.path.join(os.path.expanduser("~"), ".cache", "vivre-dans")
     os.makedirs(cache, exist_ok=True)
@@ -198,11 +306,25 @@ def main():
          "faune": voisins(D["communes"])}
     if not 20 <= V["arr"]["tot"] or not V["nuit"]["c"]:
         sys.exit("· ⚠ résultats anormaux : fichiers non écrits")
-    for p, x in ((pl, LF), (os.path.join(site, "vie.json"), V)):
+    pv = os.path.join(site, "vie.json")
+    avant = json.load(open(pv, encoding="utf-8")) if os.path.exists(pv) else {}
+    if avant:
+        pb = anormal(avant, V)
+        if pb and "--auto" in sys.argv:
+            sys.exit("Baisse anormale ou résultat inattendu : " + ", ".join(pb))
+        for k in ("bmo", "faune"):           # une source muette ne vide pas l'affichage
+            V[k] = V[k] or avant.get(k)
+    sans_date = lambda v: {k: x for k, x in v.items() if k != "maj"}
+    n = sum(1 for k in V if k != "maj" and V[k] != avant.get(k)) + (LF != json.load(open(pl, encoding="utf-8")))
+    if avant and sans_date(avant) == sans_date(V) and n == 0:
+        print("· rien de nouveau")
+        return 0
+    for p, x in ((pl, LF), (pv, V)):
         with open(p + ".tmp", "w", encoding="utf-8") as f:
             json.dump(x, f, ensure_ascii=False, separators=(",", ":"))
         os.replace(p + ".tmp", p)
     print("· vie.json :", V["arr"], [(b["n"], b["tot"], len(b["m"])) for b in V["bmo"]["bassins"]], V["faune"])
+    return n
 
 
 if __name__ == "__main__":

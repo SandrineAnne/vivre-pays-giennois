@@ -42,7 +42,38 @@ class _RedirectionSure(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-urllib.request.install_opener(urllib.request.build_opener(_RedirectionSure))
+
+class _Obstine:
+    """Une coupure de quelques secondes ne doit pas coûter une journée : toute demande est refaite
+    (3 essais, délai demandé par la source respecté). Au plus 2 minutes d'attente par script."""
+    ESSAIS, BUDGET = 3, 120
+
+    def __init__(self, ouvreur):
+        self._o, self._reste = ouvreur, self.BUDGET
+
+    def __getattr__(self, nom):
+        return getattr(self._o, nom)
+
+    def open(self, req, data=None, timeout=60):
+        for essai in range(1, self.ESSAIS + 1):
+            attente = 4 * essai
+            try:
+                return self._o.open(req, data, timeout)
+            except urllib.error.HTTPError as e:
+                if e.code != 429 and e.code < 500:
+                    raise                       # clé refusée, page absente : réessayer ne sert à rien
+                ra = (e.headers.get("Retry-After") or "") if e.headers else ""
+                attente = max(attente, int(ra)) if ra.isdigit() else attente
+                err = e
+            except OSError as e:                # réseau coupé, délai dépassé
+                err = e
+            if essai == self.ESSAIS or attente > self._reste:
+                raise err
+            self._reste -= attente
+            time.sleep(attente)
+
+
+urllib.request.install_opener(_Obstine(urllib.request.build_opener(_RedirectionSure)))
 
 _SCHEMA = re.compile(r"^(javascript:|vbscript:|data:[a-z0-9.+-]*[/;,]|file:/)", re.I)
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u2028\u2029]")
@@ -78,6 +109,7 @@ LIBELLES = {
     "dae": "Défibrillateurs (Géo'DAE)",
     "entr": "Entreprises du territoire (SIRENE, Insee)",
     "contenus": "Textes, rencontres et contacts (Grist)",
+    "vie": "Comparaison de l'accueil : nuit, garde d'enfants, métiers (une fois par mois)",
     "controle": "Contrôle avant publication",
 }
 
@@ -132,7 +164,29 @@ def debut(dossier):
     E["nuit"] = time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())
     for s in E.get("sources", {}).values():
         s["vu"] = False  # sera remis à vrai par chaque source traitée cette nuit
+    if E["nuit"][:10] != E.get("jour_passages"):
+        E["jour_passages"], E["passages"] = E["nuit"][:10], 0
+    E["passages"] = E.get("passages", 0) + 1
     ecrire(dossier, E)
+
+
+def historiser(dossier):
+    """Garde une ligne par jour pendant 90 jours : sources à jour, sources en échec, changements.
+    Si le robot passe plusieurs fois dans la journée, c'est le dernier passage qui compte."""
+    E = lire(dossier)
+    j = (E.get("nuit") or "")[:10]
+    S = {k: s for k, s in E.get("sources", {}).items() if s.get("vu")}
+    if not j or not S:
+        return E
+    ligne = {"j": j, "ok": sum(1 for s in S.values() if s.get("ok")), "ko": sorted(k for k, s in S.items() if not s.get("ok")),
+             "chg": sum((s.get("chg") or {}).get(x, 0) for s in S.values() for x in ("ajouts", "retraits", "modifs"))}
+    H = [h for h in E.get("hist", []) if h.get("j") != j]
+    veille = [h for h in E.get("hist", []) if h.get("j") == j]
+    if veille:
+        ligne["chg"] = max(ligne["chg"], veille[0].get("chg", 0))
+    E["hist"] = sorted(H + [ligne], key=lambda h: h["j"])[-90:]
+    ecrire(dossier, E)
+    return E
 
 
 def compter(avant, apres, cle=lambda r: json.dumps(r[:2], ensure_ascii=False)):
