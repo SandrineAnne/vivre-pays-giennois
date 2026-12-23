@@ -2,23 +2,23 @@
  "sources": {
   "tourisme": {
    "lib": "Sorties, balades et lieux (DATAtourisme)",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "suite": 0,
    "chg": {
-    "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
+    "ajouts": 12,
+    "retraits": 2,
+    "modifs": 4
    }
   },
   "ft_ag": {
    "lib": "Agences France Travail",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -28,36 +28,36 @@
   },
   "ft_lbb": {
    "lib": "Entreprises qui recrutent (France Travail)",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "suite": 0,
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 0
+    "modifs": 4
    }
   },
   "ft_ev": {
    "lib": "Événements emploi (France Travail)",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "suite": 0,
    "chg": {
-    "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
+    "ajouts": 3,
+    "retraits": 2,
+    "modifs": 1
    }
   },
   "ft_off": {
    "lib": "Chiffres de l'emploi du bassin (France Travail)",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -67,19 +67,19 @@
   },
   "controle": {
    "lib": "Contrôle avant publication",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "suite": 0,
    "chg": null
   },
   "sante": {
    "lib": "Professionnels et lieux de santé (Assurance maladie, FINESS)",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -89,23 +89,23 @@
   },
   "carbu": {
    "lib": "Prix des carburants (prix-carburants.gouv.fr)",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "suite": 0,
    "chg": {
-    "ajouts": 0,
+    "ajouts": 2,
     "retraits": 0,
-    "modifs": 0
+    "modifs": 7
    }
   },
   "dae": {
    "lib": "Défibrillateurs (Géo'DAE)",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -115,10 +115,10 @@
   },
   "entr": {
    "lib": "Entreprises du territoire (SIRENE, Insee)",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "ok": true,
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -128,7 +128,7 @@
   },
   "contenus": {
    "lib": "Textes, rencontres et contacts (Grist)",
-   "essai": "2026-12-22",
+   "essai": "2026-12-23",
    "vu": true,
    "suite": 0,
    "ok": true,
@@ -137,22 +137,28 @@
     "retraits": 0,
     "modifs": 0
    },
-   "maj": "2026-12-22",
+   "maj": "2026-12-23",
    "avert": [
     "9 histoire(s) insolite(s) sans source précise (colonne Source : lien ou référence)"
    ]
   }
  },
- "nuit": "2026-12-22T08:08Z",
+ "nuit": "2026-12-23T06:17Z",
  "corrections": [],
- "jour_passages": "2026-12-22",
- "passages": 3,
+ "jour_passages": "2026-12-23",
+ "passages": 1,
  "hist": [
   {
    "j": "2026-12-22",
    "ok": 11,
    "ko": [],
    "chg": 1
+  },
+  {
+   "j": "2026-12-23",
+   "ok": 11,
+   "ko": [],
+   "chg": 37
   }
  ]
 }
