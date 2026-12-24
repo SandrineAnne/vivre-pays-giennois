@@ -1,1 +1,20 @@
-{"dans":"dans le Pays Giennois","bassins":{"2420":"Gien"}}
+{
+ "dans": "dans le Pays Giennois",
+ "bassins": {
+  "2420": "Gien"
+ },
+ "bruit": {
+  "an": 2025,
+  "route": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=809e5522-3605-421e-bd5e-5b8943e10390&dataType=dataset",
+  "fer": "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=3851062d-0a0c-44ef-87b2-f8a4fcb43ff5&dataType=dataset"
+ },
+ "air": {
+  "wfs": "https://datacarto.opendata-ligair.fr/wfs/8cdd97f2-0150-4e41-8db4-9a303f99351c",
+  "couche": "indice_centre_val_de_loire",
+  "nom": "Lig'Air",
+  "ref": [
+   "45234",
+   "Orléans"
+  ]
+ }
+}

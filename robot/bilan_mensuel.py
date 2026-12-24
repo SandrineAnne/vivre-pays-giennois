@@ -40,6 +40,9 @@ def texte(E, nom, url, corrections):
         if c.get("retirer"):
             afaire.append(f"**{c['nom']}** : la source officielle est à jour, retirer la ligne de `site/corrections.json`.")
     L += ["", "## À faire", ""] + ([f"- [ ] {x}" for x in afaire] or ["Rien. Tout fonctionne."])
+    inf = [i for i in E.get("infos", []) if i.get("j", "") >= time.strftime("%Y-%m-%d", time.localtime(time.time() - 31 * 86400))]
+    if inf:
+        L += ["", "## Nouveautés reprises toutes seules", ""] + [f"- {dfr(i['j'])} : {i['t']}" for i in inf]
     L += ["", "## Source par source", "", "| Données | Jours en échec | Version affichée |", "|---|---|---|"]
     for k, s in sorted(S.items(), key=lambda kv: -sum(kv[0] in h["ko"] for h in H)):
         if k != "controle" and (s.get("maj") or s.get("vu")):

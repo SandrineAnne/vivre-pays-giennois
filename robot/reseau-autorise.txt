@@ -1,0 +1,26 @@
+# Adresses contactées par le robot et les scripts annuels. Une adresse absente d'ici fait échouer test_robot.py.
+# Aucune n'est appelée par le navigateur du visiteur : le site ne charge que ses propres fichiers
+# (et la photo aérienne de l'IGN, data.geopf.fr, au zoom le plus fort de la carte).
+# adresse                                       raison
+www.data.gouv.fr                                catalogue de l'État : dernière édition de chaque jeu
+static.data.gouv.fr                             fichiers déposés sur data.gouv.fr
+tabular-api.data.gouv.fr                        prix des carburants, défibrillateurs
+geo.api.gouv.fr                                 codes, noms et centres des communes
+adresse.data.gouv.fr                            Base adresse nationale (part d'adresses en secteur bruyant)
+recherche-entreprises.api.gouv.fr               entreprises du territoire, statut des fermes bio
+www.insee.fr                                    population, migrations résidentielles
+data.economie.gouv.fr                           taxe foncière (DGFiP)
+data.caf.fr                                     accueil des jeunes enfants
+www.services.eaufrance.fr                       prix de l'eau et de l'assainissement (SISPEA, OFB)
+opendata.agencebio.org                          fermes bio qui vendent en direct
+datacarto.opendata-ligair.fr                    qualité de l'air (Lig'Air) : à remplacer par l'association de votre région
+atom.geo-ide.developpement-durable.gouv.fr      classement sonore de la préfecture (DDT)
+api.gbif.org                                    animaux observés, espèces seulement
+www.francetravail.org                           enquête Besoins en main-d'œuvre
+api.francetravail.io                            agences, entreprises qui recrutent, événements
+entreprise.francetravail.fr                     jeton d'accès de France Travail
+candidat.francetravail.fr                       liens vers les offres
+api.datatourisme.fr                             sorties, balades et lieux
+public.opendatasoft.com                         annuaires de santé (miroir), couches OpenStreetMap
+docs.getgrist.com                               contenus tenus dans Grist
+schema.org                                      vocabulaire des pages indexables, jamais appelé

@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import journal
 
 dossier, nom, url = sys.argv[1], sys.argv[2], sys.argv[3]
+journal.manquantes(dossier)
 E = journal.historiser(dossier)
 S = {k: v for k, v in E.get("sources", {}).items() if v.get("vu")}
 def chg_txt(c):
@@ -54,6 +55,9 @@ if len(H) > 1:
 ED = [e for e in E.get("editions", []) if e.get("nouvelle")]
 if ED:
     lignes += ["", "**Nouvelles éditions disponibles**, à reprendre à la main : " + " ; ".join(f"{e['lib']} ({e['nouvelle']})" for e in ED) + "."]
+INF = [i["t"] for i in E.get("infos", []) if i.get("j") == E.get("nuit", "")[:10]]
+if INF:
+    lignes += ["", "**Nouveautés reprises aujourd'hui** : " + " ; ".join(INF) + "."]
 texte = "\n".join(lignes) + "\n"
 
 if os.environ.get("GITHUB_STEP_SUMMARY"):

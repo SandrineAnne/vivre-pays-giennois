@@ -28,10 +28,12 @@ dans le document Grist « Vivre dans le Pays Giennois — contenus du site » : 
 - **Contacts** : fonctions et adresses de service seulement, jamais un nom ni une adresse personnelle. Le
   premier contact coché « Reçoit les messages du site » reçoit le formulaire et les signalements d'erreur.
 - **Accès** : le MEPAG invite les éditeurs par courriel (Partager → rôle Éditeur). Le document reste en
-  lecture publique pour que le robot le lise : il ne contient que ce qui est déjà sur le site.
-- **Gratuit, avec des limites largement suffisantes** (offre gratuite de Grist en ligne, décembre 2026) :
-  5 000 lignes par document (le nôtre en a une centaine), 5 000 appels par jour (le robot en fait environ 125),
-  historique de 30 jours. **Deux éditeurs invités gratuits par document** : au-delà, espace d'équipe ou offre
+  lecture publique pour que le robot le lise : il ne contient que ce qui est déjà sur le site. L'ouvrir dans un espace d'équipe
+  au nom du porteur : un document public d'un espace personnel laisse lire le nom de son propriétaire.
+- **Gratuit, avec des limites suffisantes** (offre gratuite de Grist en ligne, décembre 2026) :
+  5 000 lignes par document (le nôtre en a une centaine), **3 000 appels par mois pour tout le compte** (limite abaissée en
+  juillet 2026 ; le robot fait un seul appel par passage tant que le document n'a pas changé), historique de 30 jours.
+  **Deux éditeurs invités gratuits par document** : au-delà, espace d'équipe ou offre
   payante. L'offre peut changer : le site ne dépend jamais de Grist pour s'afficher, et le document se
   déménage (menu ⋯ → Télécharger → .grist, import dans une autre instance, puis changer `serveur` et `doc`
   dans `contenus-grist.json`).
@@ -42,6 +44,9 @@ dans le document Grist « Vivre dans le Pays Giennois — contenus du site » : 
 - **Bilan de chaque mois, par courriel** : le robot envoie une page simple (jours sans panne, changements repris,
   ce qu'il reste à faire, nouvelles éditions de données à reprendre). Tous les bilans restent dans l'onglet
   **Issues**, étiquette `bilan-mensuel`.
+- **Une nouvelle édition** (population de l'Insee, taxe foncière, année météo) est reprise toute seule. Le bilan du jour et celui
+  du mois l'annoncent : rien à faire, sauf à la dire aux élus si elle les intéresse.
+- **« Résultat inattendu »** sur une source : la valeur a trop changé, le site garde l'ancienne. Comparer avec le site de la source.
 - **La fiabilité, visible par tous** : rubrique **Coulisses** du site, un carré par jour sur 30 jours.
 - **Le robot est surveillé** : programmé quatre fois par jour (GitHub en saute), il réessaie les sources en panne,
   vérifie après publication que la page en ligne est la bonne, et une fiche « Le robot de mise à jour ne passe
@@ -95,7 +100,15 @@ Référents, ambassadeurs, dates des rencontres, témoignages, quelques textes. 
 |---|---|---|---|
 | Adresses (recherche) | Base adresse nationale | En continu | ✔ Branché : 38 063 adresses |
 | Fond de carte | IGN : Plan IGN v2 | En continu | ✔ Branché : extrait figé jusqu'au zoom 13 |
-| Communes, intercommunalités, population | IGN Admin Express (populations légales Insee) | Chaque année | ✔ Branché : 50 communes |
+| Contours des communes | IGN Admin Express | Chaque année | ✔ Branché : 50 communes |
+| Population, évolution sur six ans | Insee, populations communales | À chaque édition, reprise toute seule | ✔ Branché : 2025 |
+| Prix de l'eau et de l'assainissement | Observatoire national SISPEA (OFB) | Chaque semaine | ✔ Branché |
+| Taxe foncière | DGFiP | À chaque édition, reprise toute seule | ✔ Branché : taux 2025 |
+| Qualité de l'air | Lig'Air, indice Atmo | Chaque nuit | ✔ Branché |
+| Cantines scolaires, part de bio | « ma cantine », ministère de l'Agriculture | Chaque nuit | ✔ Branché : cantines déclarées |
+| Fermes bio en vente directe | Agence Bio | Chaque nuit | ✔ Branché : sociétés nommées, les autres comptées |
+| Soleil, pluie, chaleur, gel ; étés vers 2050 | Météo-France | Une fois l'année close ; à chaque édition | ✔ Branché : depuis 2015 |
+| Bruit des grands axes | Préfecture (DDT), classement sonore | Tous les cinq ans environ, à relancer à la main | ✔ Branché : 2025 |
 | Écoles, collèges, lycées | Éducation nationale : annuaire de l'éducation | Chaque jour | ✔ Branché : 67 établissements |
 | Cars Rémi (arrêts, lignes) | Région Centre-Val de Loire (GTFS) | À chaque changement de service | ✔ Branché : 76 arrêts, 13 lignes |
 | Trains directs vers Paris | SNCF (GTFS national) | À chaque changement de service | ✔ Branché : 6 allers et 6 retours par jour depuis Gien et Briare |
@@ -190,7 +203,7 @@ Aucun abonnement logiciel n'est nécessaire. Le seul coût récurrent obligatoir
 | Compte GitHub | 0 € | Le MEPAG | Offre gratuite pour les organisations. Deux personnes administratrices conseillées, pour ne jamais perdre l'accès. |
 | Données publiques | 0 € | État et opérateurs | Licence Ouverte : réutilisation gratuite, en citant la source (déjà fait sur le site). |
 | Clé DATAtourisme | 0 € | Le MEPAG | Compte gratuit sur datatourisme.fr. |
-| Clés France Travail | 0 € | Le MEPAG | Compte gratuit sur francetravail.io. L'accès aux offres d'emploi détaillées se demande en ligne. |
+| Clés France Travail | 0 € | Le MEPAG | Compte gratuit sur francetravail.io. L'accès aux offres d'emploi détaillées est restreint : il se demande à francetravail.io/contact, sans garantie. |
 | Fond de carte, polices, photos | 0 € | — | Plan IGN, polices et bibliothèques libres ; photos sous licence libre, auteurs cités. |
 | Messages des habitants | 0 € | Le MEPAG | Une boîte e-mail existante (accueil, référent). Le site ne stocke rien. |
 | Adresse du site | 0 € à ≈ 15 €/an | Le MEPAG | Gratuite en sous-adresse ; nouveau nom de domaine : ≈ 10 à 15 € par an. Le prestataire du nom de domaine peut facturer la petite intervention. |

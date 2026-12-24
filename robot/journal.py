@@ -110,6 +110,15 @@ LIBELLES = {
     "entr": "Entreprises du territoire (SIRENE, Insee)",
     "contenus": "Textes, rencontres et contacts (Grist)",
     "vie": "Comparaison de l'accueil : nuit, garde d'enfants, métiers (une fois par mois)",
+    "q_air": "Qualité de l'air (Atmo)",
+    "q_eau": "Prix de l'eau (observatoire SISPEA, chaque semaine)",
+    "q_cantines": "Cantines scolaires (« ma cantine »)",
+    "q_fermes": "Fermes bio en vente directe (Agence Bio)",
+    "q_population": "Population (Insee, à chaque édition)",
+    "q_taxe": "Taxe foncière (DGFiP, à chaque édition)",
+    "q_meteo": "Soleil, pluie, chaleur et gel (Météo-France, chaque année)",
+    "q_etes": "Jours très chauds vers 2050 (Météo-France, à chaque édition)",
+    "q_bruit": "Bruit des grands axes (préfecture, tous les cinq ans environ)",
     "controle": "Contrôle avant publication",
 }
 
@@ -120,6 +129,15 @@ def expliquer(texte):
     if "grist" in t and ("401" in t or "403" in t or "404" in t):
         return ("Le document Grist des contenus n'est plus lisible par le robot (partage public retiré, document déplacé ou supprimé).",
                 "Dans Grist : Partager → « Accès public » en lecture ; ou corriger l'identifiant du document dans contenus-grist.json.")
+    if "grist" in t and "429" in t:
+        return ("Grist a refusé : la limite d'appels de l'offre est atteinte (3 000 par mois et par compte pour l'offre gratuite, tous documents confondus).",
+                "Le site n'est pas touché ; les textes attendront le mois suivant. Si cela revient : un compte Grist par site, une autre instance, ou l'offre payante.")
+    if "résultat inattendu" in t or "incomplet" in t or "introuvable" in t:
+        return ("La source a renvoyé des données très différentes ou incomplètes : la dernière version valide est gardée par précaution.",
+                "Comparer avec le site de la source (la valeur en cause est dans le détail). Si le changement est réel, prévenir la personne qui suit la partie technique.")
+    if "programme arrêté" in t:
+        return ("Le programme de cette source s'est arrêté avant la fin.",
+                "Rien à faire si c'est passager : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique.")
     if "429" in t or "too many" in t:
         return ("La source a refusé : trop de demandes à la fois.",
                 "Rien à faire : ça se règle seul la nuit suivante.")
@@ -163,10 +181,30 @@ def debut(dossier):
     E = lire(dossier)
     E["nuit"] = time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())
     for s in E.get("sources", {}).values():
+        s["avant"] = bool(s.get("vu"))   # attendue aujourd'hui aussi (voir manquantes)
         s["vu"] = False  # sera remis à vrai par chaque source traitée cette nuit
     if E["nuit"][:10] != E.get("jour_passages"):
         E["jour_passages"], E["passages"] = E["nuit"][:10], 0
     E["passages"] = E.get("passages", 0) + 1
+    ecrire(dossier, E)
+
+
+def manquantes(dossier):
+    """Une source traitée hier et dont on ne sait rien aujourd'hui : son programme s'est arrêté en route
+    (plantage, délai dépassé). Sans ce contrôle, personne ne serait prévenu."""
+    for k, s in lire(dossier).get("sources", {}).items():
+        if s.get("avant") and not s.get("vu") and k not in ("controle", "vie"):
+            noter(dossier, k, False, "Programme arrêté avant la fin (délai dépassé ou erreur) : aucune réponse pour cette source")
+
+
+def informer(dossier, texte):
+    """Une bonne nouvelle à dire aux gestionnaires (nouvelle édition reprise). Gardée 60 jours, dite une seule fois."""
+    E, jour = lire(dossier), time.strftime("%Y-%m-%d")
+    limite = time.strftime("%Y-%m-%d", time.localtime(time.time() - 60 * 86400))
+    L = [i for i in E.get("infos", []) if i.get("j", "") >= limite]
+    if not any(i["t"] == texte for i in L):
+        L.append({"j": jour, "t": assainir(propre(texte))[:240]})
+    E["infos"] = L[-20:]
     ecrire(dossier, E)
 
 

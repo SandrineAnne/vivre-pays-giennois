@@ -6,8 +6,8 @@ Usage :
 
 - Identifiants : application déclarée sur francetravail.io, abonnée à l'API « Offres d'emploi ».
   Ils restent dans les variables d'environnement du serveur, jamais dans le site.
-- adherents.txt (facultatif, tenu par le MEPAG) : un nom d'entreprise adhérente par ligne.
-  Les offres de ces entreprises sont signalées « Adhérent MEPAG » sur le site.
+- adherents.txt (facultatif, tenu par le club d'entreprises) : un nom d'entreprise adhérente par ligne.
+  Les offres de ces entreprises sont signalées comme adhérentes sur le site.
 - En cas d'échec, l'ancien emploi.json est conservé et le script sort en erreur :
   le site affiche la version de la veille.
 - On ne garde que des informations publiques d'offre (intitulé, entreprise, contrat, lieu, date) :
@@ -124,7 +124,7 @@ def main():
     json.dump(out, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, out_path)
     print(f"{len(out['of'])} offres écrites dans {out_path} ({appels} appel(s), "
-          f"{sum(x[9] for x in out['of'])} d'adhérents MEPAG).")
+          f"{sum(x[9] for x in out['of'])} d'adhérents).")
 
 
 if __name__ == "__main__":

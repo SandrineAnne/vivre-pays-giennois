@@ -4,9 +4,13 @@ Prototype de démonstration d'un portail d'accueil des nouveaux salariés du Pay
 
 **[Voir le site](https://sandrineanne.github.io/vivre-pays-giennois/)** · [un exemple, de Palaiseau à Gien](https://sandrineanne.github.io/vivre-pays-giennois/#accueil?o=91477&p=45155&ici=45155&f=famille) · [la future nuit](https://sandrineanne.github.io/vivre-pays-giennois/#nuit)
 
-Le candidat répond à trois questions : où il vit, où serait le poste, avec qui il viendrait. Le site lui montre **ce qui change**, sources à l'appui : loyer, lumière la nuit, personnes qui ont fait le même chemin, emploi du conjoint, garde des tout-petits, et ce qu'il faut savoir avant de dire oui (voiture, gare, hôpital, médecin). Il peut ajouter la commune d'un autre poste, et envoyer la comparaison à son conjoint.
+Le candidat répond à trois questions : où il vit, où serait le poste, avec qui il viendrait. Le site lui montre **ce qui change**, sources à l'appui. Son pouvoir d'achat d'abord : loyer, prix de l'eau, taxe foncière. Puis **une journée sur place** (le calme et l'air, la cantine, la lumière, les fermes et les marchés d'à côté) et **ses passions** (les clubs, lieux et balades les plus proches). Et aussi : lumière la nuit, personnes qui ont fait le même chemin, emploi du conjoint, garde des tout-petits, et ce qu'il faut savoir avant de dire oui (voiture, gare, hôpital, médecin). Il peut ajouter la commune d'un autre poste, et envoyer la comparaison à son conjoint.
 
-![La comparaison, de Palaiseau à Gien : loyer, nuit, arrivées, emploi du conjoint](docs/comparaison.webp)
+![De Palaiseau à Gien : le loyer et la facture d'eau d'abord, puis une journée sur place](docs/comparaison.webp)
+
+![Une journée à Gien : 7 h, midi, 17 h, 19 h](docs/journee.webp)
+
+![Trois passions choisies, trois réponses autour de Gien](docs/passions.webp)
 
 ![Votre future nuit : le paysage d'ici, sous le ciel mesuré par satellite](docs/future-nuit.webp)
 
@@ -75,4 +79,4 @@ Textes d'accueil, référents, ambassadeurs, dates des rencontres, témoignages,
 
 Le code est libre et réutilisable : [EUPL 1.2](LICENSE), comme le [kit pour un autre territoire](https://github.com/SandrineAnne/vivre-dans-un-territoire). Les données, photos, fonds de carte, bibliothèques et polices gardent leur propre licence.
 
-Données publiques sous Licence Ouverte Etalab 2.0 (Base adresse nationale, IGN, Éducation nationale, Assurance maladie, FINESS, Hub'eau, Insee, Cerema, Caf, Rémi, SNCF, service-public.fr, Arcep, Géorisques, DVF, carte des loyers, ADEME, France Travail, DATAtourisme, transport.data.gouv.fr, Géo'DAE) ; OpenStreetMap © contributeurs OpenStreetMap, ODbL ; fond Plan IGN © IGN. Bibliothèque Leaflet (BSD-2) ; polices Montserrat et Open Sans (SIL Open Font License 1.1).
+Données publiques sous Licence Ouverte Etalab 2.0 (Base adresse nationale, IGN, Éducation nationale, Assurance maladie, FINESS, Hub'eau, Insee, Cerema, Caf, Météo-France, DGFiP, SISPEA (OFB), Lig'Air, « ma cantine », Agence Bio, DDT du Loiret, Rémi, SNCF, service-public.fr, Arcep, Géorisques, DVF, carte des loyers, ADEME, France Travail, DATAtourisme, transport.data.gouv.fr, Géo'DAE) ; OpenStreetMap © contributeurs OpenStreetMap, ODbL ; fond Plan IGN © IGN. Bibliothèque Leaflet (BSD-2) ; polices Montserrat et Open Sans (SIL Open Font License 1.1).

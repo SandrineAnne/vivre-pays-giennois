@@ -16,12 +16,13 @@ import datetime, json, os, sys, time, urllib.request
 
 PASSAGES = 4       # au plus 4 mises à jour par jour, même si une source reste en panne
 SILENCE = 36       # heures sans passage avant d'alerter
+MENSUELLES = ("vie",)   # reprise une fois par mois : le robot du jour n'y peut rien
 
 
 def decider_jour(E, maintenant):
     if (E.get("nuit") or "")[:10] != maintenant.strftime("%Y-%m-%d"):
         return True, "pas encore de mise à jour aujourd'hui"
-    ko = [s.get("lib", k) for k, s in E.get("sources", {}).items() if s.get("vu") and not s.get("ok")]
+    ko = [s.get("lib", k) for k, s in E.get("sources", {}).items() if s.get("vu") and not s.get("ok") and k not in MENSUELLES]
     if ko and E.get("passages", 1) < PASSAGES:
         return True, "nouvel essai pour : " + ", ".join(ko)
     return False, "tout est déjà à jour aujourd'hui" if not ko else "nombre d'essais du jour atteint"
@@ -30,6 +31,9 @@ def decider_jour(E, maintenant):
 def decider_mois(E, maintenant):
     if E.get("mensuel") != maintenant.strftime("%Y-%m"):
         return True, "contrôle du mois à faire"
+    ko = [s.get("lib", k) for k, s in E.get("sources", {}).items() if k in MENSUELLES and s.get("ok") is False]
+    if ko:                     # la tâche est programmée quatre jours de suite : autant s'en servir
+        return True, "nouvel essai pour : " + ", ".join(ko)
     return False, "contrôle du mois déjà fait"
 
 

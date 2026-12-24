@@ -13,7 +13,11 @@ Réglage : contenus-grist.json à la racine du dépôt (serveur et identifiant d
 Le document est lu en accès public (lecture seule) ; si on préfère un document privé, mettre
 la clé d'un compte en lecture seule dans le secret GitHub GRIST_KEY.
 
-Usage : python3 robot/maj_contenus.py site/  [--essai fichier_de_reponses.json]
+Ménager Grist : l'offre gratuite de Grist en ligne accorde 3 000 appels par mois à tout le compte. Avec
+--si-change (tâche des contenus, plusieurs fois par jour), un seul appel demande la date de dernière
+modification du document ; les tables ne sont lues que si elle a changé. La mise à jour du jour, elle, lit toujours tout.
+
+Usage : python3 robot/maj_contenus.py site/  [--si-change] [--essai fichier_de_reponses.json]
 """
 import html, json, os, re, sys, time, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,20 +43,37 @@ def lire_conf():
     return c if (c.get("doc") or "").strip() else None
 
 
-def lire_grist(conf):
-    if essai:
-        return json.load(open(essai, encoding="utf-8"))
+def acces(conf):
+    """Adresse du document et en-têtes (clé facultative)."""
     serveur = conf.get("serveur", "https://docs.getgrist.com").rstrip("/")
     if not serveur.startswith("https://"):
         raise RuntimeError("Grist : le serveur doit commencer par https://")
-    doc = urllib.parse.quote(conf["doc"].strip(), safe="")
     h = {"User-Agent": "robot-vivre-dans", "Accept": "application/json"}
     cle = journal.secret("GRIST_KEY")
     if cle:
         h["Authorization"] = "Bearer " + cle
+    return f"{serveur}/api/docs/{urllib.parse.quote(conf['doc'].strip(), safe='')}", h
+
+
+def date_grist(conf):
+    """Dernière modification du document (un appel). Vide si l'instance ne la donne pas : on lira tout.
+    On ne garde que la date : cette réponse contient aussi le nom du propriétaire du document."""
+    try:
+        base, h = acces(conf)
+        with urllib.request.urlopen(urllib.request.Request(base, headers=h), timeout=60) as r:
+            d = json.load(r).get("updatedAt")
+        return conf["doc"].strip()[:12] + " " + d if isinstance(d, str) and re.match(r"^\d{4}-\d\d-\d\dT[\d:.]+Z$", d) else ""
+    except Exception:  # noqa: BLE001 — la lecture complète dira ce qui ne va pas
+        return ""
+
+
+def lire_grist(conf):
+    if essai:
+        return json.load(open(essai, encoding="utf-8"))
+    base, h = acces(conf)
     T = {}
     for t in TABLES:
-        url = f"{serveur}/api/docs/{doc}/tables/{t}/records"
+        url = f"{base}/tables/{t}/records"
         for n in range(3):
             try:
                 with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60) as r:
@@ -62,7 +83,7 @@ def lire_grist(conf):
                 if e.code == 404 and t != "Textes":
                     T[t] = []  # table facultative absente
                     break
-                if e.code in (401, 403, 404) or n == 2:
+                if e.code in (401, 403, 404, 429) or n == 2:   # 429 : insister userait encore le quota
                     raise RuntimeError(f"Grist : HTTP {e.code} sur la table {t}")
                 time.sleep(5 * (n + 1))
             except (urllib.error.URLError, TimeoutError) as e:
@@ -270,6 +291,10 @@ def main():
         connues = {c.get("n") for c in D.get("communes", []) if c.get("n")}
     except (OSError, ValueError):
         connues = set()
+    version = "" if essai else date_grist(conf)
+    if "--si-change" in sys.argv and version and version == journal.lire(dossier).get("grist_vu"):
+        print("Contenus : le document Grist n'a pas bougé depuis la dernière lecture.")
+        return
     illus = re.findall(r"^ (\w+):`<svg", page[page.find("const ILL={"):page.find("const INS=[")], re.M)
     try:
         T = lire_grist(conf)
@@ -280,6 +305,10 @@ def main():
     if not T.get("Textes"):
         journal.noter(dossier, "contenus", False, "Grist : table Textes vide (aucune donnée)")
         sys.exit(1)
+    if version:
+        E = journal.lire(dossier)
+        E["grist_vu"] = version
+        journal.ecrire(dossier, E)
     out, textes = construire(T, page, connues, illus)
     avant = re.search(r'<script type="application/json" id="contenus">(.*?)</script>', page, re.S)
     try:

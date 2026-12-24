@@ -81,5 +81,10 @@ jobs:
           MOIS: ${{ steps.bilan.outputs.mois }}
         run: |
           gh label create bilan-mensuel --color 0E8A16 --description "Bilan mensuel du robot" 2>/dev/null || true
-          u=$(gh issue create --title "Bilan des données, $MOIS" --label bilan-mensuel --body-file /tmp/mois.md)
-          gh issue close "$u"
+          deja=$(gh issue list --label bilan-mensuel --state all --limit 5 --json number,title --jq '.[] | select(.title == "Bilan des données, '"$MOIS"'") | .number' | head -1)
+          if [ -n "$deja" ]; then
+            gh issue comment "$deja" --body-file /tmp/mois.md      # nouvel essai du même mois : on complète la même fiche
+          else
+            u=$(gh issue create --title "Bilan des données, $MOIS" --label bilan-mensuel --body-file /tmp/mois.md)
+            gh issue close "$u"
+          fi

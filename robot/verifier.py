@@ -118,6 +118,32 @@ if os.path.exists(os.path.join(dossier, "vie.json")):     # comparaison « avant
     for f in ("lib/vie.js", "lib/vie.css"):
         if not os.path.exists(os.path.join(dossier, f)):
             problemes.append(f"{f} manque : la comparaison de l'accueil ne s'afficherait pas")
+if os.path.exists(os.path.join(dossier, "quotidien.json")):   # vie quotidienne (construire_quotidien.py)
+    Quo = lire("quotidien.json")
+    ici = {c.get("i") for c in (D or {}).get("communes") or []}
+    if Quo is not None:
+        C = Quo.get("c") or {}
+        if set(C) != ici:
+            problemes.append("quotidien.json : ses communes ne sont pas celles du site (relancer construire_quotidien.py)")
+        for i, v in C.items():
+            if v.get("tf") and not 0 < v["tf"][0] < 120 or v.get("p") and not 0 < v["p"][0] < 3e6 or v.get("met") and len(v["met"]) != 8 or \
+               v.get("eau") and v["eau"][0] is not None and not .2 < v["eau"][0] < 12:
+                problemes.append(f"quotidien.json : valeur invraisemblable pour {i}")
+                break
+        for k in ("bruit", "air"):
+            if any(not 0 <= x <= 100 for x in ((Quo.get(k) or {}).get("c") or {}).values()):
+                problemes.append(f"quotidien.json : « {k} » hors de l'échelle")
+        for c in (D or {}).get("communes") or []:
+            p = (C.get(c.get("i")) or {}).get("p")
+            if p and c.get("p") != p[0]:
+                problemes.append(f"population de {c.get('n')} différente entre data.json et quotidien.json")
+                break
+    deps = [n for n in sorted(os.listdir(os.path.join(dossier, "quotidien")))] if os.path.isdir(os.path.join(dossier, "quotidien")) else []
+    France = {}
+    for n in deps:
+        France.update(lire("quotidien/" + n) or {})
+    if len(deps) < 96 or len(France) < 34000 or any(len(v) != 13 for v in France.values()):
+        problemes.append("quotidien/ : comparaison nationale incomplète")
 if os.path.exists(os.path.join(dossier, "emploi.json")):
     E = lire("emploi.json")
     if E is not None and not E.get("of"):
