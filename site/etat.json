@@ -11,7 +11,8 @@
     "ajouts": 0,
     "retraits": 0,
     "modifs": 0
-   }
+   },
+   "avant": true
   },
   "ft_ag": {
    "lib": "Agences France Travail",
@@ -24,7 +25,8 @@
     "ajouts": 0,
     "retraits": 0,
     "modifs": 0
-   }
+   },
+   "avant": true
   },
   "ft_lbb": {
    "lib": "Entreprises qui recrutent (France Travail)",
@@ -37,7 +39,8 @@
     "ajouts": 0,
     "retraits": 0,
     "modifs": 0
-   }
+   },
+   "avant": true
   },
   "ft_ev": {
    "lib": "Événements emploi (France Travail)",
@@ -48,9 +51,10 @@
    "suite": 0,
    "chg": {
     "ajouts": 0,
-    "retraits": 0,
+    "retraits": 1,
     "modifs": 0
-   }
+   },
+   "avant": true
   },
   "ft_off": {
    "lib": "Chiffres de l'emploi du bassin (France Travail)",
@@ -63,7 +67,8 @@
     "ajouts": 0,
     "retraits": 0,
     "modifs": 0
-   }
+   },
+   "avant": true
   },
   "controle": {
    "lib": "Contrôle avant publication",
@@ -72,7 +77,8 @@
    "ok": true,
    "maj": "2026-12-24",
    "suite": 0,
-   "chg": null
+   "chg": null,
+   "avant": true
   },
   "sante": {
    "lib": "Professionnels et lieux de santé (Assurance maladie, FINESS)",
@@ -85,7 +91,8 @@
     "ajouts": 0,
     "retraits": 0,
     "modifs": 0
-   }
+   },
+   "avant": true
   },
   "carbu": {
    "lib": "Prix des carburants (prix-carburants.gouv.fr)",
@@ -98,7 +105,8 @@
     "ajouts": 0,
     "retraits": 0,
     "modifs": 0
-   }
+   },
+   "avant": true
   },
   "dae": {
    "lib": "Défibrillateurs (Géo'DAE)",
@@ -111,7 +119,8 @@
     "ajouts": 0,
     "retraits": 0,
     "modifs": 0
-   }
+   },
+   "avant": true
   },
   "entr": {
    "lib": "Entreprises du territoire (SIRENE, Insee)",
@@ -124,7 +133,8 @@
     "ajouts": 0,
     "retraits": 0,
     "modifs": 0
-   }
+   },
+   "avant": true
   },
   "contenus": {
    "lib": "Textes, rencontres et contacts (Grist)",
@@ -140,13 +150,131 @@
    "maj": "2026-12-24",
    "avert": [
     "9 histoire(s) insolite(s) sans source précise (colonne Source : lien ou référence)"
-   ]
+   ],
+   "avant": true
+  },
+  "q_population": {
+   "lib": "Population (Insee, à chaque édition)",
+   "essai": "2026-12-24",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-24",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   }
+  },
+  "q_taxe": {
+   "lib": "Taxe foncière (DGFiP, à chaque édition)",
+   "essai": "2026-12-24",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-24",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   }
+  },
+  "q_etes": {
+   "lib": "Jours très chauds vers 2050 (Météo-France, à chaque édition)",
+   "essai": "2026-12-24",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-24",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   }
+  },
+  "q_meteo": {
+   "lib": "Soleil, pluie, chaleur et gel (Météo-France, chaque année)",
+   "essai": "2026-12-24",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-24",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   }
+  },
+  "q_eau": {
+   "lib": "Prix de l'eau (observatoire SISPEA, chaque semaine)",
+   "essai": "2026-12-24",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-24",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   }
+  },
+  "q_cantines": {
+   "lib": "Cantines scolaires (« ma cantine »)",
+   "essai": "2026-12-24",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-24",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   }
+  },
+  "q_fermes": {
+   "lib": "Fermes bio en vente directe (Agence Bio)",
+   "essai": "2026-12-24",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-24",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   }
+  },
+  "q_air": {
+   "lib": "Qualité de l'air (Atmo)",
+   "essai": "2026-12-24",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-24",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   }
+  },
+  "q_bruit": {
+   "lib": "Bruit des grands axes (préfecture, tous les cinq ans environ)",
+   "essai": "2026-12-24",
+   "vu": true,
+   "ok": true,
+   "maj": "2026-12-24",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   }
   }
  },
- "nuit": "2026-12-24T08:30Z",
+ "nuit": "2026-12-24T09:36Z",
  "corrections": [],
  "jour_passages": "2026-12-24",
- "passages": 2,
+ "passages": 3,
  "hist": [
   {
    "j": "2026-12-22",
@@ -162,9 +290,10 @@
   },
   {
    "j": "2026-12-24",
-   "ok": 11,
+   "ok": 20,
    "ko": [],
    "chg": 65
   }
- ]
+ ],
+ "grist_vu": "o1oXaWghdywr 2026-12-22T07:15:13.588Z"
 }
