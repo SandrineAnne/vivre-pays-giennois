@@ -73,4 +73,6 @@ Textes d'accueil, référents, ambassadeurs, dates des rencontres, témoignages,
 
 ## Sources et licences
 
+Le code est libre et réutilisable : [EUPL 1.2](LICENSE), comme le [kit pour un autre territoire](https://github.com/SandrineAnne/vivre-dans-un-territoire). Les données, photos, fonds de carte, bibliothèques et polices gardent leur propre licence.
+
 Données publiques sous Licence Ouverte Etalab 2.0 (Base adresse nationale, IGN, Éducation nationale, Assurance maladie, FINESS, Hub'eau, Insee, Cerema, Caf, Rémi, SNCF, service-public.fr, Arcep, Géorisques, DVF, carte des loyers, ADEME, France Travail, DATAtourisme, transport.data.gouv.fr, Géo'DAE) ; OpenStreetMap © contributeurs OpenStreetMap, ODbL ; fond Plan IGN © IGN. Bibliothèque Leaflet (BSD-2) ; polices Montserrat et Open Sans (SIL Open Font License 1.1).
