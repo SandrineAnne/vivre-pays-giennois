@@ -8,9 +8,9 @@
    "maj": "2026-12-24",
    "suite": 0,
    "chg": {
-    "ajouts": 2,
+    "ajouts": 0,
     "retraits": 0,
-    "modifs": 6
+    "modifs": 0
    }
   },
   "ft_ag": {
@@ -36,7 +36,7 @@
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 2
+    "modifs": 0
    }
   },
   "ft_ev": {
@@ -48,7 +48,7 @@
    "suite": 0,
    "chg": {
     "ajouts": 0,
-    "retraits": 1,
+    "retraits": 0,
     "modifs": 0
    }
   },
@@ -95,9 +95,9 @@
    "maj": "2026-12-24",
    "suite": 0,
    "chg": {
-    "ajouts": 1,
+    "ajouts": 0,
     "retraits": 0,
-    "modifs": 3
+    "modifs": 0
    }
   },
   "dae": {
@@ -121,8 +121,8 @@
    "maj": "2026-12-24",
    "suite": 0,
    "chg": {
-    "ajouts": 26,
-    "retraits": 24,
+    "ajouts": 0,
+    "retraits": 0,
     "modifs": 0
    }
   },
@@ -143,10 +143,10 @@
    ]
   }
  },
- "nuit": "2026-12-24T06:25Z",
+ "nuit": "2026-12-24T08:30Z",
  "corrections": [],
  "jour_passages": "2026-12-24",
- "passages": 1,
+ "passages": 2,
  "hist": [
   {
    "j": "2026-12-22",
