@@ -44,15 +44,23 @@ def lire_conf():
 
 
 def acces(conf):
-    """Adresse du document et en-têtes (clé facultative)."""
-    serveur = conf.get("serveur", "https://docs.getgrist.com").rstrip("/")
+    """Adresse du document et en-têtes (clé facultative).
+    « doc » accepte l'identifiant ou l'adresse copiée du navigateur ; elle donne alors aussi le serveur. Un document
+    d'équipe ne se lit qu'à l'adresse de son équipe (https://equipe.getgrist.com), jamais sur docs.getgrist.com."""
+    serveur, doc = (conf.get("serveur") or "https://docs.getgrist.com").rstrip("/"), conf["doc"].strip()
+    if "://" in doc:
+        u = urllib.parse.urlsplit(doc)
+        bouts = [x for x in u.path.split("/") if x]
+        while len(bouts) > 1 and bouts[0] in ("o", "doc"):      # /o/equipe/ID ou /doc/ID
+            bouts = bouts[2:] if bouts[0] == "o" and len(bouts) > 2 else bouts[1:]
+        serveur, doc = f"{u.scheme}://{u.netloc}", bouts[0] if bouts else ""
     if not serveur.startswith("https://"):
         raise RuntimeError("Grist : le serveur doit commencer par https://")
     h = {"User-Agent": "robot-vivre-dans", "Accept": "application/json"}
     cle = journal.secret("GRIST_KEY")
     if cle:
         h["Authorization"] = "Bearer " + cle
-    return f"{serveur}/api/docs/{urllib.parse.quote(conf['doc'].strip(), safe='')}", h
+    return f"{serveur}/api/docs/{urllib.parse.quote(doc, safe='')}", h
 
 
 def date_grist(conf):
@@ -62,7 +70,7 @@ def date_grist(conf):
         base, h = acces(conf)
         with urllib.request.urlopen(urllib.request.Request(base, headers=h), timeout=60) as r:
             d = json.load(r).get("updatedAt")
-        return conf["doc"].strip()[:12] + " " + d if isinstance(d, str) and re.match(r"^\d{4}-\d\d-\d\dT[\d:.]+Z$", d) else ""
+        return base.rsplit("/", 1)[1][:12] + " " + d if isinstance(d, str) and re.match(r"^\d{4}-\d\d-\d\dT[\d:.]+Z$", d) else ""
     except Exception:  # noqa: BLE001 — la lecture complète dira ce qui ne va pas
         return ""
 

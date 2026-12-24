@@ -11,7 +11,7 @@ Site : https://sandrineanne.github.io/vivre-pays-giennois/
 https://github.com/SandrineAnne/vivre-dans-un-territoire/blob/main/PAS-A-PAS-GRIST.md
 
 Textes du site, phrases des communes, dates des rencontres, contacts et histoires insolites se modifient
-dans le document Grist « Vivre dans le Pays Giennois — contenus du site » : https://docs.getgrist.com/o1oXaWghdywr/Vivre-dans-le-Pays-Giennois-contenus-du-site
+dans le document Grist « Vivre dans le Pays Giennois — contenus du site » : https://vivre.getgrist.com/pCE2Dh4RTjzi/Vivre-dans-le-Pays-Giennois-contenus-du-site
 
 - **Dans Grist, on écrit ; le robot publie.** Plusieurs fois par jour, il relit le document, contrôle chaque valeur
   et met le site à jour (moins d'une heure). Pour publier tout de suite : onglet **Actions** du dépôt →

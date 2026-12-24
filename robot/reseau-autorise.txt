@@ -22,5 +22,6 @@ entreprise.francetravail.fr                     jeton d'accès de France Travail
 candidat.francetravail.fr                       liens vers les offres
 api.datatourisme.fr                             sorties, balades et lieux
 public.opendatasoft.com                         annuaires de santé (miroir), couches OpenStreetMap
-docs.getgrist.com                               contenus tenus dans Grist
+docs.getgrist.com                               contenus tenus dans Grist (espace personnel)
+*.getgrist.com                                  contenus tenus dans Grist (adresse de l'équipe, dans contenus-grist.json)
 schema.org                                      vocabulaire des pages indexables, jamais appelé
