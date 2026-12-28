@@ -130,8 +130,8 @@
    "maj": "2026-12-28",
    "suite": 0,
    "chg": {
-    "ajouts": 0,
-    "retraits": 0,
+    "ajouts": 3,
+    "retraits": 1,
     "modifs": 0
    },
    "avant": true
@@ -280,10 +280,10 @@
    "avant": true
   }
  },
- "nuit": "2026-12-28T09:08Z",
+ "nuit": "2026-12-28T11:58Z",
  "corrections": [],
  "jour_passages": "2026-12-28",
- "passages": 3,
+ "passages": 4,
  "hist": [
   {
    "j": "2026-12-22",
