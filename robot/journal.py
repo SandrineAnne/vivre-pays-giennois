@@ -10,7 +10,7 @@ En ligne de commande (utilisé par la tâche de nuit) :
     python3 journal.py site/ noter CLE echec "raison"   # note une source
     python3 journal.py site/ noter CLE ok
 """
-import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import gzip, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, urllib.response
 
 SECRETS = ("DATATOURISME_KEY", "FT_CLIENT_ID", "FT_CLIENT_SECRET", "GRIST_KEY", "GITHUB_TOKEN", "GH_TOKEN")
 
@@ -43,6 +43,18 @@ class _RedirectionSure(urllib.request.HTTPRedirectHandler):
 
 
 
+class _Deplie(urllib.request.BaseHandler):
+    """Certains portails compressent leur réponse sans qu'on le demande : on la déplie.
+    Un fichier lui-même compressé (« .gz ») est laissé tel quel."""
+    def http_response(self, req, r):
+        if (r.headers.get("Content-Encoding") or "").lower() == "gzip" and not urllib.parse.urlsplit(req.full_url).path.endswith((".gz", ".tgz")):
+            clair = urllib.response.addinfourl(gzip.GzipFile(fileobj=r), r.headers, req.full_url, r.code)
+            clair.msg = r.msg
+            return clair
+        return r
+    https_response = http_response
+
+
 class _Obstine:
     """Une coupure de quelques secondes ne doit pas coûter une journée : toute demande est refaite
     (3 essais, délai demandé par la source respecté). Au plus 2 minutes d'attente par script."""
@@ -73,7 +85,7 @@ class _Obstine:
             time.sleep(attente)
 
 
-urllib.request.install_opener(_Obstine(urllib.request.build_opener(_RedirectionSure)))
+urllib.request.install_opener(_Obstine(urllib.request.build_opener(_RedirectionSure, _Deplie)))
 
 _SCHEMA = re.compile(r"^(javascript:|vbscript:|data:[a-z0-9.+-]*[/;,]|file:/)", re.I)
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u2028\u2029]")
