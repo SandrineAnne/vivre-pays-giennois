@@ -18,7 +18,7 @@ Les offres d'emploi détaillées sont traitées à part (maj_emploi.py), une foi
 - Bibliothèque standard Python uniquement.
 """
 import json, os, re, sys, time, urllib.request, urllib.parse, urllib.error
-import journal  # bilan de la nuit (site/etat.json)
+import forme, journal  # forme des sources, bilan de la nuit (site/etat.json)
 
 PETITS = {"de", "du", "des", "la", "le", "les", "et", "d", "l", "en", "sur", "sous", "aux", "au"}
 SIGLES = {"cc", "sa", "sas", "sarl", "scea", "earl", "sci", "gaec", "selarl", "edf", "sncf", "ehpad", "ccas", "cfa"}
@@ -121,6 +121,13 @@ def chiffres(cid, sec, bassin=BASSIN, libelle="bassin d'emploi de Gien"):
             "terr": libelle}
 
 
+# rang de chaque renseignement dans la ligne gardée, pour repérer une colonne renommée (forme.py)
+FORMES = {"ag": {"nom": 0, "adresse": lambda r: (r[3] or "").strip(" ,")},
+          "lbb": {"enseigne": 1, "activité": 2},
+          "ev": {"ville": 2, "commune": 3, "lien": 6, "type": 7}}
+CHIFFRES = {"pe": "offres du trimestre", "cdi": "part de CDI du trimestre", "t12": "offres sur douze mois", "cdi12": "part de CDI sur douze mois", "pe12": "offres de France Travail sur douze mois"}
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -158,11 +165,19 @@ def main():
             elif isinstance(res, list) and cle != "ev" and ancien >= 10 and len(res) < 0.5 * ancien:
                 erreurs.append(f"{cle} : baisse anormale ({ancien} → {len(res)}), version de la veille gardée")
             else:
+                if isinstance(res, list):
+                    forme.vides(ft.get(cle), res, FORMES.get(cle, {}), mini=5 if cle == "ag" else 10)
+                else:
+                    perdus = [CHIFFRES.get(k, k) for k, x in (ft.get(cle) or {}).items() if x is not None and res.get(k) is None]
+                    if perdus:
+                        raise forme.FormeChangee("chiffre disparu, " + ", ".join(perdus))
                 chg = journal.compter(ft.get(cle) if isinstance(ft.get(cle), list) else [], res if isinstance(res, list) else [])
                 ft[cle] = res
                 ft.setdefault("majp", {})[cle] = time.strftime("%Y-%m-%d")
         except (urllib.error.URLError, ValueError, KeyError, StopIteration, TimeoutError) as err:
-            erreurs.append(f"{cle} : {journal.propre(err)} ; version de la veille gardée")
+            if isinstance(err, (KeyError, StopIteration)):
+                err = forme.FormeChangee(f"colonne introuvable dans la source : {err or 'liste des valeurs'}")
+            erreurs.append(f"{cle} : {journal.propre(err)}" + ("" if isinstance(err, forme.FormeChangee) else " ; version de la veille gardée"))
         journal.noter(dossier, "ft_" + cle, len(erreurs) == n0, erreurs[-1] if len(erreurs) > n0 else None, chg=chg)
     ft["maj"] = time.strftime("%Y-%m-%d")
     D["ft"] = ft

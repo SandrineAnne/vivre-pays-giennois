@@ -90,7 +90,7 @@ Référents, ambassadeurs, dates des rencontres, témoignages, quelques textes. 
 
 **Chaque bloc dit d'où il vient** — Bouton « Voir d'où viennent les données » : vert = automatique, orange = MEPAG. Une erreur se corrige chez le producteur.
 
-**Si une source tombe en panne** — Le site garde la dernière version valide et l'indique dans le bilan de la nuit (voir plus bas). Si la panne dure deux nuits, les gestionnaires du MEPAG reçoivent un courriel automatique.
+**Si une source tombe en panne** — Le site garde la dernière version valide et l'indique dans le bilan de la nuit (voir plus bas). Si la panne dure deux nuits, les gestionnaires du MEPAG reçoivent un courriel automatique. Même chose, mais dès le premier passage, quand une source **change de forme** (une colonne qui change de nom, par exemple) : la fiche nomme la colonne. Cela ne se règle pas tout seul : la transmettre à la personne qui suit la partie technique.
 
 **Données annuelles** — Les données de la comparaison de l'accueil se tiennent presque seules : lumière la nuit, garde d'enfants et métiers recherchés sont repris **chaque mois** par le robot. Pour les loyers, les nouveaux arrivants et les données de fond (écoles, commerces, horaires des mairies), le bilan du mois signale quand une nouvelle édition est à reprendre ; la personne qui suit la partie technique s'en charge avec la skill.
 

@@ -126,6 +126,10 @@ LIBELLES = {
 def expliquer(texte):
     """Traduit un message technique en raison compréhensible + consigne pour le gestionnaire."""
     t = (texte or "").lower()
+    if "format changé" in t:                    # voir forme.py ; le nom de la colonne est dit tel quel
+        quoi = texte[t.index("format changé") + len("format changé"):].lstrip(" :")
+        return (f"La source a changé de forme : {quoi}. La dernière version valide est gardée.",
+                "Cela ne se réglera pas tout seul. Prévenir la personne qui suit la partie technique : le nouveau nom est à écrire dans le programme de cette source (dossier robot).")
     if "grist" in t and ("401" in t or "403" in t or "404" in t):
         return ("Le document Grist des contenus n'est plus lisible par le robot (partage public retiré, document déplacé ou supprimé).",
                 "Dans Grist : Partager → « Accès public » en lecture ; ou corriger l'identifiant du document dans contenus-grist.json.")
@@ -138,6 +142,9 @@ def expliquer(texte):
     if "programme arrêté" in t:
         return ("Le programme de cette source s'est arrêté avant la fin.",
                 "Rien à faire si c'est passager : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique.")
+    if "404" in t or "not found" in t:
+        return ("La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
+                "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.")
     if "429" in t or "too many" in t:
         return ("La source a refusé : trop de demandes à la fois.",
                 "Rien à faire : ça se règle seul la nuit suivante.")
@@ -253,6 +260,7 @@ def noter(dossier, cle, ok, raison=None, chg=None, avert=None):
     s["vu"] = True
     if ok:
         s.update(ok=True, maj=jour, suite=0)
+        s.pop("forme", None)
         if chg is not None:
             s["chg"] = chg
         for k in ("raison", "consigne", "detail", "jour_echec"):
@@ -270,6 +278,11 @@ def noter(dossier, cle, ok, raison=None, chg=None, avert=None):
         s["chg"] = None
         raison = propre(raison)
         s["raison"], s["consigne"] = expliquer(raison)
+        s["raison"] = assainir(s["raison"])[:400]
+        if "format changé" in (raison or "").lower():
+            s["forme"] = True                   # alerte dès le premier passage (bilan.py)
+        else:
+            s.pop("forme", None)
         s["detail"] = assainir(raison)[:240]
     ecrire(dossier, E)
 

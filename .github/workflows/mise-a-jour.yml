@@ -4,7 +4,8 @@ name: Mise à jour des données et publication
 # GitHub ne garantit ni l'heure ni le passage d'une tâche planifiée : elle est donc programmée plusieurs fois.
 # La première qui passe fait le travail ; les suivantes s'arrêtent aussitôt, ou retentent les sources en panne.
 # Si une source ne répond pas, la version de la veille est gardée et le bilan de la nuit
-# l'indique dans le récapitulatif de la tâche (GUIDE-GESTIONNAIRE.md). Si la panne dure deux nuits, le robot ouvre
+# l'indique dans le récapitulatif de la tâche (GUIDE-GESTIONNAIRE.md). Si la panne dure deux nuits, ou tout de
+# suite si la source a changé de forme (colonne renommée ou vidée), le robot ouvre
 # une fiche « Données non mises à jour » (onglet Issues) : les gestionnaires qui suivent le
 # dépôt (bouton Watch) la reçoivent par courriel. Elle se ferme seule quand tout est revenu.
 on:
@@ -222,5 +223,5 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: |
-          echo "Une source n'est plus mise à jour depuis au moins deux nuits : voir la fiche « Données non mises à jour » (onglet Issues)."
+          echo "Une source n'est plus mise à jour (panne de deux nuits, ou changement de forme) : voir la fiche « Données non mises à jour » (onglet Issues)."
           exit 1

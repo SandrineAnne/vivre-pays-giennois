@@ -35,6 +35,12 @@ import collections, concurrent.futures as cf, csv, gzip, io, json, math, os, re,
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 from construire_vie import js, lire_xlsx
+for _d in (os.path.join(ICI, "..", "robot"), os.path.join(ICI, "robot")):
+    if os.path.exists(os.path.join(_d, "forme.py")):
+        sys.path.append(_d)
+import forme
+
+MEMOIRE = None                     # dossier du site quand le robot travaille : forme.py y retient les colonnes vues
 
 csv.field_size_limit(10 ** 8)
 UA = {"User-Agent": "vivre-dans-un-territoire"}
@@ -310,7 +316,10 @@ def cantines(ici):
             an, u = int(m.group(1)), r["url"]
     out = collections.defaultdict(dict)
     if an:
-        for r in tableau(octets(u)):
+        T = tableau(octets(u))
+        forme.colonnes(MEMOIRE, "bilans des cantines", [T.fieldnames or []], ("canteen_id", "canteen_city_insee_code", "canteen_sector_list", "canteen_management_type", "canteen_production_type",
+                                                                             "teledeclaration_ratio_bio", "teledeclaration_ratio_egalim_hors_bio"))
+        for r in T:
             g = genre(r.get("canteen_sector_list") or "")
             if r.get("canteen_city_insee_code") in ici and g:
                 try:
@@ -319,7 +328,10 @@ def cantines(ici):
                     q = None
                 bio[r["canteen_id"]] = q
                 out[r["canteen_city_insee_code"]][r["canteen_id"]] = [g, None, r["canteen_management_type"], r["canteen_production_type"], q]
-    for r in tableau(octets(ressource(JEUX["cantines"], r"registre_cantines\.csv"))):
+    T = tableau(octets(ressource(JEUX["cantines"], r"registre_cantines\.csv")))
+    # active_on_ma_cantine : sans cette colonne, une cantine fermée serait affichée
+    forme.colonnes(MEMOIRE, "registre des cantines", [T.fieldnames or []], ("id", "city_insee_code", "sector_list", "active_on_ma_cantine", "daily_meal_count", "management_type", "production_type"))
+    for r in T:
         g = genre(r.get("sector_list") or "")
         if r["city_insee_code"] in ici and g and (r.get("active_on_ma_cantine") or "True") == "True":
             n = r.get("daily_meal_count") or ""
@@ -362,7 +374,7 @@ def beau_nom(n):
 
 
 def fermes(ici, deps):
-    out, nom_propre = {}, set()
+    out, nom_propre, vus, vus_a = {}, set(), [], []
     for dep in sorted(deps):
         debut, total = 0, 1
         while debut < total:
@@ -371,6 +383,8 @@ def fermes(ici, deps):
                 raise ValueError("Agence Bio ne répond pas")
             total = r["nbTotal"]
             debut += 1000
+            vus.append(set().union(*r["items"]))
+            vus_a.append({c for x in r["items"] for a in x.get("adressesOperateurs") or [] for c in a})
             for x in r["items"]:
                 vend = (x.get("venteAnnuaire") or {}).get("venteParticuliers") or any(c["nom"] == "Vente aux consommateurs" for c in x["categories"])
                 ou = [a["codeCommune"] for a in sorted(x["adressesOperateurs"], key=lambda a: "Siège social" not in (a.get("typeAdresseOperateurs") or [])) if a.get("codeCommune") in ici and a.get("active")]
@@ -392,6 +406,9 @@ def fermes(ici, deps):
                 n = beau_nom(q["nom_raison_sociale"])
                 site = next((w["url"] for w in x.get("siteWebs") or [] if (w.get("url") or "").startswith("https://") and not re.search(r"facebook|instagram", w["url"])), "")
                 out[x["siret"][:9]] = [n, ou[0], prod[:5], site]
+    if sum(map(len, vus)):
+        forme.colonnes(MEMOIRE, "fermes bio", vus, ("siret", "venteAnnuaire", "categories", "activites", "certificats", "productions", "adressesOperateurs", "siteWebs"))
+        forme.colonnes(MEMOIRE, "adresses des fermes bio", [x for x in vus_a if x], ("codeCommune", "active", "typeAdresseOperateurs"))
     return sorted(out.values()), len(nom_propre)
 
 
@@ -539,6 +556,17 @@ def jours_depuis(j):
 def invraisemblable(cle, v, D, Q0):
     """Une valeur très différente de la précédente n'est pas publiée : quelqu'un doit regarder."""
     C0 = Q0.get("c") or {}
+    # même nombre de lignes, mais un renseignement effacé : la source a changé de forme (forme.py)
+    if cle in ("taxe", "eau"):
+        k, neuf = ("tf", v[1]) if cle == "taxe" else ("eau", v)
+        ici = [i for i in C0 if C0[i].get(k)]
+        forme.vides([C0[i][k] for i in ici], [neuf.get(i) or [] for i in ici], {"taxe foncière": 0, "taxe des ordures ménagères": 1} if cle == "taxe" else
+                    {"prix de l'eau": 0, "prix de l'assainissement": lambda e: len(e) > 1 and e[1] is not None}, mini=5)
+    if cle == "cantines":
+        a, b = ([x for L in X for x in L] for X in ([c["ca"] for c in C0.values() if c.get("ca")], v[1].values()))
+        forme.vides(a, b, {"repas par jour": 1, "gestion directe": 2, "cuisiné sur place": 3, "part de bio": lambda x: x[4] is not None}, mini=8)
+    if cle == "fermes":
+        forme.vides((Q0.get("fermes") or {}).get("l"), v[0], {"site internet des fermes": 3}, mini=8)
     if cle == "population":
         for c in D["communes"]:
             p = v[1].get(c["i"])
@@ -579,6 +607,8 @@ def lire_france(site):
 
 
 def fabriquer(site, cfg, cache, auto, refaire_bruit, noter, informer=lambda t: None):
+    global MEMOIRE
+    MEMOIRE = site if auto else None
     lire = lambda n, d: json.load(open(os.path.join(site, n), encoding="utf-8")) if os.path.exists(os.path.join(site, n)) else d
     D, Q0, C0 = lire("data.json", None), lire("quotidien.json", {}), lire_france(site)
     ici = {c["i"] for c in D["communes"]}
@@ -601,6 +631,8 @@ def fabriquer(site, cfg, cache, auto, refaire_bruit, noter, informer=lambda t: N
             pareil.add(cle)
             print("·", cle, "déjà à jour")
         except Exception as e:                              # une source muette : on garde la dernière version, et on le dit
+            if isinstance(e, KeyError) or "is not in list" in str(e):      # colonne lue directement et disparue
+                e = forme.FormeChangee(f"colonne introuvable dans la source : {str(e.args[0]).replace(' is not in list', '')}")
             print("· ⚠", cle, ":", e)
             if not complet and cle in ("population", "taxe", "etes", "meteo"):
                 raise

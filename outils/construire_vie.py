@@ -168,6 +168,8 @@ def garde(cache):
     epci = {x["numepci"]: x["txcouv_epci"] for x in json.load(open(telecharger("garde_epci", cache), encoding="utf-8"))}
     com = {x["numcom"]: x["txcouv_com"] for x in json.load(open(telecharger("garde_com", cache), encoding="utf-8"))}
     appart = {x["code"]: x.get("codeEpci") for x in json.load(open(telecharger("communes", cache), encoding="utf-8"))}
+    if sum(1 for e in appart.values() if e) < 30000:        # sans intercommunalité, le taux de la seule commune serait pris partout
+        sys.exit("Format changé : colonne introuvable dans la source « communes et intercommunalités » : codeEpci")
     nat = [x for x in js(SRC["garde_nat"][0])["results"] if str(x["annee"]) == str(SRC["garde_nat"][1])][0]["txcouv_nat"]
 
     def lire(code):
@@ -248,6 +250,9 @@ def anormal(avant, V):
     x, y = sum(z["tot"] for z in avant.get("bmo", {}).get("bassins", [])), sum(z["tot"] for z in V["bmo"]["bassins"])
     if x and not .4 < y / x < 2.5:
         pb.append(f"projets d'embauche passés de {x} à {y}")
+    x, y = avant.get("garde_n") or 0, V.get("garde_n") or 0
+    if x and y < x * .9:
+        pb.append(f"garde d'enfants : {y} communes renseignées au lieu de {x}")
     if not 20 <= V["garde"]["fr"] <= 100:
         pb.append("moyenne française de garde invraisemblable")
     return pb
@@ -303,7 +308,7 @@ def fabriquer():
          "nuit": {"an": SRC["nuit"][1], "c": {i: lum[i] for i in sorted(ici) if i in lum}},
          "arr": arrivees(telecharger("migrations", cache), ici),
          "bmo": metiers(telecharger("bmo", cache), cfg["bassins"]),
-         "faune": voisins(D["communes"])}
+         "faune": voisins(D["communes"]), "garde_n": sum(1 for x in LF if x[5] is not None)}
     if not 20 <= V["arr"]["tot"] or not V["nuit"]["c"]:
         sys.exit("· ⚠ résultats anormaux : fichiers non écrits")
     pv = os.path.join(site, "vie.json")

@@ -13,7 +13,7 @@ Vérifie aussi les corrections locales (site/corrections.json) : quand la source
 donne enfin la même adresse, la correction est signalée comme « peut être retirée ».
 """
 import json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
-import journal
+import forme, journal
 
 ODS = "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/"
 
@@ -82,6 +82,8 @@ def main():
 
     # ---------- Professionnels de santé ----------
     ps_src = ods("annuaire-des-professionnels-de-sante", f"code_commune in ({inl(communes)})")
+    forme.colonnes(dossier, "professionnels de santé", ps_src, ("nom", "code_commune", "libelle_profession", "coordonnees", "adresse3", "code_postal", "convention", "telephone")
+                   + (("adresse",) if avec_ville else ()))
     anciens = {(norm(p[1]), p[6]): p for p in L.get("ps", [])}
     profs_affichees = {p[0] for p in L.get("ps", [])}
     # libellé de la source → libellé affiché sur le site, appris sur les lignes déjà publiées
@@ -109,13 +111,16 @@ def main():
         adr = " ".join(v for v in (x.get("adresse3"), x.get("code_postal"), ville) if v)
         if ancien and norm(adr) in norm(ancien[2]):
             adr = ancien[2]  # même adresse, écrite plus complètement sur le site : on la garde
-        conv = ancien[3] if ancien else (x.get("convention") or "")
+        conv = x.get("convention") or (ancien[3] if ancien else "")
         nouveaux.append([prof, ancien[1] if ancien else nom, adr, conv, round(g["lat"], 5), round(g["lon"], 5), x["code_commune"], x.get("telephone") or ""])
     if len(L.get("ps", [])) >= 20 and len(nouveaux) < 0.7 * len(L["ps"]):
         sys.exit(f"Baisse anormale des professionnels de santé ({len(L['ps'])} → {len(nouveaux)}) : version de la veille gardée.")
+    forme.vides(L.get("ps"), nouveaux, {"adresse": 2, "secteur conventionné": 3, "téléphone": 7})
+    forme.groupes(L.get("ps"), nouveaux, 0)
 
     # ---------- Établissements (FINESS) ----------
     fin_src = ods("healthref-france-finess", f"com_code in ({inl(communes | anneau)})")
+    forme.colonnes(dossier, "établissements de santé", fin_src, ("com_code", "rslongue", "rs", "libcategetab", "coord", "numvoie", "typvoie", "voie", "telephone", "ligneacheminement" if avec_ville else "address"))
     anciens_f = {(norm(f[1]), f[5]): f for f in L.get("finess", [])}
     labels_affiches = {f[0] for f in L.get("finess", [])}
     nouveaux_f = []
@@ -139,6 +144,8 @@ def main():
         nouveaux_f.append([lab, nom, adr, round(x["coord"]["lat"], 5), round(x["coord"]["lon"], 5), c, x.get("telephone") or ""])
     if len(L.get("finess", [])) >= 10 and len(nouveaux_f) < 0.7 * len(L["finess"]):
         sys.exit(f"Baisse anormale des établissements de santé ({len(L['finess'])} → {len(nouveaux_f)}) : version de la veille gardée.")
+    forme.vides(L.get("finess"), nouveaux_f, {"adresse": 2, "téléphone": 6})
+    forme.groupes(L.get("finess"), nouveaux_f, 0)
 
     chg = sum(1 for p in nouveaux if anciens.get((norm(p[1]), p[6])) != p) + \
           sum(1 for f in nouveaux_f if anciens_f.get((norm(f[1]), f[5])) != f)

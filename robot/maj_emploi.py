@@ -15,7 +15,7 @@ Usage :
 - Bibliothèque standard Python uniquement.
 """
 import json, os, sys, time, unicodedata, urllib.request, urllib.parse, urllib.error
-import journal
+import forme, journal
 
 TOKEN_URL = "https://entreprise.francetravail.fr/connexion/oauth2/access_token?realm=%2Fpartenaire"
 SEARCH_URL = "https://api.francetravail.io/partenaire/offresdemploi/v2/offres/search"
@@ -87,7 +87,7 @@ def main():
     communes = {c["i"]: c for c in D["communes"]}
     codes = sorted(communes)
 
-    offres, appels = {}, 0
+    offres, appels, brut = {}, 0, []
     try:
         tok = jeton(cid, secret)
         for k in range(0, len(codes), LOT):
@@ -96,6 +96,7 @@ def main():
                 res = chercher(tok, {"commune": ",".join(codes[k:k + LOT]), "distance": 0,
                                      "range": f"{debut}-{debut + PAGE - 1}", "sort": 1})
                 appels += 1
+                brut += res
                 for o in res:
                     e = offre(o, communes, adh)
                     if e and e[0] not in offres:
@@ -108,6 +109,8 @@ def main():
     except (urllib.error.URLError, ValueError, KeyError, TimeoutError) as err:
         sys.exit(f"Échec de l'appel France Travail ({journal.propre(err)}) : les offres de la veille sont conservées.")
 
+    # France Travail n'envoie pas les colonnes vides : il faut assez d'offres pour juger
+    forme.colonnes(os.path.dirname(os.path.abspath(data_path)), "offres d'emploi", brut, ("id", "intitule", "lieuTravail", "entreprise", "typeContrat", "dateCreation", "secteurActiviteLibelle"), mini=30)
     if not offres:
         sys.exit("Aucune offre reçue : les offres de la veille sont conservées (à vérifier).")
     try:
@@ -117,6 +120,7 @@ def main():
     ancien = len(avant_of)
     if ancien >= 20 and len(offres) < 0.4 * ancien:
         sys.exit(f"Baisse anormale du nombre d'offres ({ancien} → {len(offres)}) : les offres de la veille sont conservées.")
+    forme.vides(avant_of, list(offres.values()), {"intitulé": 1, "entreprise": 2, "contrat": 3, "date": 4, "secteur": 8})
     out = journal.assainir({"maj": time.strftime("%Y-%m-%d"), "src": "France Travail, API Offres d'emploi",
            "url": DETAIL, "of": sorted(offres.values(), key=lambda x: x[4], reverse=True)})
     CHG = journal.compter(avant_of, out["of"], cle=lambda r: r[0])

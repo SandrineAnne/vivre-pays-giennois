@@ -19,6 +19,7 @@ Prudence : si l'API répond mal ou renvoie nettement moins d'établissements que
 le fichier de la veille est gardé et le bilan de la nuit le signale.
 """
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import forme, journal
 
 API = "https://recherche-entreprises.api.gouv.fr/search?"
 SCI = {"6540", "6541", "6542", "6543", "6544"}
@@ -93,8 +94,8 @@ def nombre(v):
         return None
 
 
-def commune(insee):
-    """Établissements des sociétés actives d'une commune."""
+def commune(insee, cles=None):
+    """Établissements des sociétés actives d'une commune. cles : colonnes rencontrées, entreprises puis établissements."""
     out, page, pages = [], 1, 1
     while page <= pages and page <= 400:
         q = urllib.parse.urlencode({"code_commune": insee, "etat_administratif": "A", "est_entrepreneur_individuel": "false",
@@ -102,6 +103,10 @@ def commune(insee):
         rep = get(API + q)
         pages = rep.get("total_pages") or 1
         for u in rep.get("results") or []:
+            if cles is not None:
+                cles[0].update(u)
+                for e in u.get("matching_etablissements") or []:
+                    cles[1].update(e)
             nj = str(u.get("nature_juridique") or "")
             if nj[:1] not in ("5", "6") or nj in SCI or u.get("statut_diffusion") == "P":
                 continue
@@ -136,18 +141,26 @@ def main():
         except Exception:
             avant = []
     try:
-        rows, vus = [], set()
+        rows, vus, cles = [], set(), (set(), set())
         for c in communes:
-            for r in commune(c):
+            for r in commune(c, cles):
                 if r[8] and r[8] in vus:
                     continue
                 vus.add(r[8])
                 rows.append(r)
+        if cles[0] and "statut_diffusion" not in cles[0]:     # sans elle, une entreprise qui refuse la diffusion serait affichée
+            raise forme.FormeChangee("colonne introuvable dans la source « entreprises » : statut_diffusion")
+        forme.colonnes(dossier, "entreprises", [cles[0]], ("nom_complet", "nature_juridique", "statut_diffusion", "activite_principale", "matching_etablissements"))
+        if cles[1]:
+            forme.colonnes(dossier, "établissements", [cles[1]], ("siret", "commune", "etat_administratif", "statut_diffusion_etablissement", "activite_principale",
+                                                                 "liste_enseignes", "tranche_effectif_salarie", "latitude", "longitude"))
         rows = journal.assainir(rows)
         if not rows:
             raise RuntimeError("aucune entreprise trouvée")
         if len(avant) >= 50 and len(rows) < 0.7 * len(avant):
             raise RuntimeError(f"Baisse anormale des entreprises ({len(avant)} → {len(rows)}) : version de la veille gardée.")
+        forme.vides(avant, rows, {"enseigne": 1, "activité": 3, "effectif": 4, "position": 5})
+        forme.groupes(avant, rows, 2, mini=30)
         rows.sort(key=lambda r: (r[7], r[0].lower()))
         auj = time.strftime("%Y-%m-%d")
         rows = [r[:8] for r in rows]

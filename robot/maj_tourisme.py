@@ -16,7 +16,7 @@ Seuls les éléments situés dans les communes du territoire (data.json) sont ga
 - Bibliothèque standard Python uniquement.
 """
 import json, os, sys, time, datetime, urllib.request, urllib.parse, urllib.error
-import journal
+import forme, journal
 
 API = "https://api.datatourisme.fr/v1/"
 PAGE, PAUSE, JOURS = 100, 0.4, 60
@@ -114,6 +114,10 @@ def main():
     except (urllib.error.URLError, ValueError, KeyError, TimeoutError) as err:
         sys.exit(f"Échec de l'appel DATAtourisme ({journal.propre(err)}) : les données de la veille sont conservées.")
 
+    dossier = os.path.dirname(os.path.abspath(sys.argv[1]))
+    base = ("uuid", "label", "type", "isLocatedAt", "hasContact")
+    for nom, src, lues in (("sorties", evs, base + ("takesPlaceAt",)), ("balades", bals, base), ("lieux touristiques", pois, base)):
+        forme.colonnes(dossier, nom, src, lues, mini=20)     # la source n'envoie pas les colonnes vides
     ev = {}
     for o in evs:
         l, t = lieu(o, communes), texte(o.get("label"))
@@ -154,6 +158,10 @@ def main():
         ancien = len(avant.get(cle) or [])
         if ancien >= 10 and len(nouveau) < seuil * ancien:
             sys.exit(f"Baisse anormale pour « {cle} » ({ancien} → {len(nouveau)}) : les données de la veille sont conservées.")
+    forme.vides(avant.get("bal"), list(bal.values()), {"site internet des balades": 6})
+    forme.vides(avant.get("poi"), list(poi.values()), {"site internet des lieux": 6})
+    forme.groupes(avant.get("bal"), list(bal.values()), 2)
+    forme.groupes(avant.get("poi"), list(poi.values()), 2)
     out = journal.assainir({"maj": debut, "src": "DATAtourisme (offices de tourisme et partenaires)",
            "ev": sorted(ev.values(), key=lambda x: (x[2], x[1])),
            "bal": sorted(bal.values(), key=lambda x: x[1]),

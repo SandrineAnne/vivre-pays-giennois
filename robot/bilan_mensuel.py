@@ -33,6 +33,9 @@ def texte(E, nom, url, corrections):
             afaire.append(f"**{s.get('lib', k)}** : {s.get('raison', '')} {s.get('consigne', '')}".strip())
         for a in s.get("avert") or []:
             afaire.append(f"**{s.get('lib', k)}** : {a}")
+    for n_, f in sorted(E.get("formes", {}).items()):
+        if f.get("jamais"):
+            afaire.append(f"**{n_}** : colonnes attendues et jamais vues dans la source ({', '.join(f['jamais'])}), à vérifier par la personne qui suit la partie technique.")
     for e in E.get("editions", []):
         if e.get("nouvelle"):
             afaire.append(f"**{e['lib']}** : nouvelle édition ({e['nouvelle']}), à reprendre par la personne qui suit la partie technique.")

@@ -17,6 +17,7 @@ pour les défibrillateurs, seuls le nom du lieu, l'accès et la commune sont gar
 seulement ceux déclarés en accès libre.
 """
 import json, math, os, re, sys, time, urllib.parse, urllib.request
+import forme, journal
 
 API = "https://tabular-api.data.gouv.fr/api/resources/"
 CARBU = "edd67f5b-46d0-4663-9de9-e5db1c880160"   # Prix des carburants – flux instantané v2 (CSV)
@@ -82,7 +83,7 @@ def jour(v):
     return str(v or "")[:10]
 
 
-def stations(communes, aujourdhui):
+def stations(communes, aujourdhui, dossier=None):
     """Stations à moins de RAYON_KM d'une commune, avec leurs prix récents."""
     pts = [(c["lat"], c["lon"]) for c in communes if c.get("lat") is not None]
     if not pts:
@@ -96,6 +97,8 @@ def stations(communes, aujourdhui):
     if not brut:  # repli : par département (si le filtre sur la position n'était pas pris en compte)
         for dep in sorted({c["i"][:2] for c in communes}):
             brut += lignes(CARBU, {"code_departement__exact": dep})
+    forme.colonnes(dossier, "carburants", brut, ("id", "latitude", "longitude", "Adresse", "Ville", "Automate 24-24 (oui/non)")
+                   + tuple(x for c in CARBURANTS for x in ("Prix " + c, f"Prix {c} mis à jour le")))
     limite = time.strftime("%Y-%m-%d", time.localtime(time.mktime(time.strptime(aujourdhui, "%Y-%m-%d")) - FRAIS_JOURS * 86400))
     out, vus = [], set()
     for x in brut:
@@ -117,11 +120,14 @@ def stations(communes, aujourdhui):
     return out
 
 
-def defibrillateurs(communes):
+def defibrillateurs(communes, dossier=None):
     """Défibrillateurs déclarés en fonctionnement et en accès libre, commune par commune."""
     out, vus = [], set()
+    brut = [(c, x) for c in communes for x in lignes(GEODAE, {"c_com_insee__exact": c["i"]}, max_pages=10)]
+    # c_etat_fonct et c_doublon : sans ces colonnes, un appareil hors service ou compté deux fois serait affiché
+    forme.colonnes(dossier, "défibrillateurs", [x for _, x in brut], ("c_lat_coor1", "c_long_coor1", "c_nom", "c_acc", "c_acc_lib", "c_acc_complt", "c_dispo_horaires", "c_etat_fonct", "c_doublon"))
     for c in communes:
-        for x in lignes(GEODAE, {"c_com_insee__exact": c["i"]}, max_pages=10):
+        for x in (x for k, x in brut if k is c):
             la, lo = nombre(x.get("c_lat_coor1")), nombre(x.get("c_long_coor1"))
             if la is None or lo is None or str(x.get("c_doublon")).lower() in ("t", "true"):
                 continue
@@ -159,12 +165,13 @@ def main():
     erreurs = {}
 
     try:
-        st = journal.assainir(stations(communes, auj))
+        st = journal.assainir(stations(communes, auj, dossier))
         avant = L.get("carbu") or []
         if len(avant) >= 5 and len(st) < 0.6 * len(avant):
             raise RuntimeError(f"Baisse anormale des stations ({len(avant)} → {len(st)}) : version de la veille gardée.")
         if not st:
             raise RuntimeError("aucune station trouvée autour du territoire")
+        forme.vides(avant, st, {"adresse": 0, "ville": 1, "automate ouvert jour et nuit": 5, **{"prix du " + c: (lambda r, c=c: r[4].get(c)) for c in CARBURANTS}})
         CHG["carbu"] = journal.compter(avant, st, cle=lambda r: (r[0], r[1]))
         L["carbu"] = st
         D.setdefault("majs", {})["carbu"] = auj
@@ -173,12 +180,14 @@ def main():
         erreurs["carbu"] = str(e)
 
     try:
-        dae = journal.assainir(defibrillateurs(communes))
+        dae = journal.assainir(defibrillateurs(communes, dossier))
         avant = L.get("dae") or []
         if len(avant) >= 10 and len(dae) < 0.6 * len(avant):
             raise RuntimeError(f"Baisse anormale des défibrillateurs ({len(avant)} → {len(dae)}) : version de la veille gardée.")
         if not dae:
             raise RuntimeError("aucun défibrillateur trouvé")
+        forme.vides(avant, dae, {"nom du lieu": 1, "ouvert 24 h/24": lambda r: "24 h/24" in r[2], "emplacement précis": lambda r: r[2].split(" · ")[1:],
+                                 "intérieur ou extérieur": lambda r: "térieur" in r[2]})
         CHG["dae"] = journal.compter(avant, dae, cle=lambda r: (r[3], r[4]))
         L["dae"] = dae
         D.setdefault("majs", {})["dae"] = auj

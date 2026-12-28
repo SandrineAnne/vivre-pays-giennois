@@ -6,7 +6,7 @@ Usage : python3 bilan.py site/ "Nom du site" URL_DU_SITE
 - écrit le résumé lisible dans le récapitulatif de la tâche GitHub ($GITHUB_STEP_SUMMARY) ;
 - écrit /tmp/fiche.md : le texte de la fiche « Données non mises à jour » ;
 - renvoie à GitHub (sorties de l'étape) :
-    persistant=oui  si une source échoue depuis au moins 2 nuits (ou si le contrôle a échoué)
+    persistant=oui  si une source échoue depuis au moins 2 nuits (tout de suite si elle a changé de forme, ou si le contrôle a échoué)
     tout_ok=oui     si tout a été mis à jour cette nuit
     signature=...   la liste des sources en échec (pour ne relancer un courriel que si elle change)
 """
@@ -28,7 +28,7 @@ def chg_txt(c):
 
 dfr = lambda d: "/".join(reversed(d.split("-"))) if d else "jamais"
 echecs = {k: v for k, v in S.items() if not v.get("ok")}
-persistants = {k: v for k, v in echecs.items() if v.get("suite", 0) >= 2 or k == "controle"}
+persistants = {k: v for k, v in echecs.items() if v.get("suite", 0) >= 2 or v.get("forme") or k == "controle"}
 
 total = sum((v.get("chg") or {}).get(k, 0) for v in S.values() for k in ("ajouts", "retraits", "modifs"))
 lignes = [f"## {nom} — bilan de la nuit du {dfr(E.get('nuit', '')[:10])}", "",
@@ -55,6 +55,10 @@ if len(H) > 1:
 ED = [e for e in E.get("editions", []) if e.get("nouvelle")]
 if ED:
     lignes += ["", "**Nouvelles éditions disponibles**, à reprendre à la main : " + " ; ".join(f"{e['lib']} ({e['nouvelle']})" for e in ED) + "."]
+JAM = {n: f["jamais"] for n, f in E.get("formes", {}).items() if f.get("jamais")}
+if JAM:
+    lignes += ["", "**Colonnes attendues et jamais vues dans la source**, à vérifier par la personne qui suit la partie technique : "
+               + " ; ".join(f"{n} ({', '.join(c)})" for n, c in sorted(JAM.items())) + "."]
 INF = [i["t"] for i in E.get("infos", []) if i.get("j") == E.get("nuit", "")[:10]]
 if INF:
     lignes += ["", "**Nouveautés reprises aujourd'hui** : " + " ; ".join(INF) + "."]
