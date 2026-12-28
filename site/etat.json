@@ -9,8 +9,8 @@
    "suite": 0,
    "chg": {
     "ajouts": 0,
-    "retraits": 1,
-    "modifs": 5
+    "retraits": 0,
+    "modifs": 0
    },
    "avant": true
   },
@@ -24,8 +24,8 @@
    "chg": null,
    "avant": true,
    "jour_echec": "2026-12-28",
-   "raison": "Erreur technique imprévue.",
-   "consigne": "Prévenir la personne qui gère le dépôt (détail dans l'onglet Actions de GitHub).",
+   "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
+   "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
    "detail": "ag : HTTP Error 404: Not Found ; version de la veille gardée"
   },
   "ft_lbb": {
@@ -38,8 +38,8 @@
    "chg": null,
    "avant": true,
    "jour_echec": "2026-12-28",
-   "raison": "Erreur technique imprévue.",
-   "consigne": "Prévenir la personne qui gère le dépôt (détail dans l'onglet Actions de GitHub).",
+   "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
+   "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
    "detail": "lbb : HTTP Error 404: Not Found ; version de la veille gardée"
   },
   "ft_ev": {
@@ -52,8 +52,8 @@
    "chg": null,
    "avant": true,
    "jour_echec": "2026-12-28",
-   "raison": "Erreur technique imprévue.",
-   "consigne": "Prévenir la personne qui gère le dépôt (détail dans l'onglet Actions de GitHub).",
+   "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
+   "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
    "detail": "ev : HTTP Error 404: Not Found ; version de la veille gardée"
   },
   "ft_off": {
@@ -66,8 +66,8 @@
    "chg": null,
    "avant": true,
    "jour_echec": "2026-12-28",
-   "raison": "Erreur technique imprévue.",
-   "consigne": "Prévenir la personne qui gère le dépôt (détail dans l'onglet Actions de GitHub).",
+   "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
+   "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
    "detail": "off : HTTP Error 404: Not Found ; version de la veille gardée"
   },
   "controle": {
@@ -103,8 +103,8 @@
    "suite": 0,
    "chg": {
     "ajouts": 0,
-    "retraits": 6,
-    "modifs": 8
+    "retraits": 0,
+    "modifs": 0
    },
    "avant": true
   },
@@ -130,8 +130,8 @@
    "maj": "2026-12-28",
    "suite": 0,
    "chg": {
-    "ajouts": 3,
-    "retraits": 2,
+    "ajouts": 0,
+    "retraits": 0,
     "modifs": 0
    },
    "avant": true
@@ -261,7 +261,7 @@
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 1
+    "modifs": 0
    },
    "avant": true
   },
@@ -280,10 +280,10 @@
    "avant": true
   }
  },
- "nuit": "2026-12-28T06:59Z",
+ "nuit": "2026-12-28T08:58Z",
  "corrections": [],
  "jour_passages": "2026-12-28",
- "passages": 1,
+ "passages": 2,
  "hist": [
   {
    "j": "2026-12-22",
@@ -333,5 +333,160 @@
    "chg": 26
   }
  ],
- "grist_vu": "pCE2Dh4RTjzi 2026-12-24T11:23:20.895Z"
+ "grist_vu": "pCE2Dh4RTjzi 2026-12-24T11:23:20.895Z",
+ "formes": {
+  "sorties": {
+   "vues": [
+    "uuid",
+    "label",
+    "type",
+    "isLocatedAt",
+    "hasContact",
+    "takesPlaceAt"
+   ]
+  },
+  "balades": {
+   "vues": [
+    "uuid",
+    "label",
+    "type",
+    "isLocatedAt",
+    "hasContact"
+   ]
+  },
+  "lieux touristiques": {
+   "vues": [
+    "uuid",
+    "label",
+    "type",
+    "isLocatedAt",
+    "hasContact"
+   ]
+  },
+  "professionnels de santé": {
+   "vues": [
+    "nom",
+    "code_commune",
+    "libelle_profession",
+    "coordonnees",
+    "adresse3",
+    "code_postal",
+    "convention",
+    "telephone",
+    "adresse"
+   ]
+  },
+  "établissements de santé": {
+   "vues": [
+    "com_code",
+    "rslongue",
+    "rs",
+    "libcategetab",
+    "coord",
+    "numvoie",
+    "typvoie",
+    "voie",
+    "telephone",
+    "ligneacheminement"
+   ]
+  },
+  "carburants": {
+   "vues": [
+    "id",
+    "latitude",
+    "longitude",
+    "Adresse",
+    "Ville",
+    "Automate 24-24 (oui/non)",
+    "Prix Gazole",
+    "Prix Gazole mis à jour le",
+    "Prix E10",
+    "Prix E10 mis à jour le",
+    "Prix SP95",
+    "Prix SP95 mis à jour le",
+    "Prix SP98",
+    "Prix SP98 mis à jour le",
+    "Prix E85",
+    "Prix E85 mis à jour le",
+    "Prix GPLc",
+    "Prix GPLc mis à jour le"
+   ]
+  },
+  "défibrillateurs": {
+   "vues": [
+    "c_lat_coor1",
+    "c_long_coor1",
+    "c_nom",
+    "c_acc",
+    "c_acc_lib",
+    "c_acc_complt",
+    "c_dispo_horaires",
+    "c_etat_fonct",
+    "c_doublon"
+   ]
+  },
+  "entreprises": {
+   "vues": [
+    "nom_complet",
+    "nature_juridique",
+    "statut_diffusion",
+    "activite_principale",
+    "matching_etablissements"
+   ]
+  },
+  "établissements": {
+   "vues": [
+    "siret",
+    "commune",
+    "etat_administratif",
+    "statut_diffusion_etablissement",
+    "activite_principale",
+    "liste_enseignes",
+    "tranche_effectif_salarie",
+    "latitude",
+    "longitude"
+   ]
+  },
+  "bilans des cantines": {
+   "vues": [
+    "canteen_id",
+    "canteen_city_insee_code",
+    "canteen_sector_list",
+    "canteen_management_type",
+    "canteen_production_type",
+    "teledeclaration_ratio_bio",
+    "teledeclaration_ratio_egalim_hors_bio"
+   ]
+  },
+  "registre des cantines": {
+   "vues": [
+    "id",
+    "city_insee_code",
+    "sector_list",
+    "active_on_ma_cantine",
+    "daily_meal_count",
+    "management_type",
+    "production_type"
+   ]
+  },
+  "fermes bio": {
+   "vues": [
+    "siret",
+    "venteAnnuaire",
+    "categories",
+    "activites",
+    "certificats",
+    "productions",
+    "adressesOperateurs",
+    "siteWebs"
+   ]
+  },
+  "adresses des fermes bio": {
+   "vues": [
+    "codeCommune",
+    "active",
+    "typeAdresseOperateurs"
+   ]
+  }
+ }
 }
