@@ -70,6 +70,19 @@ def section(div):
     return next((s for s, a, b in SECTIONS if a <= d <= b), "")
 
 
+# L'Insee change de nomenclature les 5 et 6 janvier 2027 (NAF rév. 2 → NAF 2025), dans la même colonne. Le chapitre 45
+# (automobile) disparaît : garages en 95, ventes de véhicules et de pièces en 46 et 47. La dernière lettre dit la nomenclature.
+NAF_2025 = set("GHJKLY")
+AUTO_2025 = ("46.71", "46.72", "46.73", "47.81", "47.82", "47.83", "47.92G", "95.31", "95.32")
+
+
+def activite(naf):
+    """Secteur et libellé affichés, que le code soit ancien ou nouveau : un garage reste un garage."""
+    naf = naf or ""
+    div = "45" if naf[-1:] in NAF_2025 and naf.startswith(AUTO_2025) else naf[:2]
+    return section(div), DIV.get(div, "")
+
+
 def get(url, essais=5):
     for i in range(essais):
         try:
@@ -117,9 +130,8 @@ def commune(insee, cles=None):
                 if str(e.get("commune")) != insee or e.get("etat_administratif") != "A" or e.get("statut_diffusion_etablissement") == "P":
                     continue
                 naf = e.get("activite_principale") or u.get("activite_principale") or ""
-                div = naf[:2]
                 ens = [x for x in (e.get("liste_enseignes") or []) if x and x.strip().lower() != nom.lower()]
-                out.append([nom[:90], (ens[0].strip().title() if ens else "")[:60], section(div), DIV.get(div, ""),
+                out.append([nom[:90], (ens[0].strip().title() if ens else "")[:60], *activite(naf),
                             e.get("tranche_effectif_salarie") or "", nombre(e.get("latitude")), nombre(e.get("longitude")), insee,
                             e.get("siret") or ""])
         page += 1
