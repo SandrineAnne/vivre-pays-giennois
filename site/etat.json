@@ -10,7 +10,7 @@
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 7
+    "modifs": 0
    },
    "avant": true
   },
@@ -18,57 +18,57 @@
    "lib": "Agences France Travail",
    "essai": "2026-12-29",
    "vu": true,
-   "ok": false,
-   "maj": "2026-12-27",
-   "suite": 2,
-   "chg": null,
-   "avant": true,
-   "jour_echec": "2026-12-29",
-   "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
-   "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
-   "detail": "ag : HTTP Error 404: Not Found ; version de la veille gardée"
+   "ok": true,
+   "maj": "2026-12-29",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   },
+   "avant": true
   },
   "ft_lbb": {
    "lib": "Entreprises qui recrutent (France Travail)",
    "essai": "2026-12-29",
    "vu": true,
-   "ok": false,
-   "maj": "2026-12-27",
-   "suite": 2,
-   "chg": null,
-   "avant": true,
-   "jour_echec": "2026-12-29",
-   "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
-   "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
-   "detail": "lbb : HTTP Error 404: Not Found ; version de la veille gardée"
+   "ok": true,
+   "maj": "2026-12-29",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   },
+   "avant": true
   },
   "ft_ev": {
    "lib": "Événements emploi (France Travail)",
    "essai": "2026-12-29",
    "vu": true,
-   "ok": false,
-   "maj": "2026-12-27",
-   "suite": 2,
-   "chg": null,
-   "avant": true,
-   "jour_echec": "2026-12-29",
-   "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
-   "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
-   "detail": "ev : HTTP Error 404: Not Found ; version de la veille gardée"
+   "ok": true,
+   "maj": "2026-12-29",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   },
+   "avant": true
   },
   "ft_off": {
    "lib": "Chiffres de l'emploi du bassin (France Travail)",
    "essai": "2026-12-29",
    "vu": true,
-   "ok": false,
-   "maj": "2026-12-27",
-   "suite": 2,
-   "chg": null,
-   "avant": true,
-   "jour_echec": "2026-12-29",
-   "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
-   "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
-   "detail": "off : HTTP Error 404: Not Found ; version de la veille gardée"
+   "ok": true,
+   "maj": "2026-12-29",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
+   },
+   "avant": true
   },
   "controle": {
    "lib": "Contrôle avant publication",
@@ -104,7 +104,7 @@
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 8
+    "modifs": 0
    },
    "avant": true
   },
@@ -280,10 +280,10 @@
    "avant": true
   }
  },
- "nuit": "2026-12-29T07:19Z",
+ "nuit": "2026-12-29T07:26Z",
  "corrections": [],
  "jour_passages": "2026-12-29",
- "passages": 1,
+ "passages": 2,
  "hist": [
   {
    "j": "2026-12-22",
@@ -334,13 +334,8 @@
   },
   {
    "j": "2026-12-29",
-   "ok": 16,
-   "ko": [
-    "ft_ag",
-    "ft_ev",
-    "ft_lbb",
-    "ft_off"
-   ],
+   "ok": 20,
+   "ko": [],
    "chg": 15
   }
  ],
