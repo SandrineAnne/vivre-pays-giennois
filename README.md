@@ -1,5 +1,12 @@
 # Vivre dans le Pays Giennois — prototype
 
+<p align="center">
+<a href="https://sandrineanne.github.io/vivre-pays-giennois/"><img src="https://sandrineanne.github.io/images/boutons/ouvrir.png" width="205" alt="Ouvrir le site, sans compte"></a>
+<a href="https://sandrineanne.github.io/ecrire/?outil=vivre"><img src="https://sandrineanne.github.io/images/boutons/aide.png" width="205" alt="Poser une question sur une carte postale"></a>
+</p>
+
+<p align="center"><b>Première visite ici ?</b> Rien à comprendre, rien à casser, pas de compte à créer. <a href="https://sandrineanne.github.io/premiere-visite/">GitHub, en deux minutes</a></p>
+
 Prototype de démonstration d'un portail d'accueil des nouveaux salariés du Pays Giennois (50 communes du Loiret), proposé au MEPAG et aux intercommunalités du bassin. **Ce n'est pas un service officiel.**
 
 **[Voir le site](https://sandrineanne.github.io/vivre-pays-giennois/)** · [un exemple, de Palaiseau à Gien](https://sandrineanne.github.io/vivre-pays-giennois/#accueil?o=91477&p=45155&ici=45155&f=famille) · [la future nuit](https://sandrineanne.github.io/vivre-pays-giennois/#nuit)
