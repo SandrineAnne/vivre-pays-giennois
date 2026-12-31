@@ -8,9 +8,9 @@
    "maj": "2026-12-31",
    "suite": 0,
    "chg": {
-    "ajouts": 5,
-    "retraits": 5,
-    "modifs": 3
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 0
    },
    "avant": true
   },
@@ -38,7 +38,7 @@
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 1
+    "modifs": 0
    },
    "avant": true
   },
@@ -50,7 +50,7 @@
    "maj": "2026-12-31",
    "suite": 0,
    "chg": {
-    "ajouts": 3,
+    "ajouts": 1,
     "retraits": 0,
     "modifs": 0
    },
@@ -102,9 +102,9 @@
    "maj": "2026-12-31",
    "suite": 0,
    "chg": {
-    "ajouts": 2,
+    "ajouts": 0,
     "retraits": 0,
-    "modifs": 3
+    "modifs": 0
    },
    "avant": true
   },
@@ -130,8 +130,8 @@
    "maj": "2026-12-31",
    "suite": 0,
    "chg": {
-    "ajouts": 3,
-    "retraits": 3,
+    "ajouts": 0,
+    "retraits": 0,
     "modifs": 0
    },
    "avant": true
@@ -219,7 +219,7 @@
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 2
+    "modifs": 0
    },
    "avant": true
   },
@@ -261,7 +261,7 @@
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 1
+    "modifs": 0
    },
    "avant": true
   },
@@ -280,10 +280,10 @@
    "avant": true
   }
  },
- "nuit": "2026-12-31T06:53Z",
+ "nuit": "2026-12-31T14:12Z",
  "corrections": [],
  "jour_passages": "2026-12-31",
- "passages": 1,
+ "passages": 2,
  "hist": [
   {
    "j": "2026-12-22",
