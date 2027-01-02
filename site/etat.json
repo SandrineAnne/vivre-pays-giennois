@@ -9,8 +9,8 @@
    "suite": 0,
    "chg": {
     "ajouts": 0,
-    "retraits": 1,
-    "modifs": 3
+    "retraits": 0,
+    "modifs": 0
    },
    "avant": true
   },
@@ -102,9 +102,9 @@
    "maj": "2027-01-02",
    "suite": 0,
    "chg": {
-    "ajouts": 0,
-    "retraits": 1,
-    "modifs": 2
+    "ajouts": 1,
+    "retraits": 0,
+    "modifs": 3
    },
    "avant": true
   },
@@ -261,7 +261,7 @@
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 1
+    "modifs": 0
    },
    "avant": true
   },
@@ -280,10 +280,10 @@
    "avant": true
   }
  },
- "nuit": "2027-01-02T06:48Z",
+ "nuit": "2027-01-02T10:39Z",
  "corrections": [],
  "jour_passages": "2027-01-02",
- "passages": 1,
+ "passages": 2,
  "hist": [
   {
    "j": "2026-12-22",
