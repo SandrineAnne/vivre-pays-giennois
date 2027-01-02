@@ -278,6 +278,19 @@
     "modifs": 0
    },
    "avant": true
+  },
+  "vie": {
+   "lib": "Comparaison de l'accueil : nuit, garde d'enfants, métiers (une fois par mois)",
+   "essai": "2027-01-02",
+   "vu": true,
+   "ok": true,
+   "maj": "2027-01-02",
+   "suite": 0,
+   "chg": {
+    "ajouts": 0,
+    "retraits": 0,
+    "modifs": 1
+   }
   }
  },
  "nuit": "2027-01-02T13:55Z",
@@ -533,5 +546,23 @@
     "typeAdresseOperateurs"
    ]
   }
- }
+ },
+ "editions": [
+  {
+   "lib": "Nouveaux habitants (Insee)",
+   "utilise": "2023",
+   "nouvelle": ""
+  },
+  {
+   "lib": "Carte des loyers",
+   "utilise": "2025",
+   "nouvelle": ""
+  },
+  {
+   "lib": "Photographie des données de référence (écoles, commerces, horaires des mairies, transports…)",
+   "utilise": "2026-12-10",
+   "nouvelle": ""
+  }
+ ],
+ "mensuel": "2027-01"
 }
