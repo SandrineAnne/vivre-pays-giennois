@@ -2,90 +2,90 @@
  "sources": {
   "tourisme": {
    "lib": "Sorties, balades et lieux (DATAtourisme)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
+    "retraits": 1,
+    "modifs": 3
    },
    "avant": true
   },
   "ft_ag": {
    "lib": "Agences France Travail",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": false,
    "maj": "2026-12-31",
-   "suite": 2,
+   "suite": 3,
    "chg": null,
    "avant": true,
-   "jour_echec": "2027-01-01",
+   "jour_echec": "2027-01-02",
    "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
    "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
    "detail": "ag : HTTP Error 404: Not Found ; version de la veille gardée"
   },
   "ft_lbb": {
    "lib": "Entreprises qui recrutent (France Travail)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": false,
    "maj": "2026-12-31",
-   "suite": 2,
+   "suite": 3,
    "chg": null,
    "avant": true,
-   "jour_echec": "2027-01-01",
+   "jour_echec": "2027-01-02",
    "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
    "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
    "detail": "lbb : HTTP Error 404: Not Found ; version de la veille gardée"
   },
   "ft_ev": {
    "lib": "Événements emploi (France Travail)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": false,
    "maj": "2026-12-31",
-   "suite": 2,
+   "suite": 3,
    "chg": null,
    "avant": true,
-   "jour_echec": "2027-01-01",
+   "jour_echec": "2027-01-02",
    "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
    "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
    "detail": "ev : HTTP Error 404: Not Found ; version de la veille gardée"
   },
   "ft_off": {
    "lib": "Chiffres de l'emploi du bassin (France Travail)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": false,
    "maj": "2026-12-31",
-   "suite": 2,
+   "suite": 3,
    "chg": null,
    "avant": true,
-   "jour_echec": "2027-01-01",
+   "jour_echec": "2027-01-02",
    "raison": "La source ne répond plus à cette adresse : panne de son côté, ou service déplacé.",
    "consigne": "Rien à faire le premier jour : nouvel essai au passage suivant. Au-delà de deux jours, prévenir la personne qui suit la partie technique : l'adresse a peut-être changé.",
    "detail": "off : HTTP Error 404: Not Found ; version de la veille gardée"
   },
   "controle": {
    "lib": "Contrôle avant publication",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": null,
    "avant": true
   },
   "sante": {
    "lib": "Professionnels et lieux de santé (Assurance maladie, FINESS)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -96,24 +96,24 @@
   },
   "carbu": {
    "lib": "Prix des carburants (prix-carburants.gouv.fr)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
-    "retraits": 0,
-    "modifs": 0
+    "retraits": 1,
+    "modifs": 2
    },
    "avant": true
   },
   "dae": {
    "lib": "Défibrillateurs (Géo'DAE)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -124,10 +124,10 @@
   },
   "entr": {
    "lib": "Entreprises du territoire (SIRENE, Insee)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -138,7 +138,7 @@
   },
   "contenus": {
    "lib": "Textes, rencontres et contacts (Grist)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "suite": 0,
    "ok": true,
@@ -147,7 +147,7 @@
     "retraits": 0,
     "modifs": 0
    },
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "avert": [
     "9 histoire(s) insolite(s) sans source précise (colonne Source : lien ou référence)"
    ],
@@ -155,10 +155,10 @@
   },
   "q_population": {
    "lib": "Population (Insee, à chaque édition)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -169,10 +169,10 @@
   },
   "q_taxe": {
    "lib": "Taxe foncière (DGFiP, à chaque édition)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -183,10 +183,10 @@
   },
   "q_etes": {
    "lib": "Jours très chauds vers 2050 (Météo-France, à chaque édition)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -197,10 +197,10 @@
   },
   "q_meteo": {
    "lib": "Soleil, pluie, chaleur et gel (Météo-France, chaque année)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -211,10 +211,10 @@
   },
   "q_eau": {
    "lib": "Prix de l'eau (observatoire SISPEA, chaque semaine)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -225,10 +225,10 @@
   },
   "q_cantines": {
    "lib": "Cantines scolaires (« ma cantine »)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -239,10 +239,10 @@
   },
   "q_fermes": {
    "lib": "Fermes bio en vente directe (Agence Bio)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -253,24 +253,24 @@
   },
   "q_air": {
    "lib": "Qualité de l'air (Atmo)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
     "retraits": 0,
-    "modifs": 0
+    "modifs": 1
    },
    "avant": true
   },
   "q_bruit": {
    "lib": "Bruit des grands axes (préfecture, tous les cinq ans environ)",
-   "essai": "2027-01-01",
+   "essai": "2027-01-02",
    "vu": true,
    "ok": true,
-   "maj": "2027-01-01",
+   "maj": "2027-01-02",
    "suite": 0,
    "chg": {
     "ajouts": 0,
@@ -280,10 +280,10 @@
    "avant": true
   }
  },
- "nuit": "2027-01-01T18:57Z",
+ "nuit": "2027-01-02T06:48Z",
  "corrections": [],
- "jour_passages": "2027-01-01",
- "passages": 4,
+ "jour_passages": "2027-01-02",
+ "passages": 1,
  "hist": [
   {
    "j": "2026-12-22",
@@ -365,6 +365,17 @@
     "ft_off"
    ],
    "chg": 14
+  },
+  {
+   "j": "2027-01-02",
+   "ok": 16,
+   "ko": [
+    "ft_ag",
+    "ft_ev",
+    "ft_lbb",
+    "ft_off"
+   ],
+   "chg": 8
   }
  ],
  "grist_vu": "pCE2Dh4RTjzi 2026-12-24T11:23:20.895Z",
